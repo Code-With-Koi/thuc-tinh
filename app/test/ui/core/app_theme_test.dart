@@ -1,0 +1,221 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:thuc_tinh/models/profile_model.dart';
+import 'package:thuc_tinh/services/health_service.dart';
+import 'package:thuc_tinh/screens/login_screen.dart';
+import 'package:thuc_tinh/screens/onboarding_screen.dart';
+import 'package:thuc_tinh/screens/settings_screen.dart';
+import 'package:thuc_tinh/screens/status_screen.dart';
+import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
+import 'package:thuc_tinh/ui/core/widgets/app_state_view.dart';
+
+class _FakeHealthService extends HealthService {
+  @override
+  Future<int?> getTodaySteps() async => null;
+
+  @override
+  Future<bool> requestPermission() async => false;
+}
+
+void main() {
+  setUpAll(() async {
+    SharedPreferences.setMockInitialValues({});
+    await Supabase.initialize(
+      url: 'http://127.0.0.1:54321',
+      publishableKey: 'widget-test-key',
+    );
+  });
+
+  test('provides distinct light and dark semantic schemes', () {
+    expect(AppTheme.light.colorScheme.brightness, Brightness.light);
+    expect(AppTheme.dark.colorScheme.brightness, Brightness.dark);
+    expect(AppTheme.light.colorScheme.primary,
+        isNot(AppTheme.dark.colorScheme.primary));
+  });
+
+  testWidgets('shared state view works with both themes and action',
+      (tester) async {
+    var actionCount = 0;
+    final semantics = tester.ensureSemantics();
+
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          home: Scaffold(
+            body: AppStateView(
+              icon: Icons.cloud_off_outlined,
+              title: 'Không thể tải dữ liệu',
+              message: 'Kiểm tra kết nối rồi thử lại.',
+              actionLabel: 'Thử lại',
+              onAction: () => actionCount++,
+            ),
+          ),
+        ),
+      );
+
+      expect(find.text('Không thể tải dữ liệu'), findsOneWidget);
+      expect(
+        tester.getSize(find.byType(FilledButton)).height,
+        greaterThanOrEqualTo(48),
+      );
+      expect(
+        tester.getSemantics(find.byType(FilledButton)),
+        matchesSemantics(
+          isButton: true,
+          hasTapAction: true,
+          hasFocusAction: true,
+          hasEnabledState: true,
+          isEnabled: true,
+          isFocusable: true,
+        ),
+      );
+      await tester.tap(find.widgetWithText(FilledButton, 'Thử lại'));
+      await tester.pump();
+    }
+
+    expect(actionCount, 2);
+    semantics.dispose();
+  });
+
+  testWidgets('onboarding survey wraps on a narrow screen with large text',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.8),
+          ),
+          child: child!,
+        ),
+        home: const OnboardingScreen(),
+      ),
+    );
+
+    await tester.enterText(find.byType(TextField), 'Minh Anh');
+    tester.testTextInput.hide();
+    await tester.pump();
+    await tester.ensureVisible(find.text('Tiếp theo'));
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Thời gian rảnh mỗi ngày'), findsOneWidget);
+    expect(find.text('Mức độ vận động hiện tại'), findsOneWidget);
+    expect(find.text('Thường xuyên'), findsOneWidget);
+    await tester.ensureVisible(find.text('Tiếp theo'));
+    await tester.tap(find.byType(FilledButton).last);
+    await tester.pumpAndSettle();
+
+    expect(find.text('Chiến binh (Warrior)'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('login remains usable on a narrow screen with large text',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.8),
+          ),
+          child: child!,
+        ),
+        home: const LoginScreen(),
+      ),
+    );
+
+    expect(find.text('Thức Tỉnh'), findsOneWidget);
+    expect(find.text('Địa chỉ email'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('settings keeps reminder controls accessible on a narrow screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 720);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        builder: (context, child) => MediaQuery(
+          data: MediaQuery.of(context).copyWith(
+            textScaler: const TextScaler.linear(1.8),
+          ),
+          child: child!,
+        ),
+        home: SettingsScreen(healthService: _FakeHealthService()),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Giờ nhắc'), findsOneWidget);
+    expect(find.byType(SwitchListTile), findsOneWidget);
+    expect(
+        find.text('Chưa cấp quyền truy cập dữ liệu sức khỏe.'), findsOneWidget);
+    expect(
+      find.text(
+        'Nhiệm vụ đi bộ tạm thời chưa khả dụng cho đến khi có xác minh từ máy chủ.',
+      ),
+      findsOneWidget,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('status screen lays out without overflow across both themes',
+      (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final profile = ProfileModel(
+      id: 'profile-id',
+      userId: 'user-id',
+      nickname: 'Minh Anh',
+      characterClass: 'warrior',
+      level: 1,
+      xp: 20,
+      str: 2,
+      intStat: 1,
+      fin: 1,
+      ageVerified: true,
+      surveyGoal: 'STR',
+      surveyFreeMinutes: 15,
+      surveyActivityLevel: 'Vừa phải',
+    );
+
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: theme,
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+              textScaler: const TextScaler.linear(1.8),
+            ),
+            child: child!,
+          ),
+          home: StatusScreen(profile: profile),
+        ),
+      );
+
+      expect(find.text('Chỉ số hiện tại'), findsOneWidget);
+      expect(find.text('Cốt truyện chương 1'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    }
+  });
+}

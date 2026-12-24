@@ -1,0 +1,47 @@
+[
+  {
+    "segment": 1,
+    "required_level": 1,
+    "title": "Phân đoạn 1: Sự Thức Tỉnh",
+    "intro_warrior": "Hệ thống ghi nhận nhịp đập cơ bắp và ý chí sắt đá của một Chiến binh. Cánh cửa thế giới thật đã mở ra.",
+    "intro_scholar": "Hệ thống phân tích tần suất sóng não và sự khao khát tri thức của một Học giả. Ánh sáng chân lý bắt đầu chiếu rọi.",
+    "intro_merchant": "Hệ thống thẩm định tư duy chiến lược và năng lực quản trị dòng tiền của một Thương nhân. Thử thách thương trường bắt đầu.",
+    "body": "Bầu trời thế giới thay đổi đột ngột. Những dòng ký tự màu xanh huyền ảo xuất hiện trước mắt bạn như một giao diện trò chơi tối tân. Thế giới thực nay đã hòa làm một với Quy luật Hệ thống. Bạn không còn là người quan sát thụ động, mà là nhân vật chính trong hành trình tiến hóa."
+  },
+  {
+    "segment": 2,
+    "required_level": 2,
+    "title": "Phân đoạn 2: Tiếng Gọi Đầu Tiên",
+    "intro_warrior": "Cơ bắp bắt đầu thích nghi với trọng lực mới. Sức mạnh của Chiến binh được tôi luyện qua từng giọt mồ hôi.",
+    "intro_scholar": "Khối lượng kiến thức nạp vào vượt mốc giới hạn cũ. Trí tuệ của Học giả sắc bén như gươm tuốt khỏi vỏ.",
+    "intro_merchant": "Dòng tiền cá nhân bắt đầu được kiểm soát chặt chẽ. Bản lĩnh của Thương nhân vững vàng trước cám dỗ.",
+    "body": "Những người xung quanh vẫn chìm đắm trong nhịp sống vô định thường ngày, hoàn toàn mù quáng trước những nhiệm vụ ẩn giấu xung quanh. Bạn nhận ra Hệ thống trao quyền năng cho bất kỳ ai dám hành động và vượt qua giới hạn bản thân mỗi ngày."
+  },
+  {
+    "segment": 3,
+    "required_level": 3,
+    "title": "Phân đoạn 3: Vực Sâu Thói quen",
+    "intro_warrior": "Sự kiên trì biến hành động thành bản năng chiến đấu của một Chiến binh thực thụ.",
+    "intro_scholar": "Tư duy phản biện giúp lọc bỏ nhiễu động thông tin, tập trung vào bản chất vấn đề.",
+    "intro_merchant": "Kỷ luật tài chính tạo ra thặng dư vững chắc, đặt nền móng cho sự thịnh vượng.",
+    "body": "Kẻ thù lớn nhất không phải là quái vật trong truyền thuyết, mà chính là sự trì hoãn và thói quen xấu lâu năm. Mỗi nhiệm vụ hoàn thành là một lần bạn chém đứt sợi xích vô hình đang kìm hãm tiềm năng của chính mình."
+  },
+  {
+    "segment": 4,
+    "required_level": 4,
+    "title": "Phân đoạn 4: Giao Thoa Thực Tại",
+    "intro_warrior": "Sức bền và ý chí của Chiến binh đã lan tỏa, thu hút sự chú ý của những thực thể khác trong Hệ thống.",
+    "intro_scholar": "Sự uyên bác mở ra những góc nhìn vượt qua chiều không gian vật lý thông thường.",
+    "intro_merchant": "Tầm nhìn kinh tế vĩ mô sắc bén giúp nắm bắt thời cơ trước khi đám đông nhận ra.",
+    "body": "Các thông báo từ Hệ thống bắt đầu hé lộ những bí ẩn lớn hơn về nguồn gốc của sự biến đổi toàn cầu này. Bạn không đơn độc; ở đâu đó, những người thức tỉnh khác cũng đang âm thầm chiến đấu."
+  },
+  {
+    "segment": 5,
+    "required_level": 5,
+    "title": "Phân đoạn 5: Chương Mới Của Vận Mệnh",
+    "intro_warrior": "Cấp độ 5 đạt được! Chiến binh chính thức bước ra ngoài ánh sáng, sẵn sàng cho những chiến dịch quy mô lớn.",
+    "intro_scholar": "Cấp độ 5 đạt được! Học giả đã nắm giữ chìa khóa giải mã trật tự mới của thế giới.",
+    "intro_merchant": "Cấp độ 5 đạt được! Thương nhân đã xây dựng thành công đế chế tài chính tự chủ vững chắc.",
+    "body": "Chương 1 khép lại nhưng hành trình của bạn chỉ mới thực sự bắt đầu. Hệ thống ghi nhận sự tiến hóa vượt bậc của bạn. Những bí mật sâu thẳm hơn của thế giới Thức Tỉnh đang chờ bạn khám phá ở các chương tiếp theo."
+  }
+]

@@ -1,0 +1,244 @@
+[
+  {"id": "q1", "stat": "str", "minutes": 5, "verify_type": "self", "title": "Hít đất nhanh 20 cái", "xp_reward": 10},
+  {"id": "q2", "stat": "str", "minutes": 15, "verify_type": "self", "title": "Chạy bộ hoặc đi bộ nhanh 1.5km", "xp_reward": 10},
+  {"id": "q3", "stat": "str", "minutes": 5, "verify_type": "self", "title": "Giãn cơ toàn thân buổi sáng", "xp_reward": 10},
+  {"id": "q4", "stat": "str", "minutes": 30, "verify_type": "self", "title": "Tập thể dục cường độ vừa trong 30 phút", "xp_reward": 10},
+  {"id": "q5", "stat": "str", "minutes": 5, "verify_type": "self", "title": "Plank giữ sức bền 1 phút", "xp_reward": 10},
+  {"id": "q6", "stat": "str", "minutes": 15, "verify_type": "self", "title": "Squat 30 nhịp duy trì cơ chân", "xp_reward": 10},
+  {
+    "id": "q7", "stat": "str", "minutes": 5, "verify_type": "quiz", "title": "Trả lời quiz: Nhu cầu nước của cơ thể", "xp_reward": 15,
+    "quiz": {
+      "question": "Vì sao nhu cầu uống nước có thể khác nhau giữa mỗi người?",
+      "options": [
+        {"id": "a", "text": "Tuổi, vận động, thời tiết và sức khỏe có thể làm nhu cầu khác nhau."},
+        {"id": "b", "text": "Mọi người đều cần uống chính xác 2 lít mỗi ngày."},
+        {"id": "c", "text": "Chỉ cần uống nước vào ngày có tập thể dục."},
+        {"id": "d", "text": "Đồ uống có đường luôn thay thế hoàn toàn nước lọc."}
+      ],
+      "correct_option_id": "a"
+    }
+  },
+  {"id": "q8", "stat": "str", "minutes": 15, "verify_type": "self", "title": "Đi cầu thang bộ thay vì thang máy", "xp_reward": 10},
+  {"id": "q9", "stat": "str", "minutes": 5, "verify_type": "self", "title": "Xoay khớp cổ tay, cổ chân, vai", "xp_reward": 10},
+  {"id": "q10", "stat": "str", "minutes": 30, "verify_type": "self", "title": "Đạp xe thể thao hoặc chạy bền 30 phút", "xp_reward": 10},
+  {"id": "q11", "stat": "str", "minutes": 5, "verify_type": "self", "title": "Nhảy dây 100 cái", "xp_reward": 10},
+  {"id": "q12", "stat": "str", "minutes": 15, "verify_type": "self", "title": "Tập yoga cơ bản thư giãn cơ bắp", "xp_reward": 10},
+  {
+    "id": "q13", "stat": "str", "minutes": 5, "verify_type": "quiz", "title": "Quiz dinh dưỡng: Protein giúp gì cho cơ bắp?", "xp_reward": 15,
+    "quiz": {
+      "question": "Protein có vai trò nào với cơ thể?",
+      "options": [
+        {"id": "a", "text": "Cung cấp vitamin C thay cho rau quả."},
+        {"id": "b", "text": "Góp phần tạo và sửa chữa mô, bao gồm cơ bắp."},
+        {"id": "c", "text": "Ngăn cơ thể cần nước."},
+        {"id": "d", "text": "Chỉ tạo năng lượng và không tham gia cấu tạo mô."}
+      ],
+      "correct_option_id": "b"
+    }
+  },
+  {"id": "q14", "stat": "str", "minutes": 15, "verify_type": "sensor", "title": "Đi bộ 2000 bước buổi chiều", "xp_reward": 20, "approved": false},
+  {"id": "q15", "stat": "str", "minutes": 5, "verify_type": "self", "title": "Đứng tấn tĩnh tạ 1 phút", "xp_reward": 10},
+  {"id": "q16", "stat": "str", "minutes": 30, "verify_type": "self", "title": "Tham gia môn thể thao vận động yêu thích", "xp_reward": 10},
+  {"id": "q17", "stat": "str", "minutes": 5, "verify_type": "self", "title": "Nằm ngửa nâng chân gập bụng 15 cái", "xp_reward": 10},
+  {"id": "q18", "stat": "str", "minutes": 15, "verify_type": "self", "title": "Tập dưỡng sinh hoặc giãn cơ sâu", "xp_reward": 10},
+  {
+    "id": "q19", "stat": "str", "minutes": 5, "verify_type": "quiz", "title": "Quiz: Tầm quan trọng của giấc ngủ với phục hồi cơ", "xp_reward": 15,
+    "quiz": {
+      "question": "Giấc ngủ đủ và đều đặn thường hỗ trợ điều gì?",
+      "options": [
+        {"id": "a", "text": "Loại bỏ hoàn toàn nhu cầu nghỉ ngơi khác."},
+        {"id": "b", "text": "Đảm bảo không bao giờ mắc bệnh."},
+        {"id": "c", "text": "Quá trình phục hồi và khả năng chú ý, ghi nhớ."},
+        {"id": "d", "text": "Thay thế việc ăn uống cân bằng."}
+      ],
+      "correct_option_id": "c"
+    }
+  },
+  {"id": "q20", "stat": "str", "minutes": 15, "verify_type": "self", "title": "Chạy bước nhỏ tại chỗ 10 phút", "xp_reward": 10},
+
+  {"id": "q21", "stat": "int", "minutes": 15, "verify_type": "self", "title": "Đọc 10 trang sách kiến thức mới", "xp_reward": 10},
+  {
+    "id": "q22", "stat": "int", "minutes": 5, "verify_type": "quiz", "title": "Giải 2 câu đố logic rèn luyện tư duy", "xp_reward": 15,
+    "quiz": {
+      "question": "Nếu mọi quyển sách trên bàn đều có bìa xanh và quyển A ở trên bàn, ta kết luận được gì?",
+      "options": [
+        {"id": "a", "text": "Quyển A có bìa xanh."},
+        {"id": "b", "text": "Mọi quyển sách đều ở trên bàn."},
+        {"id": "c", "text": "Quyển A là quyển sách duy nhất trên bàn."},
+        {"id": "d", "text": "Không thể kết luận gì về quyển A."}
+      ],
+      "correct_option_id": "a"
+    }
+  },
+  {"id": "q23", "stat": "int", "minutes": 30, "verify_type": "self", "title": "Học từ vựng ngoại ngữ hoặc kỹ năng mới trong 30 phút", "xp_reward": 10},
+  {"id": "q24", "stat": "int", "minutes": 15, "verify_type": "self", "title": "Viết nhật ký phản tư (Journaling) trong 15 phút", "xp_reward": 10},
+  {
+    "id": "q25", "stat": "int", "minutes": 5, "verify_type": "quiz", "title": "Quiz khoa học: Hệ mặt trời và các hành tinh", "xp_reward": 15,
+    "quiz": {
+      "question": "Hành tinh nào lớn nhất trong Hệ Mặt Trời?",
+      "options": [
+        {"id": "a", "text": "Sao Hỏa."},
+        {"id": "b", "text": "Sao Kim."},
+        {"id": "c", "text": "Sao Mộc."},
+        {"id": "d", "text": "Sao Thủy."}
+      ],
+      "correct_option_id": "c"
+    }
+  },
+  {"id": "q26", "stat": "int", "minutes": 15, "verify_type": "self", "title": "Xem một video TED Talks giáo dục và ghi chú", "xp_reward": 10},
+  {"id": "q27", "stat": "int", "minutes": 30, "verify_type": "self", "title": "Nghiên cứu một chủ đề chuyên môn sâu 30 phút", "xp_reward": 10},
+  {
+    "id": "q28", "stat": "int", "minutes": 5, "verify_type": "quiz", "title": "Quiz lịch sử thế giới cơ bản", "xp_reward": 15,
+    "quiz": {
+      "question": "Mốc nào thường được dùng để đánh dấu sự sụp đổ của Đế quốc Tây La Mã?",
+      "options": [
+        {"id": "a", "text": "Năm 476, khi hoàng đế cuối cùng ở phương Tây bị phế truất."},
+        {"id": "b", "text": "Năm 1492, khi Columbus đến châu Mỹ."},
+        {"id": "c", "text": "Năm 1789, khi Cách mạng Pháp bắt đầu."},
+        {"id": "d", "text": "Năm 1914, khi Chiến tranh thế giới thứ nhất bắt đầu."}
+      ],
+      "correct_option_id": "a"
+    }
+  },
+  {"id": "q29", "stat": "int", "minutes": 15, "verify_type": "self", "title": "Giải một bài toán tư duy hoặc Sudoku", "xp_reward": 10},
+  {"id": "q30", "stat": "int", "minutes": 30, "verify_type": "self", "title": "Đọc sách chuyên ngành nâng cao tư duy", "xp_reward": 10},
+  {
+    "id": "q31", "stat": "int", "minutes": 5, "verify_type": "quiz", "title": "Quiz tâm lý học hành vi con người", "xp_reward": 15,
+    "quiz": {
+      "question": "Mô hình vòng lặp thói quen thường được mô tả bằng chuỗi nào?",
+      "options": [
+        {"id": "a", "text": "Mục tiêu → may mắn → kết quả."},
+        {"id": "b", "text": "Tín hiệu → hành động → phần thưởng."},
+        {"id": "c", "text": "Nghỉ ngơi → trì hoãn → quên."},
+        {"id": "d", "text": "Kế hoạch → ngẫu nhiên → lặp lại."}
+      ],
+      "correct_option_id": "b"
+    }
+  },
+  {"id": "q32", "stat": "int", "minutes": 15, "verify_type": "self", "title": "Tóm tắt một cuốn sách đã đọc", "xp_reward": 10},
+  {"id": "q33", "stat": "int", "minutes": 5, "verify_type": "self", "title": "Học 5 từ vựng mới mỗi ngày", "xp_reward": 10},
+  {"id": "q34", "stat": "int", "minutes": 30, "verify_type": "self", "title": "Tham gia khóa học trực tuyến ngắn 30 phút", "xp_reward": 10},
+  {
+    "id": "q35", "stat": "int", "minutes": 5, "verify_type": "quiz", "title": "Quiz địa lý thế giới và thủ đô các nước", "xp_reward": 15,
+    "quiz": {
+      "question": "Tokyo là thủ đô của quốc gia nào?",
+      "options": [
+        {"id": "a", "text": "Hàn Quốc."},
+        {"id": "b", "text": "Thái Lan."},
+        {"id": "c", "text": "Trung Quốc."},
+        {"id": "d", "text": "Nhật Bản."}
+      ],
+      "correct_option_id": "d"
+    }
+  },
+  {"id": "q36", "stat": "int", "minutes": 15, "verify_type": "self", "title": "Thực hành ghi nhớ (Memory Palace) 15 phút", "xp_reward": 10},
+  {"id": "q37", "stat": "int", "minutes": 15, "verify_type": "self", "title": "Viết tóm tắt ý tưởng sáng tạo trong ngày", "xp_reward": 10},
+  {
+    "id": "q38", "stat": "int", "minutes": 5, "verify_type": "quiz", "title": "Quiz kinh tế học vi mô cơ bản", "xp_reward": 15,
+    "quiz": {
+      "question": "Nếu cung tăng còn các yếu tố khác không đổi, giá cân bằng thường có xu hướng nào?",
+      "options": [
+        {"id": "a", "text": "Giảm."},
+        {"id": "b", "text": "Tăng trong mọi trường hợp."},
+        {"id": "c", "text": "Không thể thay đổi."},
+        {"id": "d", "text": "Bằng không ngay lập tức."}
+      ],
+      "correct_option_id": "a"
+    }
+  },
+  {"id": "q39", "stat": "int", "minutes": 30, "verify_type": "self", "title": "Đọc báo chí tài chính/khoa học uy tín 30 phút", "xp_reward": 10},
+  {"id": "q40", "stat": "int", "minutes": 15, "verify_type": "self", "title": "Luyện tập sơ đồ tư duy (Mindmap) cho công việc", "xp_reward": 10},
+
+  {"id": "q41", "stat": "fin", "minutes": 5, "verify_type": "self", "title": "Ghi chép lại tất cả các khoản chi tiêu trong ngày", "xp_reward": 10},
+  {
+    "id": "q42", "stat": "fin", "minutes": 15, "verify_type": "quiz", "title": "Quiz kiến thức tài chính cá nhân và lãi kép", "xp_reward": 15,
+    "quiz": {
+      "question": "Lãi kép được hiểu là gì?",
+      "options": [
+        {"id": "a", "text": "Chỉ tính lãi trên số vốn ban đầu mãi mãi."},
+        {"id": "b", "text": "Tính lãi trên vốn ban đầu và phần lãi đã tích lũy."},
+        {"id": "c", "text": "Một khoản phí cố định khi gửi tiền."},
+        {"id": "d", "text": "Lợi nhuận chắc chắn không có rủi ro."}
+      ],
+      "correct_option_id": "b"
+    }
+  },
+  {"id": "q43", "stat": "fin", "minutes": 30, "verify_type": "self", "title": "Lập bảng ngân sách chi tiêu chi tiết cho tháng tới", "xp_reward": 10},
+  {"id": "q44", "stat": "fin", "minutes": 5, "verify_type": "self", "title": "Kiểm tra số dư tài khoản và rà soát các khoản phí ẩn", "xp_reward": 10},
+  {
+    "id": "q45", "stat": "fin", "minutes": 15, "verify_type": "quiz", "title": "Quiz phân biệt tài sản và tiêu sản", "xp_reward": 15,
+    "quiz": {
+      "question": "Ví dụ nào sau đây thường được xem là tài sản tài chính thuộc sở hữu cá nhân?",
+      "options": [
+        {"id": "a", "text": "Khoản tiền tiết kiệm trong tài khoản ngân hàng."},
+        {"id": "b", "text": "Hóa đơn điện chưa thanh toán."},
+        {"id": "c", "text": "Khoản vay tiêu dùng còn nợ."},
+        {"id": "d", "text": "Phí phạt quá hạn phải trả."}
+      ],
+      "correct_option_id": "a"
+    }
+  },
+  {"id": "q46", "stat": "fin", "minutes": 15, "verify_type": "self", "title": "Lên danh sách cắt giảm 3 khoản chi phí không cần thiết", "xp_reward": 10},
+  {"id": "q47", "stat": "fin", "minutes": 30, "verify_type": "self", "title": "Nghiên cứu các kênh đầu tư an toàn dài hạn", "xp_reward": 10},
+  {
+    "id": "q48", "stat": "fin", "minutes": 5, "verify_type": "quiz", "title": "Quiz quy tắc quản lý tiền bạc 50/30/20", "xp_reward": 15,
+    "quiz": {
+      "question": "Trong quy tắc 50/30/20 phổ biến, phần 20% thường dành cho mục nào?",
+      "options": [
+        {"id": "a", "text": "Toàn bộ chi phí nhà ở."},
+        {"id": "b", "text": "Chi tiêu cho nhu cầu giải trí."},
+        {"id": "c", "text": "Tiết kiệm và/hoặc trả nợ."},
+        {"id": "d", "text": "Thuế bắt buộc ở mọi quốc gia."}
+      ],
+      "correct_option_id": "c"
+    }
+  },
+  {"id": "q49", "stat": "fin", "minutes": 15, "verify_type": "self", "title": "Lập kế hoạch xây dựng quỹ khẩn cấp 3-6 tháng", "xp_reward": 10},
+  {"id": "q50", "stat": "fin", "minutes": 30, "verify_type": "self", "title": "Đọc sách về quản lý tài chính cá nhân 30 phút", "xp_reward": 10},
+  {
+    "id": "q51", "stat": "fin", "minutes": 5, "verify_type": "quiz", "title": "Quiz hiểu về lạm phát và sức mua của đồng tiền", "xp_reward": 15,
+    "quiz": {
+      "question": "Nếu giá cả nói chung tăng trong khi thu nhập không đổi, sức mua của cùng một số tiền thường thế nào?",
+      "options": [
+        {"id": "a", "text": "Tăng lên."},
+        {"id": "b", "text": "Giảm xuống."},
+        {"id": "c", "text": "Luôn giữ nguyên."},
+        {"id": "d", "text": "Không liên quan đến giá cả."}
+      ],
+      "correct_option_id": "b"
+    }
+  },
+  {"id": "q52", "stat": "fin", "minutes": 15, "verify_type": "self", "title": "So sánh giá cả trước khi mua sắm món đồ lớn", "xp_reward": 10},
+  {"id": "q53", "stat": "fin", "minutes": 5, "verify_type": "self", "title": "Chuyển một khoản tiền nhỏ vào ống heo tiết kiệm", "xp_reward": 10},
+  {"id": "q54", "stat": "fin", "minutes": 30, "verify_type": "self", "title": "Phân tích danh mục tài sản cá nhân hiện tại", "xp_reward": 10},
+  {
+    "id": "q55", "stat": "fin", "minutes": 5, "verify_type": "quiz", "title": "Quiz bảo hiểm nhân thọ và bảo hiểm sức khỏe", "xp_reward": 15,
+    "quiz": {
+      "question": "Bảo hiểm sức khỏe thường hỗ trợ phần nào theo điều khoản hợp đồng?",
+      "options": [
+        {"id": "a", "text": "Mọi khoản chi tiêu cá nhân không giới hạn."},
+        {"id": "b", "text": "Toàn bộ thu nhập bị mất trong mọi tình huống."},
+        {"id": "c", "text": "Lợi nhuận đầu tư chắc chắn."},
+        {"id": "d", "text": "Một phần chi phí y tế đủ điều kiện."}
+      ],
+      "correct_option_id": "d"
+    }
+  },
+  {"id": "q56", "stat": "fin", "minutes": 15, "verify_type": "self", "title": "Lập danh sách mua sắm thực phẩm để tránh lãng phí", "xp_reward": 10},
+  {"id": "q57", "stat": "fin", "minutes": 15, "verify_type": "self", "title": "Kiểm tra các khoản nợ và lên chiến lược trả nợ", "xp_reward": 10},
+  {
+    "id": "q58", "stat": "fin", "minutes": 5, "verify_type": "quiz", "title": "Quiz thuế thu nhập cá nhân cơ bản", "xp_reward": 15,
+    "quiz": {
+      "question": "Căn cứ chung để xác định thuế thu nhập cá nhân là gì?",
+      "options": [
+        {"id": "a", "text": "Thu nhập chịu thuế và quy định pháp luật hiện hành."},
+        {"id": "b", "text": "Mức chi tiêu giải trí trong tháng."},
+        {"id": "c", "text": "Số tài khoản ngân hàng một người có."},
+        {"id": "d", "text": "Một mức thuế giống hệt nhau cho mọi người ở mọi nơi."}
+      ],
+      "correct_option_id": "a"
+    }
+  },
+  {"id": "q59", "stat": "fin", "minutes": 30, "verify_type": "self", "title": "Lập kế hoạch tài chính tự do tài chính dài hạn", "xp_reward": 10},
+  {"id": "q60", "stat": "fin", "minutes": 15, "verify_type": "self", "title": "Đánh giá hiệu quả các khoản đầu tư tháng qua", "xp_reward": 10}
+]
