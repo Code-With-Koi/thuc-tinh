@@ -2,8 +2,10 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:thuc_tinh/models/profile_model.dart';
 import 'package:thuc_tinh/models/quest_model.dart';
 import 'package:thuc_tinh/screens/quests_screen.dart';
+import 'package:thuc_tinh/screens/status_screen.dart';
 import 'package:thuc_tinh/services/quest_service.dart';
 import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
 
@@ -13,12 +15,14 @@ class _FakeQuestService extends QuestService {
     this.loadingCompleter,
     this.failFirstLoad = false,
     this.failCompletion = false,
+    this.completionResult,
   });
 
   final List<QuestModel> quests;
   final Completer<List<QuestModel>>? loadingCompleter;
   final bool failFirstLoad;
   final bool failCompletion;
+  final Map<String, dynamic>? completionResult;
   int _loadCount = 0;
   String? completedQuestId;
   String? completionMode;
@@ -46,14 +50,43 @@ class _FakeQuestService extends QuestService {
     this.completionMode = completionMode;
     this.answerId = answerId;
     if (failCompletion) throw StateError('Đáp án không hợp lệ');
-    return {
-      'xp_awarded': 15,
-      'level': 1,
-      'xp': 15,
-      'stat': 'int',
-      'new_stat_value': 2,
-    };
+    return completionResult ??
+        {
+          'xp_awarded': 15,
+          'level': 1,
+          'xp': 15,
+          'stat': 'int',
+          'new_stat_value': 2,
+        };
   }
+}
+
+QuestModel _selfQuest() {
+  return QuestModel(
+    userQuestId: 'uq-self-1',
+    questId: 'q-self',
+    title: 'Hoàn thành một việc nhỏ',
+    stat: 'str',
+    minutes: 5,
+    verifyType: 'self',
+    xpReward: 10,
+    xpAwarded: 0,
+    day: '2026-12-23',
+  );
+}
+
+ProfileModel _profile({int level = 1, int xp = 95, int str = 1}) {
+  return ProfileModel(
+    id: 'profile-1',
+    userId: 'user-1',
+    nickname: 'Người chơi',
+    characterClass: 'warrior',
+    level: level,
+    xp: xp,
+    str: str,
+    intStat: 1,
+    fin: 1,
+  );
 }
 
 QuestModel _quizQuest() {
@@ -93,6 +126,11 @@ Widget _app(QuestService service, {bool largeText = false}) {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized()
+          .platformDispatcher
+          .accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+
   testWidgets('quest screen shows loading then loaded content', (tester) async {
     final completer = Completer<List<QuestModel>>();
     final service = _FakeQuestService(
@@ -120,6 +158,80 @@ void main() {
     await tester.tap(find.text('Thử lại'));
     await tester.pumpAndSettle();
     expect(find.text('Giải câu đố logic'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('level up announces the newly unlocked story segment',
+      (tester) async {
+    final service = _FakeQuestService(
+      [_selfQuest()],
+      completionResult: {
+        'xp_awarded': 10,
+        'level': 2,
+        'xp': 5,
+        'stat': 'str',
+        'new_stat_value': 2,
+      },
+    );
+
+    await tester.pumpWidget(_app(service));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hoàn thành nhiệm vụ'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Lên cấp 2!'), findsOneWidget);
+    expect(find.text('Nhận được: +10 XP'), findsOneWidget);
+    expect(find.text('Chỉ số STR tăng lên: 2'), findsOneWidget);
+    expect(find.textContaining('Phân đoạn 2'), findsOneWidget);
+    expect(find.text('Cấp 2 · 5 / 100 XP'), findsOneWidget);
+    expect(find.textContaining('Tính năng đã mở khóa'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('status reloads server profile after returning from quests',
+      (tester) async {
+    final service = _FakeQuestService(
+      [_selfQuest()],
+      completionResult: {
+        'xp_awarded': 10,
+        'level': 2,
+        'xp': 5,
+        'stat': 'str',
+        'new_stat_value': 2,
+      },
+    );
+    var profileFetches = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: StatusScreen(
+          profile: _profile(),
+          questService: service,
+          profileLoader: () async {
+            profileFetches++;
+            return _profile(level: 2, xp: 5, str: 2);
+          },
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Cấp 1'), findsOneWidget);
+
+    await tester.tap(find.text('Nhiệm vụ hôm nay'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Hoàn thành nhiệm vụ'));
+    await tester.pumpAndSettle();
+    expect(find.text('Lên cấp 2!'), findsOneWidget);
+
+    await tester.tap(find.text('Tiếp tục'));
+    await tester.pumpAndSettle();
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    expect(profileFetches, 1);
+    expect(find.text('Cấp 2'), findsOneWidget);
+    expect(find.text('5 / 100 XP'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -155,6 +267,9 @@ void main() {
     expect(service.completionMode, 'quiz');
     expect(service.answerId, 'b');
     expect(find.text('Nhiệm vụ hoàn thành'), findsOneWidget);
+    expect(find.text('Nhận được: +15 XP'), findsOneWidget);
+    expect(find.text('Chỉ số INT tăng lên: 2'), findsOneWidget);
+    expect(find.text('Cấp 1 · 15 / 100 XP'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

@@ -8,6 +8,8 @@ import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_page_content.dart';
 import '../ui/core/widgets/app_primary_button.dart';
 import '../ui/core/widgets/app_section_header.dart';
+import '../ui/core/widgets/app_system_title.dart';
+import '../ui/core/widgets/system_atmosphere_background.dart';
 import 'status_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -87,7 +89,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppSectionHeader(
-          title: 'Bước 1 · Danh tính',
+          eyebrow: 'HIỆU CHUẨN / 01',
+          title: 'Danh tính nhân vật',
           description: 'Nhập tên hoặc danh xưng đại diện cho bạn.',
         ),
         const SizedBox(height: AppTokens.space4),
@@ -110,7 +113,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppSectionHeader(
-          title: 'Bước 2 · Khảo sát',
+          eyebrow: 'KHẢO SÁT / 02',
+          title: 'Mục tiêu đời thực',
           description:
               'Hệ thống dùng lựa chọn của bạn để gợi ý nhiệm vụ phù hợp.',
         ),
@@ -172,7 +176,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const AppSectionHeader(
-          title: 'Bước 3 · Chức nghiệp',
+          eyebrow: 'CHỨC NGHIỆP / 03',
+          title: 'Chọn hướng phát triển',
           description: 'Chọn định hướng nhiệm vụ phù hợp với mục tiêu của bạn.',
         ),
         const SizedBox(height: AppTokens.space4),
@@ -239,6 +244,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       child: AppCard(
         padding: EdgeInsets.zero,
         borderColor: isSelected ? colors.primary : colors.outlineVariant,
+        hudFrame: isSelected,
         child: InkWell(
           borderRadius: BorderRadius.circular(AppTokens.radiusCard),
           onTap: () => setState(() => _selectedClass = classKey),
@@ -316,103 +322,129 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     }
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Tạo nhân vật')),
-      body: SafeArea(
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.fromLTRB(
-                AppTokens.space4,
-                AppTokens.space2,
-                AppTokens.space4,
-                0,
-              ),
-              child: Semantics(
-                label: 'Tiến trình tạo nhân vật',
-                value: '${_currentStep + 1} trên 3',
-                child: LinearProgressIndicator(
-                  value: (_currentStep + 1) / 3,
-                  color: colors.primary,
-                  backgroundColor: colors.surfaceContainerHighest,
+      appBar: AppBar(
+        title: const AppSystemTitle(
+          eyebrow: 'HIỆU CHUẨN / HỒ SƠ',
+          title: 'Tạo nhân vật',
+        ),
+      ),
+      body: SystemAtmosphereBackground(
+        child: SafeArea(
+          child: Column(
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(
+                  AppTokens.space4,
+                  AppTokens.space2,
+                  AppTokens.space4,
+                  0,
                 ),
-              ),
-            ),
-            Expanded(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(AppTokens.space4),
-                child: AppPageContent(
-                  padding: EdgeInsets.zero,
+                child: AppCard(
+                  hudFrame: true,
+                  padding: const EdgeInsets.all(AppTokens.space3),
                   child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      if (_currentStep == 0) _buildStep0Nickname(),
-                      if (_currentStep == 1) _buildStep1Survey(),
-                      if (_currentStep == 2) _buildStep2ClassSelection(),
-                      if (_errorMessage != null) ...[
-                        const SizedBox(height: AppTokens.space4),
-                        Semantics(
-                          liveRegion: true,
-                          child: Text(
-                            _errorMessage!,
-                            textAlign: TextAlign.center,
-                            style: context.appText.bodyMedium?.copyWith(
-                              color: colors.error,
-                            ),
+                      AppSectionHeader(
+                        eyebrow: 'TIẾN TRÌNH / ${_currentStep + 1} / 3',
+                        title: 'Hiệu chuẩn nhân vật',
+                      ),
+                      const SizedBox(height: AppTokens.space2),
+                      Semantics(
+                        label: 'Tiến trình tạo nhân vật',
+                        value: '${_currentStep + 1} trên 3',
+                        child: ClipRRect(
+                          borderRadius:
+                              BorderRadius.circular(AppTokens.radiusInput),
+                          child: LinearProgressIndicator(
+                            minHeight: 6,
+                            value: (_currentStep + 1) / 3,
+                            color: colors.primary,
+                            backgroundColor: colors.surface,
                           ),
                         ),
-                      ],
+                      ),
                     ],
                   ),
                 ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(AppTokens.space4),
-              child: LayoutBuilder(
-                builder: (context, constraints) {
-                  final useVerticalLayout = constraints.maxWidth < 360 ||
-                      MediaQuery.textScalerOf(context).scale(14) > 18;
-                  final continueButton = AppPrimaryButton(
-                    onPressed: continueOnboarding,
-                    isLoading: _isLoading,
-                    child: Text(nextLabel),
-                  );
-
-                  if (_currentStep == 0) return continueButton;
-
-                  final backButton = OutlinedButton(
-                    onPressed: _isLoading
-                        ? null
-                        : () => setState(() {
-                              _errorMessage = null;
-                              _currentStep--;
-                            }),
-                    child: const Text('Quay lại'),
-                  );
-
-                  if (useVerticalLayout) {
-                    return Column(
+              Expanded(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.all(AppTokens.space4),
+                  child: AppPageContent(
+                    padding: EdgeInsets.zero,
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        backButton,
-                        const SizedBox(height: AppTokens.space2),
-                        continueButton,
+                        if (_currentStep == 0) _buildStep0Nickname(),
+                        if (_currentStep == 1) _buildStep1Survey(),
+                        if (_currentStep == 2) _buildStep2ClassSelection(),
+                        if (_errorMessage != null) ...[
+                          const SizedBox(height: AppTokens.space4),
+                          Semantics(
+                            liveRegion: true,
+                            child: Text(
+                              _errorMessage!,
+                              textAlign: TextAlign.center,
+                              style: context.appText.bodyMedium?.copyWith(
+                                color: colors.error,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.all(AppTokens.space4),
+                child: LayoutBuilder(
+                  builder: (context, constraints) {
+                    final useVerticalLayout = constraints.maxWidth < 360 ||
+                        MediaQuery.textScalerOf(context).scale(14) > 18;
+                    final continueButton = AppPrimaryButton(
+                      emphasized: true,
+                      onPressed: continueOnboarding,
+                      isLoading: _isLoading,
+                      child: Text(nextLabel),
+                    );
+
+                    if (_currentStep == 0) return continueButton;
+
+                    final backButton = OutlinedButton(
+                      onPressed: _isLoading
+                          ? null
+                          : () => setState(() {
+                                _errorMessage = null;
+                                _currentStep--;
+                              }),
+                      child: const Text('Quay lại'),
+                    );
+
+                    if (useVerticalLayout) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          backButton,
+                          const SizedBox(height: AppTokens.space2),
+                          continueButton,
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      children: [
+                        Expanded(child: backButton),
+                        const SizedBox(width: AppTokens.space2),
+                        Expanded(flex: 2, child: continueButton),
                       ],
                     );
-                  }
-
-                  return Row(
-                    children: [
-                      Expanded(child: backButton),
-                      const SizedBox(width: AppTokens.space2),
-                      Expanded(flex: 2, child: continueButton),
-                    ],
-                  );
-                },
+                  },
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

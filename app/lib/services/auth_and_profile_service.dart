@@ -3,9 +3,25 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../models/profile_model.dart';
 
 class AuthAndProfileService {
-  final SupabaseClient _client = Supabase.instance.client;
+  AuthAndProfileService({SupabaseClient? client})
+      : _client = client ?? Supabase.instance.client;
+
+  final SupabaseClient _client;
 
   User? get currentUser => _client.auth.currentUser;
+  bool get hasSession => _client.auth.currentSession != null;
+
+  Future<bool> hasCurrentAgeAttestation() async {
+    final response = await _client.rpc('has_current_age_attestation');
+    return response == true;
+  }
+
+  Future<void> attestAge16Plus() async {
+    final response = await _client.rpc('attest_age_16_plus');
+    if (response != true) {
+      throw StateError('Age attestation was not recorded.');
+    }
+  }
 
   Future<void> sendOtpEmail(String email) async {
     await _client.auth.signInWithOtp(
@@ -14,11 +30,11 @@ class AuthAndProfileService {
     );
   }
 
-  Future<AuthResponse> verifyOtp({
+  Future<void> verifyOtp({
     required String email,
     required String token,
   }) async {
-    return await _client.auth.verifyOTP(
+    await _client.auth.verifyOTP(
       type: OtpType.email,
       token: token,
       email: email,

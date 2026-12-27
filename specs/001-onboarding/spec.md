@@ -1,5 +1,5 @@
 # 001 - Khởi đầu và status
-Trạng thái: Đã duyệt
+Trạng thái: Đã duyệt; amendment self-attestation 16+ được duyệt
 
 ## Mục tiêu
 Giúp người dùng mới đăng ký/đăng nhập bằng Email OTP, xác minh độ tuổi, hoàn thành khảo sát cá nhân hóa và tạo nhân vật khởi đầu với chức nghiệp trong dưới 3 phút; đồng thời cho phép hiển thị Màn hình Status (thông số nhân vật) và quản lý xóa tài khoản cá nhân.
@@ -13,7 +13,10 @@ Giúp người dùng mới đăng ký/đăng nhập bằng Email OTP, xác minh 
 ## Quy tắc
 1. **Xác thực & Độ tuổi:**
    - Đăng nhập bằng Email OTP qua Supabase Auth.
-   - Bắt buộc xác nhận từ 16 tuổi (tích chọn checkbox xác nhận đủ 16 tuổi) trước khi thu thập bất kỳ dữ liệu cá nhân nào.
+   - Bắt buộc tự xác nhận từ 16 tuổi (tích chọn checkbox) trước khi gửi OTP; đây là self-attestation, không phải xác minh tuổi độc lập.
+   - Sau OTP, server ghi thời điểm và phiên bản chính sách attestation; không thu thập ngày sinh. Hồ sơ và tính năng giới hạn 16+ chỉ được tạo/dùng khi server có attestation còn hiệu lực.
+   - Người dùng cũ phải tự xác nhận lại vì checkbox trước đây chỉ tồn tại ở client và chưa được lưu server-side.
+   - Khi khôi phục phiên, `AuthCheck` kiểm tra attestation hiện hành qua RPC chỉ đọc; nếu thiếu hoặc hết hiệu lực thì yêu cầu tự xác nhận trước khi điều hướng.
    - Nếu không xác nhận đủ 16 tuổi, hệ thống ngăn không cho gửi OTP hoặc tạo hồ sơ.
 2. **Tên nhân vật & Khảo sát:**
    - Người dùng nhập Tên nhân vật (Display Name / Nickname).
@@ -38,11 +41,12 @@ Giúp người dùng mới đăng ký/đăng nhập bằng Email OTP, xác minh 
    - Khi xóa tài khoản: Thực hiện xóa sạch tài khoản khỏi Supabase Auth (`auth.users`) và xóa dữ liệu hồ sơ cá nhân liên quan trong bảng `public.profiles`.
 
 ## Tiêu chí chấp nhận
-- **AC1:** Khi người dùng chưa tích chọn xác nhận đủ 16 tuổi, hệ thống ngăn không cho gửi Email OTP hoặc tạo hồ sơ.
+- **AC1:** Khi người dùng chưa tích chọn xác nhận đủ 16 tuổi, client không gửi OTP; server từ chối tạo hồ sơ hoặc cho phép tính năng 16+ nếu không có attestation hiện hành.
 - **AC2:** Khi người dùng mới hoàn thành khảo sát và chọn chức nghiệp, hệ thống khởi tạo profile với Cấp 1, XP 0, 3 chỉ số theo quy định (chỉ số ưu tiên = 2, hai chỉ số còn lại = 1) và hiển thị đúng trên Màn hình Status.
 - **AC3:** Khi người dùng đã có tài khoản đăng nhập lại bằng Email OTP, hệ thống nhận diện hồ sơ đã tồn tại và điều hướng thẳng vào Màn hình Status thay vì hiển thị khảo sát.
-- **AC4:** Đảm bảo bảo mật Row Level Security (RLS) trên Supabase: Người dùng A chỉ có thể đọc và sửa dữ liệu hồ sơ của chính mình, không thể truy cập dữ liệu của B.
+- **AC4:** Đảm bảo bảo mật Row Level Security (RLS) trên Supabase: Người dùng A chỉ đọc được hồ sơ của mình, không thể truy cập hồ sơ của B; client không được INSERT/UPDATE trực tiếp hồ sơ. Tạo hồ sơ và mọi cập nhật tiến trình chỉ qua RPC server được cấp phép, có kiểm tra người dùng hiện tại.
 - **AC5:** Khi người dùng chọn "Xóa tài khoản" và xác nhận, hệ thống xóa sạch dữ liệu cá nhân trong bảng `profiles` và tài khoản trong `auth.users`, sau đó đăng xuất về màn hình khởi đầu.
+- **AC6:** Attestation chỉ ghi nhận user đã tự khai từ 16 tuổi trở lên, thời điểm và phiên bản chính sách; không lưu ngày sinh, không cho client tự ghi DB và được xóa cùng tài khoản.
 
 ## Ngoài phạm vi
 - Thay đổi chức nghiệp hoặc sửa đổi thông số nhân vật sau khi hoàn thành Onboarding trong MVP.

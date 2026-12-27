@@ -7,6 +7,8 @@ import '../ui/core/theme/app_tokens.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_page_content.dart';
 import '../ui/core/widgets/app_section_header.dart';
+import '../ui/core/widgets/app_system_title.dart';
+import '../ui/core/widgets/system_atmosphere_background.dart';
 
 class SettingsScreen extends StatefulWidget {
   const SettingsScreen({super.key, this.healthService});
@@ -138,136 +140,148 @@ class _SettingsScreenState extends State<SettingsScreen> {
     final colors = context.appColors;
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Sức khỏe và nhắc việc')),
-      body: SafeArea(
-        child: ListView(
-          padding: const EdgeInsets.all(AppTokens.space4),
-          children: [
-            AppPageContent(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  const AppSectionHeader(
-                    title: 'Bước chân hôm nay',
-                    description:
-                        'Số bước được đọc từ dịch vụ sức khỏe của thiết bị.',
-                  ),
-                  const SizedBox(height: AppTokens.space3),
-                  AppCard(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.stretch,
-                      children: [
-                        Row(
-                          children: [
-                            Icon(Icons.directions_walk, color: colors.primary),
-                            const SizedBox(width: AppTokens.space3),
-                            Expanded(
-                              child: Text(
-                                _stepsError ??
-                                    (_todaySteps != null
-                                        ? '$_todaySteps bước'
-                                        : 'Chưa cấp quyền'),
-                                style: context.appText.titleMedium?.copyWith(
-                                  color: _stepsError == null
-                                      ? colors.onSurface
-                                      : colors.error,
-                                  fontWeight: FontWeight.w700,
-                                  fontFeatures: const [
-                                    FontFeature.tabularFigures(),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            if (_isLoadingSteps)
-                              SizedBox(
-                                width: 20,
-                                height: 20,
-                                child: CircularProgressIndicator(
-                                  strokeWidth: 2,
-                                  color: colors.primary,
-                                ),
-                              ),
-                          ],
-                        ),
-                        const SizedBox(height: AppTokens.space2),
-                        Text(
-                          'Nếu số bước chưa cập nhật, hãy kiểm tra quyền truy cập sức khỏe của thiết bị.',
-                          style: context.appText.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: AppTokens.space2),
-                        Text(
-                          'Nhiệm vụ đi bộ tạm thời chưa khả dụng cho đến khi có xác minh từ máy chủ.',
-                          style: context.appText.bodySmall?.copyWith(
-                            color: colors.onSurfaceVariant,
-                          ),
-                        ),
-                        const SizedBox(height: AppTokens.space3),
-                        OutlinedButton.icon(
-                          onPressed: _isLoadingSteps
-                              ? null
-                              : () => _loadSteps(requestPermission: true),
-                          icon: const Icon(Icons.sync),
-                          label: Text(
-                            _todaySteps == null
-                                ? 'Cấp quyền và đồng bộ'
-                                : 'Đồng bộ bước chân',
-                          ),
-                        ),
-                      ],
+      appBar: AppBar(
+        title: const AppSystemTitle(
+          eyebrow: 'THIẾT BỊ / CẤU HÌNH',
+          title: 'Sức khỏe và nhắc việc',
+        ),
+      ),
+      body: SystemAtmosphereBackground(
+        child: SafeArea(
+          child: ListView(
+            padding: const EdgeInsets.all(AppTokens.space4),
+            children: [
+              AppPageContent(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    const AppSectionHeader(
+                      eyebrow: 'CẢM BIẾN / THIẾT BỊ',
+                      title: 'Bước chân hôm nay',
+                      description:
+                          'Số bước được đọc từ dịch vụ sức khỏe của thiết bị.',
                     ),
-                  ),
-                  const SizedBox(height: AppTokens.space6),
-                  const AppSectionHeader(
-                    title: 'Nhắc việc',
-                    description: 'Một lời nhắc mỗi ngày vào giờ bạn chọn.',
-                  ),
-                  const SizedBox(height: AppTokens.space3),
-                  AppCard(
-                    child: Column(
-                      children: [
-                        SwitchListTile(
-                          contentPadding: EdgeInsets.zero,
-                          title: const Text('Nhắc nhiệm vụ hằng ngày'),
-                          subtitle: Text(
-                            _notifEnabled ? 'Đang bật' : 'Đang tắt',
+                    const SizedBox(height: AppTokens.space3),
+                    AppCard(
+                      hudFrame: true,
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          Row(
+                            children: [
+                              Icon(Icons.directions_walk,
+                                  color: colors.primary),
+                              const SizedBox(width: AppTokens.space3),
+                              Expanded(
+                                child: Text(
+                                  _stepsError ??
+                                      (_todaySteps != null
+                                          ? '$_todaySteps bước'
+                                          : 'Chưa cấp quyền'),
+                                  style: context.appText.titleMedium?.copyWith(
+                                    color: _stepsError == null
+                                        ? colors.onSurface
+                                        : colors.error,
+                                    fontWeight: FontWeight.w700,
+                                    fontFeatures: const [
+                                      FontFeature.tabularFigures(),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                              if (_isLoadingSteps)
+                                SizedBox(
+                                  width: 20,
+                                  height: 20,
+                                  child: CircularProgressIndicator(
+                                    strokeWidth: 2,
+                                    color: colors.primary,
+                                  ),
+                                ),
+                            ],
                           ),
-                          value: _notifEnabled,
-                          onChanged: _isUpdatingNotification
-                              ? null
-                              : _handleNotifToggle,
-                        ),
-                        const Divider(height: AppTokens.space4),
-                        ListTile(
-                          contentPadding: EdgeInsets.zero,
-                          enabled: !_isUpdatingNotification,
-                          title: const Text('Giờ nhắc'),
-                          subtitle: Text(_reminderTime.format(context)),
-                          trailing: const Icon(Icons.schedule),
-                          onTap: _isUpdatingNotification
-                              ? null
-                              : _selectReminderTime,
-                        ),
-                        if (NotificationService.initializationError != null ||
-                            !NotificationService.isTimeZoneReady) ...[
                           const SizedBox(height: AppTokens.space2),
                           Text(
-                            NotificationService.initializationError ??
-                                'Chưa xác định được múi giờ thiết bị. Hãy thử lại trước khi bật nhắc việc.',
+                            'Nếu số bước chưa cập nhật, hãy kiểm tra quyền truy cập sức khỏe của thiết bị.',
                             style: context.appText.bodySmall?.copyWith(
-                              color: colors.error,
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: AppTokens.space2),
+                          Text(
+                            'Nhiệm vụ đi bộ tạm thời chưa khả dụng cho đến khi có xác minh từ máy chủ.',
+                            style: context.appText.bodySmall?.copyWith(
+                              color: colors.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: AppTokens.space3),
+                          OutlinedButton.icon(
+                            onPressed: _isLoadingSteps
+                                ? null
+                                : () => _loadSteps(requestPermission: true),
+                            icon: const Icon(Icons.sync),
+                            label: Text(
+                              _todaySteps == null
+                                  ? 'Cấp quyền và đồng bộ'
+                                  : 'Đồng bộ bước chân',
                             ),
                           ),
                         ],
-                      ],
+                      ),
                     ),
-                  ),
-                ],
+                    const SizedBox(height: AppTokens.space6),
+                    const AppSectionHeader(
+                      eyebrow: 'LỊCH TRÌNH / THÔNG BÁO',
+                      title: 'Nhắc việc',
+                      description: 'Một lời nhắc mỗi ngày vào giờ bạn chọn.',
+                    ),
+                    const SizedBox(height: AppTokens.space3),
+                    AppCard(
+                      hudFrame: true,
+                      child: Column(
+                        children: [
+                          SwitchListTile(
+                            contentPadding: EdgeInsets.zero,
+                            title: const Text('Nhắc nhiệm vụ hằng ngày'),
+                            subtitle: Text(
+                              _notifEnabled ? 'Đang bật' : 'Đang tắt',
+                            ),
+                            value: _notifEnabled,
+                            onChanged: _isUpdatingNotification
+                                ? null
+                                : _handleNotifToggle,
+                          ),
+                          const Divider(height: AppTokens.space4),
+                          ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            enabled: !_isUpdatingNotification,
+                            title: const Text('Giờ nhắc'),
+                            subtitle: Text(_reminderTime.format(context)),
+                            trailing: const Icon(Icons.schedule),
+                            onTap: _isUpdatingNotification
+                                ? null
+                                : _selectReminderTime,
+                          ),
+                          if (NotificationService.initializationError != null ||
+                              !NotificationService.isTimeZoneReady) ...[
+                            const SizedBox(height: AppTokens.space2),
+                            Text(
+                              NotificationService.initializationError ??
+                                  'Chưa xác định được múi giờ thiết bị. Hãy thử lại trước khi bật nhắc việc.',
+                              style: context.appText.bodySmall?.copyWith(
+                                color: colors.error,
+                              ),
+                            ),
+                          ],
+                        ],
+                      ),
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

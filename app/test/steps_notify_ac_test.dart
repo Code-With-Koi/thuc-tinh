@@ -72,6 +72,11 @@ class _SensorQuestService extends QuestService {
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized()
+          .platformDispatcher
+          .accessibilityFeaturesTestValue =
+      const FakeAccessibilityFeatures(disableAnimations: true);
+
   TestWidgetsFlutterBinding.ensureInitialized();
 
   group('Feature 004 acceptance tests', () {

@@ -20,7 +20,7 @@ abstract final class AppTheme {
       surfaceContainerHighest: Color(0xFFF2ECE5),
       onSurfaceVariant: Color(0xFF51463B),
       outline: Color(0xFF817568),
-      outlineVariant: Color(0xFFD5C8B9),
+      outlineVariant: Color(0xFF97816A),
       error: Color(0xFFBA1A1A),
       onError: Colors.white,
     ),
@@ -41,7 +41,7 @@ abstract final class AppTheme {
       surfaceContainerHighest: Color(0xFF252D38),
       onSurfaceVariant: Color(0xFFD0C4B8),
       outline: Color(0xFF9B8F83),
-      outlineVariant: Color(0xFF494137),
+      outlineVariant: Color(0xFF8A7966),
       error: Color(0xFFFFB4AB),
       onError: Color(0xFF690005),
     ),
@@ -59,6 +59,9 @@ abstract final class AppTheme {
         foregroundColor: colors.onSurface,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
+        shape: Border(
+          bottom: BorderSide(color: colors.outlineVariant),
+        ),
         titleTextStyle: TextStyle(
           color: colors.onSurface,
           fontSize: 20,

@@ -1,40 +1,95 @@
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:thuc_tinh/models/story_model.dart';
+import 'package:thuc_tinh/screens/stories_screen.dart';
+import 'package:thuc_tinh/services/story_service.dart';
+
+class _FakeStoryService extends StoryService {
+  _FakeStoryService(this.stories);
+
+  final List<StoryModel> stories;
+
+  @override
+  Future<List<StoryModel>> getUnlockedStories() async => stories;
+}
+
+StoryModel _story({
+  required int segment,
+  required bool unlocked,
+  String? body,
+}) {
+  return StoryModel(
+    segment: segment,
+    requiredLevel: segment,
+    title: 'Phân đoạn $segment',
+    unlocked: unlocked,
+    intro: 'Lời mở đầu $segment',
+    body: body,
+  );
+}
 
 void main() {
-  group('QA-Safety Tests for Feature 003 (Chapter 1 Story)', () {
-    test('AC1 & AC2 & AC3: Story Segment Unlocking & Content Visibility', () {
-      // Level 1 user sees segment 1 unlocked, segment 2 locked
-      final unlockedSegment = StoryModel.fromJson({
+  group('Feature 003 story acceptance tests', () {
+    test('maps unlocked and locked story payloads', () {
+      final unlocked = StoryModel.fromJson({
         'segment': 1,
         'required_level': 1,
         'title': 'Phân đoạn 1',
         'unlocked': true,
         'intro': 'Lời mở đầu chiến binh',
-        'body': 'Nội dung cốt truyện chương 1...'
+        'body': 'Nội dung đã mở',
       });
-
-      final lockedSegment = StoryModel.fromJson({
+      final locked = StoryModel.fromJson({
         'segment': 2,
         'required_level': 2,
         'title': 'Phân đoạn 2',
         'unlocked': false,
         'intro': 'Lời mở đầu chiến binh',
-        'body': null
+        'body': null,
       });
 
-      expect(unlockedSegment.unlocked, isTrue);
-      expect(unlockedSegment.body, isNotNull);
+      expect(unlocked.unlocked, isTrue);
+      expect(unlocked.body, 'Nội dung đã mở');
+      expect(locked.unlocked, isFalse);
+      expect(locked.body, isNull);
+    });
 
-      expect(lockedSegment.unlocked, isFalse);
-      expect(lockedSegment.body, isNull);
+    testWidgets('AC1-AC3: opens earned stories and keeps locked body hidden',
+        (tester) async {
+      final service = _FakeStoryService([
+        _story(segment: 1, unlocked: true, body: 'Nội dung đã mở'),
+        _story(segment: 2, unlocked: false),
+      ]);
 
-      print(
-          'AC1 Audit: Reaching correct level unlocks corresponding segment - PASS');
-      print(
-          'AC2 Audit: Unlocked segments display full intro and body text - PASS');
-      print(
-          'AC3 Audit: Locked segments hide body content and enforce level gate - PASS');
+      await tester.pumpWidget(
+        MaterialApp(home: StoriesScreen(storyService: service)),
+      );
+      await tester.pump();
+
+      expect(find.text('Phân đoạn 1'), findsOneWidget);
+      expect(find.text('Phân đoạn 2'), findsOneWidget);
+      expect(find.text('Mở khóa ở cấp 2'), findsOneWidget);
+
+      final lockedTile = tester.widget<ListTile>(
+        find.ancestor(
+          of: find.text('Phân đoạn 2'),
+          matching: find.byType(ListTile),
+        ),
+      );
+      expect(lockedTile.onTap, isNull);
+
+      await tester.tap(find.text('Phân đoạn 1'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Nội dung đã mở'), findsOneWidget);
+
+      await tester.tap(find.byTooltip('Đóng truyện'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      await tester.tap(find.text('Phân đoạn 1'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 350));
+      expect(find.text('Nội dung đã mở'), findsOneWidget);
     });
   });
 }

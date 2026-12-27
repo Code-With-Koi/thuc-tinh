@@ -20,6 +20,7 @@ class AppStatCard extends StatelessWidget {
     final colors = Theme.of(context).colorScheme;
 
     return AppCard(
+      hudFrame: true,
       padding: const EdgeInsets.symmetric(
         horizontal: AppTokens.space2,
         vertical: AppTokens.space3,

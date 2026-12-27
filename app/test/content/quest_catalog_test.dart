@@ -27,6 +27,30 @@ void main() {
     expect(sensorQuests.single['approved'], isFalse);
   });
 
+  test('every quest matches the approved field and reward constraints', () {
+    const stats = {'str', 'int', 'fin'};
+    const durations = {5, 15, 30};
+    const xpRewards = {'self': 10, 'quiz': 15, 'sensor': 20};
+
+    for (final quest in quests) {
+      final id = quest['id'] as String;
+      final verifyType = quest['verify_type'] as String;
+
+      expect(quest['title'], isA<String>(), reason: id);
+      expect((quest['title'] as String).trim(), isNotEmpty, reason: id);
+      expect(stats, contains(quest['stat']), reason: id);
+      expect(durations, contains(quest['minutes']), reason: id);
+      expect(xpRewards, contains(verifyType), reason: id);
+      expect(quest['xp_reward'], xpRewards[verifyType], reason: id);
+
+      if (verifyType == 'sensor') {
+        expect(quest['approved'], isFalse, reason: id);
+      } else {
+        expect(quest.containsKey('quiz'), verifyType == 'quiz', reason: id);
+      }
+    }
+  });
+
   test('unsupported sensor activities become self-reported for 10 XP', () {
     const questIds = ['q2', 'q4', 'q8', 'q10', 'q16', 'q20'];
     final byId = {for (final quest in quests) quest['id']: quest};

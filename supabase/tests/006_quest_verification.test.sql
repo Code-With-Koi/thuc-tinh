@@ -14,7 +14,7 @@ values
 
 insert into public.profiles (user_id, nickname, class, level, xp, str, int, fin)
 values
-  ('00000000-0000-0000-0000-000000000001', 'Chủ tài khoản test', 'warrior', 1, 0, 2, 1, 1),
+  ('00000000-0000-0000-0000-000000000001', 'Chủ tài khoản test', 'warrior', 1, 95, 2, 1, 1),
   ('00000000-0000-0000-0000-000000000002', 'Tài khoản khác', 'warrior', 1, 0, 2, 1, 1);
 
 insert into public.user_quests (id, user_id, quest_id, day, completed_at, xp_awarded)
@@ -40,6 +40,8 @@ select extensions.ok(
 set local role authenticated;
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000000001';
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000000001","role":"authenticated"}';
+
+select public.attest_age_16_plus();
 
 select extensions.throws_ok(
   $$select public.complete_quest('10000000-0000-0000-0000-000000000002', 'self', null)$$,
@@ -109,9 +111,23 @@ select extensions.ok(
   'daily quiz payload contains four choices but no answer key'
 );
 select extensions.is(
-  (public.complete_quest('10000000-0000-0000-0000-000000000002', 'quiz', 'a')->>'xp_awarded')::int,
-  10,
-  'correct quiz answer receives only remaining XP under the daily cap'
+  (
+    with completion as materialized (
+      select public.complete_quest(
+        '10000000-0000-0000-0000-000000000002', 'quiz', 'a'
+      )::jsonb as result
+    )
+    select jsonb_build_array(
+      (result->>'xp_awarded')::int,
+      (result->>'level')::int,
+      (result->>'xp')::int,
+      result->>'stat',
+      (result->>'new_stat_value')::int
+    )
+    from completion
+  ),
+  '[10, 2, 5, "str", 3]'::jsonb,
+  'AC3: completing at level 1 with 95 XP awards 10, reaches level 2 with 5 XP, and increases STR'
 );
 select extensions.throws_ok(
   $$select public.complete_quest('10000000-0000-0000-0000-000000000002', 'quiz', 'a')$$,

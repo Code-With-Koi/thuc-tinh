@@ -1,24 +1,29 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+
 import '../services/auth_and_profile_service.dart';
 import 'login_screen.dart';
 import 'onboarding_screen.dart';
 import 'status_screen.dart';
+import 'age_attestation_screen.dart';
 import '../ui/core/widgets/app_loading_view.dart';
+import '../ui/core/widgets/system_atmosphere_background.dart';
 
 class AuthCheckScreen extends StatefulWidget {
-  const AuthCheckScreen({super.key});
+  const AuthCheckScreen({super.key, this.authService});
+
+  final AuthAndProfileService? authService;
 
   @override
   State<AuthCheckScreen> createState() => _AuthCheckScreenState();
 }
 
 class _AuthCheckScreenState extends State<AuthCheckScreen> {
-  final AuthAndProfileService _authService = AuthAndProfileService();
+  late final AuthAndProfileService _authService;
 
   @override
   void initState() {
     super.initState();
+    _authService = widget.authService ?? AuthAndProfileService();
     _checkSession();
   }
 
@@ -26,8 +31,7 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
     await Future.delayed(const Duration(milliseconds: 500));
     if (!mounted) return;
 
-    final session = Supabase.instance.client.auth.currentSession;
-    if (session == null) {
+    if (!_authService.hasSession) {
       Navigator.pushReplacement(
         context,
         MaterialPageRoute(builder: (_) => const LoginScreen()),
@@ -36,6 +40,15 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
     }
 
     try {
+      final hasCurrentAttestation =
+          await _authService.hasCurrentAgeAttestation();
+      if (!mounted) return;
+
+      if (!hasCurrentAttestation) {
+        _showAgeAttestation();
+        return;
+      }
+
       final profile = await _authService.fetchMyProfile();
       if (!mounted) return;
 
@@ -51,18 +64,26 @@ class _AuthCheckScreenState extends State<AuthCheckScreen> {
         );
       }
     } catch (_) {
-      Navigator.pushReplacement(
-        context,
-        MaterialPageRoute(builder: (_) => const LoginScreen()),
-      );
+      if (mounted) _showAgeAttestation();
     }
+  }
+
+  void _showAgeAttestation() {
+    Navigator.pushReplacement(
+      context,
+      MaterialPageRoute(
+        builder: (_) => AgeAttestationScreen(authService: _authService),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     return const Scaffold(
-      body: SafeArea(
-        child: AppLoadingView(label: 'Đang đồng bộ hồ sơ'),
+      body: SystemAtmosphereBackground(
+        child: SafeArea(
+          child: AppLoadingView(label: 'Đang đồng bộ hồ sơ'),
+        ),
       ),
     );
   }

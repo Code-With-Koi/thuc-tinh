@@ -1,9 +1,12 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:thuc_tinh/models/profile_model.dart';
 import 'package:thuc_tinh/services/health_service.dart';
+import 'package:thuc_tinh/screens/auth_check_screen.dart';
 import 'package:thuc_tinh/screens/login_screen.dart';
 import 'package:thuc_tinh/screens/onboarding_screen.dart';
 import 'package:thuc_tinh/screens/settings_screen.dart';
@@ -19,8 +22,29 @@ class _FakeHealthService extends HealthService {
   Future<bool> requestPermission() async => false;
 }
 
+double _contrastRatio(Color foreground, Color background) {
+  double luminance(Color color) {
+    double linearize(double channel) => channel <= 0.04045
+        ? channel / 12.92
+        : math.pow((channel + 0.055) / 1.055, 2.4).toDouble();
+
+    return 0.2126 * linearize(color.r) +
+        0.7152 * linearize(color.g) +
+        0.0722 * linearize(color.b);
+  }
+
+  final first = luminance(foreground);
+  final second = luminance(background);
+  return (first > second ? first + 0.05 : second + 0.05) /
+      (first > second ? second + 0.05 : first + 0.05);
+}
+
 void main() {
   setUpAll(() async {
+    TestWidgetsFlutterBinding.ensureInitialized()
+            .platformDispatcher
+            .accessibilityFeaturesTestValue =
+        const FakeAccessibilityFeatures(disableAnimations: true);
     SharedPreferences.setMockInitialValues({});
     await Supabase.initialize(
       url: 'http://127.0.0.1:54321',
@@ -33,6 +57,28 @@ void main() {
     expect(AppTheme.dark.colorScheme.brightness, Brightness.dark);
     expect(AppTheme.light.colorScheme.primary,
         isNot(AppTheme.dark.colorScheme.primary));
+  });
+
+  test('keeps text and card outlines at accessible contrast', () {
+    for (final theme in [AppTheme.light, AppTheme.dark]) {
+      final colors = theme.colorScheme;
+      expect(
+        _contrastRatio(colors.onSurface, colors.surfaceContainerHighest),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(colors.onSurfaceVariant, colors.surfaceContainerHighest),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(colors.primary, colors.surfaceContainerHighest),
+        greaterThanOrEqualTo(4.5),
+      );
+      expect(
+        _contrastRatio(colors.outlineVariant, colors.surfaceContainerHighest),
+        greaterThanOrEqualTo(3),
+      );
+    }
   });
 
   testWidgets('shared state view works with both themes and action',
@@ -78,6 +124,24 @@ void main() {
 
     expect(actionCount, 2);
     semantics.dispose();
+  });
+
+  testWidgets('auth check shows loading then routes signed-out users to login',
+      (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.light,
+        home: const AuthCheckScreen(),
+      ),
+    );
+
+    expect(find.text('Đang đồng bộ hồ sơ'), findsOneWidget);
+
+    await tester.pump(const Duration(milliseconds: 500));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Địa chỉ email'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('onboarding survey wraps on a narrow screen with large text',
@@ -193,7 +257,6 @@ void main() {
       str: 2,
       intStat: 1,
       fin: 1,
-      ageVerified: true,
       surveyGoal: 'STR',
       surveyFreeMinutes: 15,
       surveyActivityLevel: 'Vừa phải',

@@ -1,4 +1,4 @@
-# Tasks 001
+# Tasks 001 — Hoàn tất triển khai và QA onboarding/self-attestation 16+
 - [x] T1 backend: bảng `profiles` & các chính sách RLS (AC2, AC4)
 - [x] T2 backend: RPC `create_initial_profile` khởi tạo nhân vật (AC2)
 - [x] T3 backend: RPC/Function `delete_user_account` bảo mật xóa tài khoản (AC5)
@@ -6,4 +6,7 @@
 - [x] T5 mobile: màn hình Khảo sát & Chọn chức nghiệp (sau T2; AC2)
 - [x] T6 mobile: màn hình Status & phân luồng điều hướng Đăng nhập lại (sau T4, T5; AC2, AC3)
 - [x] T7 mobile: tích hợp nút Xóa tài khoản trên UI (sau T3, T6; AC5)
-- [ ] T8 qa-safety: kiểm thử AC1-AC5 & rà soát an toàn bảo mật RLS; hiện chỉ có assertion cho model AC2, các báo cáo AC khác chỉ `print`
+- [x] T9 backend: migration tạo `user_age_attestations` (FK cascade, RLS bật, revoke direct client grants), ngừng dùng/xóa `profiles.age_verified`; thêm `attest_age_16_plus()` và `has_current_age_attestation()` server-owned, không nhận user ID/DOB/policy version; bắt buộc attestation hiện hành ở profile, quest và story gates (AC1, AC4, AC6).
+- [x] T10 mobile: sau OTP chỉ gọi `attest_age_16_plus()` khi người dùng đã tự xác nhận; phiên cũ kiểm tra status rồi yêu cầu xác nhận lại trước onboarding/route 16+; xử lý từ chối/lỗi bằng cách giữ gate, không thu DOB (AC1, AC3, AC6).
+- [x] T8a qa-safety/main session: pgTAP assertions về unauthenticated/direct-write/policy-version/cascade/profile/quest/story gates; widget tests về checkbox, OTP, phiên cũ, lỗi và retry; các AC2/AC4 liên quan đã có assertion thực (sau T9–T10; AC1–AC4, AC6).
+- [x] T8b main session: dùng tài khoản test chuyên dụng, xác nhận hộp thoại xóa; app trở về Login signed-out sau RPC và sau cold-start/AuthCheck vẫn ở Login (AC5).

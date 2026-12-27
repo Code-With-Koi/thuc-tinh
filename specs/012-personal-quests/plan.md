@@ -1,0 +1,28 @@
+# Plan 012 - Nhiệm vụ đời thực do người dùng tạo
+Trạng thái: Contract schema/API/RLS đã duyệt; moderation infrastructure/implementation còn chờ
+Phụ thuộc: Chọn, triển khai và kiểm chứng dịch vụ moderation self-hosted cùng quy trình reviewer; không có XP trong giai đoạn đầu.
+
+## Contract schema, API và RLS đã duyệt
+- `personal_quest_templates(id, title, description, stat, approved)` là catalog tĩnh; RLS chỉ SELECT `approved=true`, không cho client mutation.
+- `personal_quests(id, user_id, template_id nullable, title nullable, description nullable, content_revision, stat, due_date nullable, status, moderation_status, review_consent_at, review_consent_policy_version, review_consent_revision nullable, created_at, updated_at, completed_at, deleted_at, purge_after)`; status `draft|pending_review|active|completed|deleted`, moderation state `not_required|pending|allowed|rejected|uncertain|failed`; server kiểm tra title 3–60 ký tự, description ≤240, stat ∈ `{str,int,fin}` và mọi status transition. Mỗi lần text đổi, `content_revision` tăng, consent cũ mất hiệu lực và text mới quay về draft chờ moderation; `deleted` yêu cầu title/description null. RLS SELECT owner và `deleted_at IS NULL`; không cấp direct write cho client.
+- `personal_quest_moderation_events(id, personal_quest_id, outcome, model_version, occurred_at, consent_policy_version nullable)` lưu `outcome ∈ {allow,reject,uncertain,failed}`, không lưu task text; `personal_quest_review_cases(id, personal_quest_id, content_revision, status, consent_at, requested_at, reviewer_user_id nullable, reviewed_at nullable, decision nullable)` dùng `status ∈ {pending,approved,rejected,withdrawn}`, chỉ backend/operator endpoint đọc được sau consent và chỉ đúng revision đã consent. Sửa text hoặc rút consent hủy case pending và quyền đọc reviewer ngay. RLS bật và mọi direct grant client bị revoke. Bản ghi event không chứa IP, email hay nội dung; account deletion xóa case/consent và đặt user reference trên security event thành null.
+- API: `list_personal_quests`, `complete_personal_quest`, `delete_personal_quest`, `withdraw_personal_quest_review` là RPC auth-scoped; `submit_personal_quest` và `resubmit_personal_quest_text` là Edge Functions xác thực user JWT, gọi endpoint moderation self-hosted riêng qua private service credential rồi ghi trạng thái bằng server-only DB operation. `submit_personal_quest` nhận template hoặc text/title, stat, due date và lựa chọn consent review; mọi text do user nhập đều cần moderation. Sửa text khi đang review hủy case cũ, xóa consent và yêu cầu gửi lại với consent mới; `withdraw_personal_quest_review` hủy case và thu hồi quyền đọc reviewer trước khi quyết định. `update_personal_quest_metadata` chỉ sửa stat/due date cho owner khi chưa completed. Caller không truyền `user_id`, moderation outcome hay task status.
+- `complete_personal_quest` chỉ chuyển active→completed một lần, không sửa/xóa completion, không cấp XP. `delete_personal_quest` chỉ cho task chưa hoàn tất; hủy mọi review case và thu hồi quyền reviewer, xóa title/description ngay, ẩn record, giữ tombstone/audit metadata 30 ngày rồi purge. Account deletion cascade nội dung/consent/review; non-text security log không có user identifier sau xóa và purge trong 90 ngày.
+- Kết quả `allow` mới kích hoạt; `reject` trả mã an toàn để người dùng sửa và lưu nội dung ở draft private; lỗi giữ draft private ở trạng thái retryable, không activate. `uncertain` không consent thì giữ draft private và trả `review_consent_required`; có consent mới tạo queue. Rút consent trước quyết định hủy case và thu hồi quyền đọc reviewer.
+- Moderation service phải không gửi task text ra bên thứ ba, không ghi text vào access/application logs, có timeout/rate limit/versioned thresholds và trả enum `allow|reject|uncertain`; model, threshold, hosting, logging controls và reviewer ACL là release gate chưa được lựa chọn/triển khai.
+- RLS bật trên mọi bảng; chỉ owner đọc task chưa xóa; không client writes cho moderation state/review/audit; service key chỉ tồn tại server-side. Không location/health/ảnh/contact data, XP, sharing hay AI generation.
+
+## Kiểm thử và xác minh
+- pgTAP cho CRUD, RLS cross-user, validation/safety, fail-closed/consent/revoke/review, audit retention, anti-tampering và account deletion.
+- Flutter tests cho form constraints, validation, loading/error/empty/success, accessibility và 320px/text scale lớn.
+- QA safety đánh giá free text, nội dung nguy hiểm, áp lực hoàn thành và dữ liệu thu thập.
+
+## Điều kiện nghiệm thu
+- Schema/API/RLS contract đã duyệt; không triển khai hoặc phát hành free text trước khi model/threshold, self-hosted endpoint, log-retention controls, reviewer ACL/consent workflow và catalog QA-safety được xác minh.
+- Contract approval không tự cấp quyền migration/Edge Function/app changes; cần task implementation được giao. Không thêm XP hoặc reminder riêng.
+
+## Đề xuất UI Nháp
+- Khi implementation task được giao và service moderation có thật, tạo route danh sách private, form tạo/sửa, chi tiết và confirm delete; thêm loading/error/empty/success, validation và text scale tests.
+- Không mock moderation thành “đạt”; UI phải phân biệt retryable, rejected, consent-needed, pending-review và active từ payload server.
+- Giai đoạn đầu không có XP hoặc reminder riêng từng nhiệm vụ; UI dùng nhắc chung hiện có và không hiển thị XP dự kiến.
+- Dùng Forui/Phosphor theo amendment `009` đã duyệt sau khi T9 xác minh tương thích; không thêm package khác.

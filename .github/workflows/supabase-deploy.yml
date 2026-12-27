@@ -1,0 +1,87 @@
+name: Supabase migration deployment
+
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: Protected GitHub Environment / Supabase project to update
+        required: true
+        type: choice
+        options:
+          - dev
+          - stg
+          - prod
+
+permissions:
+  contents: read
+
+jobs:
+  deploy-migrations:
+    name: Deploy migrations to ${{ inputs.target }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    environment:
+      name: ${{ inputs.target }}
+    concurrency:
+      group: supabase-deploy-${{ inputs.target }}
+      cancel-in-progress: false
+    env:
+      DEPLOY_TARGET: ${{ inputs.target }}
+      SUPABASE_ENVIRONMENT: ${{ vars.SUPABASE_ENVIRONMENT }}
+      SUPABASE_PROJECT_REF: ${{ vars.SUPABASE_PROJECT_REF }}
+      ALLOW_MIGRATION_DEPLOY: ${{ vars.ALLOW_MIGRATION_DEPLOY }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+
+      - name: Install Supabase CLI
+        uses: supabase/setup-cli@3c2f5e2ae34c34e428e8e206e2c4d21fa2d20fbf # v2.1.1
+        with:
+          version: 3.5.0
+
+      - name: Require target-specific protected configuration
+        shell: bash
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: |
+          set -euo pipefail
+
+          if [[ "$SUPABASE_ENVIRONMENT" != "$DEPLOY_TARGET" ]]; then
+            echo "::error::Configure SUPABASE_ENVIRONMENT to match the selected GitHub Environment."
+            exit 1
+          fi
+
+          if [[ "$ALLOW_MIGRATION_DEPLOY" != "true" ]]; then
+            echo "::error::Set ALLOW_MIGRATION_DEPLOY=true only after protecting this GitHub Environment."
+            exit 1
+          fi
+
+          for name in SUPABASE_PROJECT_REF SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then
+              echo "::error::Missing required target-specific configuration: $name."
+              exit 1
+            fi
+          done
+
+          echo "Deploy target verified: $DEPLOY_TARGET."
+
+      - name: Preview pending migrations
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --dry-run --remote="$SUPABASE_PROJECT_REF"
+
+      - name: Apply migrations after environment approval
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
+
+      - name: Verify remote migration history
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+        run: supabase migration list --remote="$SUPABASE_PROJECT_REF"

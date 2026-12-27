@@ -8,7 +8,6 @@ class ProfileModel {
   final int str;
   final int intStat;
   final int fin;
-  final bool ageVerified;
   final String? surveyGoal;
   final int? surveyFreeMinutes;
   final String? surveyActivityLevel;
@@ -23,7 +22,6 @@ class ProfileModel {
     required this.str,
     required this.intStat,
     required this.fin,
-    required this.ageVerified,
     this.surveyGoal,
     this.surveyFreeMinutes,
     this.surveyActivityLevel,
@@ -40,7 +38,6 @@ class ProfileModel {
       str: json['str'] as int? ?? 1,
       intStat: json['int'] as int? ?? 1,
       fin: json['fin'] as int? ?? 1,
-      ageVerified: json['age_verified'] as bool? ?? true,
       surveyGoal: json['survey_goal'] as String?,
       surveyFreeMinutes: json['survey_free_minutes'] as int?,
       surveyActivityLevel: json['survey_activity_level'] as String?,
@@ -58,7 +55,6 @@ class ProfileModel {
       'str': str,
       'int': intStat,
       'fin': fin,
-      'age_verified': ageVerified,
       'survey_goal': surveyGoal,
       'survey_free_minutes': surveyFreeMinutes,
       'survey_activity_level': surveyActivityLevel,

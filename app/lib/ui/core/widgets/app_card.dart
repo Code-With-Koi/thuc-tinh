@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 
 import '../theme/app_tokens.dart';
@@ -10,6 +12,7 @@ class AppCard extends StatelessWidget {
     this.margin = EdgeInsets.zero,
     this.borderRadius = AppTokens.radiusCard,
     this.borderColor,
+    this.hudFrame = false,
   });
 
   final Widget child;
@@ -17,19 +20,106 @@ class AppCard extends StatelessWidget {
   final EdgeInsetsGeometry margin;
   final double borderRadius;
   final Color? borderColor;
+  final bool hudFrame;
 
   @override
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
 
-    return Card(
-      margin: margin,
-      color: colors.surfaceContainerHighest,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(borderRadius),
-        side: BorderSide(color: borderColor ?? colors.outlineVariant),
+    return CustomPaint(
+      foregroundPainter: hudFrame
+          ? _HudCornerPainter(color: colors.primary, radius: borderRadius)
+          : null,
+      child: Card(
+        margin: margin,
+        color: colors.surfaceContainerHighest.withAlpha(
+          colors.brightness == Brightness.dark ? 242 : 248,
+        ),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(borderRadius),
+          side: BorderSide(
+            color: borderColor ?? colors.outlineVariant,
+            width: borderColor == null ? 1 : 1.5,
+          ),
+        ),
+        child: Padding(padding: padding, child: child),
       ),
-      child: Padding(padding: padding, child: child),
     );
   }
+}
+
+class _HudCornerPainter extends CustomPainter {
+  const _HudCornerPainter({required this.color, required this.radius});
+
+  final Color color;
+  final double radius;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = color.withAlpha(190)
+      ..strokeWidth = 1.5
+      ..strokeCap = StrokeCap.square;
+    final horizontalLength = math.min(
+      12.0,
+      math.max(0.0, (size.width - (radius * 2) - 8) / 2),
+    );
+    final verticalLength = math.min(
+      12.0,
+      math.max(0.0, (size.height - (radius * 2) - 8) / 2),
+    );
+    const inset = 1.5;
+
+    if (horizontalLength > 0) {
+      canvas
+        ..drawLine(
+          Offset(radius, inset),
+          Offset(radius + horizontalLength, inset),
+          paint,
+        )
+        ..drawLine(
+          Offset(size.width - radius, inset),
+          Offset(size.width - radius - horizontalLength, inset),
+          paint,
+        )
+        ..drawLine(
+          Offset(radius, size.height - inset),
+          Offset(radius + horizontalLength, size.height - inset),
+          paint,
+        )
+        ..drawLine(
+          Offset(size.width - radius, size.height - inset),
+          Offset(size.width - radius - horizontalLength, size.height - inset),
+          paint,
+        );
+    }
+
+    if (verticalLength > 0) {
+      canvas
+        ..drawLine(
+          Offset(inset, radius),
+          Offset(inset, radius + verticalLength),
+          paint,
+        )
+        ..drawLine(
+          Offset(size.width - inset, radius),
+          Offset(size.width - inset, radius + verticalLength),
+          paint,
+        )
+        ..drawLine(
+          Offset(inset, size.height - radius),
+          Offset(inset, size.height - radius - verticalLength),
+          paint,
+        )
+        ..drawLine(
+          Offset(size.width - inset, size.height - radius),
+          Offset(size.width - inset, size.height - radius - verticalLength),
+          paint,
+        );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _HudCornerPainter oldDelegate) =>
+      color != oldDelegate.color || radius != oldDelegate.radius;
 }

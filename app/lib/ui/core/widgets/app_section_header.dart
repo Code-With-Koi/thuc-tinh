@@ -7,11 +7,13 @@ class AppSectionHeader extends StatelessWidget {
   const AppSectionHeader({
     super.key,
     required this.title,
+    this.eyebrow,
     this.description,
     this.trailing,
   });
 
   final String title;
+  final String? eyebrow;
   final String? description;
   final Widget? trailing;
 
@@ -26,6 +28,19 @@ class AppSectionHeader extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (eyebrow != null) ...[
+                Text(
+                  eyebrow!.toUpperCase(),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: context.appText.labelSmall?.copyWith(
+                    color: colors.primary,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 1.1,
+                  ),
+                ),
+                const SizedBox(height: AppTokens.space1),
+              ],
               Text(
                 title,
                 style: context.appText.titleMedium?.copyWith(
