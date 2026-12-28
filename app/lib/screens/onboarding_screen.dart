@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_and_profile_service.dart';
 import '../ui/core/extensions/build_context_extensions.dart';
 import '../ui/core/theme/app_tokens.dart';
+import '../ui/core/utils/app_icons.dart';
 import '../ui/core/utils/character_class_icons.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_page_content.dart';
@@ -101,7 +102,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           decoration: const InputDecoration(
             labelText: 'Tên nhân vật',
             hintText: 'Ví dụ: Minh Anh',
-            prefixIcon: Icon(Icons.person_outline),
+            prefixIcon: Icon(AppIcons.person),
           ),
         ),
       ],
@@ -125,12 +126,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           spacing: AppTokens.space2,
           runSpacing: AppTokens.space2,
           children: [
-            _buildChoiceChip('STR · Thể lực', _selectedGoal == 'STR',
-                () => setState(() => _selectedGoal = 'STR')),
-            _buildChoiceChip('INT · Trí tuệ', _selectedGoal == 'INT',
-                () => setState(() => _selectedGoal = 'INT')),
-            _buildChoiceChip('FIN · Tài chính', _selectedGoal == 'FIN',
-                () => setState(() => _selectedGoal = 'FIN')),
+            _buildChoiceChip(
+              'STR · Thể lực',
+              _selectedGoal == 'STR',
+              () => setState(() => _selectedGoal = 'STR'),
+            ),
+            _buildChoiceChip(
+              'INT · Trí tuệ',
+              _selectedGoal == 'INT',
+              () => setState(() => _selectedGoal = 'INT'),
+            ),
+            _buildChoiceChip(
+              'FIN · Tài chính',
+              _selectedGoal == 'FIN',
+              () => setState(() => _selectedGoal = 'FIN'),
+            ),
           ],
         ),
         const SizedBox(height: AppTokens.space5),
@@ -140,12 +150,21 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           spacing: AppTokens.space2,
           runSpacing: AppTokens.space2,
           children: [
-            _buildChoiceChip('5 phút', _selectedFreeMinutes == 5,
-                () => setState(() => _selectedFreeMinutes = 5)),
-            _buildChoiceChip('15 phút', _selectedFreeMinutes == 15,
-                () => setState(() => _selectedFreeMinutes = 15)),
-            _buildChoiceChip('30 phút', _selectedFreeMinutes == 30,
-                () => setState(() => _selectedFreeMinutes = 30)),
+            _buildChoiceChip(
+              '5 phút',
+              _selectedFreeMinutes == 5,
+              () => setState(() => _selectedFreeMinutes = 5),
+            ),
+            _buildChoiceChip(
+              '15 phút',
+              _selectedFreeMinutes == 15,
+              () => setState(() => _selectedFreeMinutes = 15),
+            ),
+            _buildChoiceChip(
+              '30 phút',
+              _selectedFreeMinutes == 30,
+              () => setState(() => _selectedFreeMinutes = 30),
+            ),
           ],
         ),
         const SizedBox(height: AppTokens.space5),
@@ -156,15 +175,20 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
           runSpacing: AppTokens.space2,
           children: [
             _buildChoiceChip(
-                'Ít vận động',
-                _selectedActivityLevel == 'Ít vận động',
-                () => setState(() => _selectedActivityLevel = 'Ít vận động')),
-            _buildChoiceChip('Vừa phải', _selectedActivityLevel == 'Vừa phải',
-                () => setState(() => _selectedActivityLevel = 'Vừa phải')),
+              'Ít vận động',
+              _selectedActivityLevel == 'Ít vận động',
+              () => setState(() => _selectedActivityLevel = 'Ít vận động'),
+            ),
             _buildChoiceChip(
-                'Thường xuyên',
-                _selectedActivityLevel == 'Thường xuyên',
-                () => setState(() => _selectedActivityLevel = 'Thường xuyên')),
+              'Vừa phải',
+              _selectedActivityLevel == 'Vừa phải',
+              () => setState(() => _selectedActivityLevel = 'Vừa phải'),
+            ),
+            _buildChoiceChip(
+              'Thường xuyên',
+              _selectedActivityLevel == 'Thường xuyên',
+              () => setState(() => _selectedActivityLevel = 'Thường xuyên'),
+            ),
           ],
         ),
       ],
@@ -289,7 +313,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 ),
                 if (isSelected) ...[
                   const SizedBox(width: AppTokens.space2),
-                  Icon(Icons.check_circle, color: colors.primary),
+                  Icon(AppIcons.check, color: colors.primary),
                 ],
               ],
             ),
@@ -353,8 +377,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                         label: 'Tiến trình tạo nhân vật',
                         value: '${_currentStep + 1} trên 3',
                         child: ClipRRect(
-                          borderRadius:
-                              BorderRadius.circular(AppTokens.radiusInput),
+                          borderRadius: BorderRadius.circular(
+                            AppTokens.radiusInput,
+                          ),
                           child: LinearProgressIndicator(
                             minHeight: 6,
                             value: (_currentStep + 1) / 3,
@@ -401,7 +426,8 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 padding: const EdgeInsets.all(AppTokens.space4),
                 child: LayoutBuilder(
                   builder: (context, constraints) {
-                    final useVerticalLayout = constraints.maxWidth < 360 ||
+                    final useVerticalLayout =
+                        constraints.maxWidth < 360 ||
                         MediaQuery.textScalerOf(context).scale(14) > 18;
                     final continueButton = AppPrimaryButton(
                       emphasized: true,
@@ -416,9 +442,9 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                       onPressed: _isLoading
                           ? null
                           : () => setState(() {
-                                _errorMessage = null;
-                                _currentStep--;
-                              }),
+                              _errorMessage = null;
+                              _currentStep--;
+                            }),
                       child: const Text('Quay lại'),
                     );
 

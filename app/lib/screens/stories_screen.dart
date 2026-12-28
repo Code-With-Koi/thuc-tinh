@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/story_model.dart';
 import '../services/story_service.dart';
 import '../ui/core/extensions/build_context_extensions.dart';
 import '../ui/core/theme/app_tokens.dart';
+import '../ui/core/utils/app_icons.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_loading_view.dart';
 import '../ui/core/widgets/app_page_content.dart';
@@ -98,7 +99,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                   IconButton(
                     tooltip: 'Đóng truyện',
                     onPressed: () => Navigator.pop(sheetContext),
-                    icon: const Icon(Icons.close),
+                    icon: const Icon(AppIcons.close),
                   ),
                 ],
               ),
@@ -106,9 +107,9 @@ class _StoriesScreenState extends State<StoriesScreen> {
               Text(
                 story.title,
                 style: Theme.of(sheetContext).textTheme.headlineSmall?.copyWith(
-                      color: colors.onSurface,
-                      fontWeight: FontWeight.w700,
-                    ),
+                  color: colors.onSurface,
+                  fontWeight: FontWeight.w700,
+                ),
               ),
               const SizedBox(height: AppTokens.space3),
               AppCard(
@@ -118,14 +119,11 @@ class _StoriesScreenState extends State<StoriesScreen> {
                   children: [
                     Row(
                       children: [
-                        Icon(Icons.auto_awesome_outlined,
-                            color: colors.primary),
+                        Icon(AppIcons.sparkle, color: colors.primary),
                         const SizedBox(width: AppTokens.space2),
                         Text(
                           'Lời mở đầu Hệ thống',
-                          style: Theme.of(sheetContext)
-                              .textTheme
-                              .titleSmall
+                          style: Theme.of(sheetContext).textTheme.titleSmall
                               ?.copyWith(
                                 color: colors.primary,
                                 fontWeight: FontWeight.w700,
@@ -136,11 +134,11 @@ class _StoriesScreenState extends State<StoriesScreen> {
                     const SizedBox(height: AppTokens.space2),
                     Text(
                       story.intro,
-                      style:
-                          Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(
-                                color: colors.onSurface,
-                                fontStyle: FontStyle.italic,
-                              ),
+                      style: Theme.of(sheetContext).textTheme.bodyMedium
+                          ?.copyWith(
+                            color: colors.onSurface,
+                            fontStyle: FontStyle.italic,
+                          ),
                     ),
                   ],
                 ),
@@ -150,10 +148,8 @@ class _StoriesScreenState extends State<StoriesScreen> {
                 story.body?.isNotEmpty == true
                     ? story.body!
                     : 'Nội dung chương này chưa được cập nhật.',
-                style: Theme.of(sheetContext).textTheme.bodyLarge?.copyWith(
-                      color: colors.onSurface,
-                      height: 1.6,
-                    ),
+                style: Theme.of(sheetContext).textTheme.bodyLarge
+                    ?.copyWith(color: colors.onSurface, height: 1.6),
               ),
             ],
           ),
@@ -177,140 +173,131 @@ class _StoriesScreenState extends State<StoriesScreen> {
         child: _isLoading
             ? const AppLoadingView(label: 'Đang tải cốt truyện')
             : _errorMessage != null
-                ? AppStateView(
-                    icon: Icons.cloud_off_outlined,
-                    title: 'Không thể tải cốt truyện',
-                    message: _errorMessage,
-                    actionLabel: 'Thử lại',
-                    onAction: _loadStories,
-                  )
-                : RefreshIndicator(
-                    onRefresh: _loadStories,
-                    color: colors.primary,
-                    child: _stories.isEmpty
-                        ? ListView(
-                            physics: const AlwaysScrollableScrollPhysics(),
-                            children: [
-                              SizedBox(
-                                height:
-                                    MediaQuery.sizeOf(context).height * 0.65,
-                                child: AppStateView(
-                                  icon: Icons.menu_book_outlined,
-                                  title: 'Chưa có chương truyện',
-                                  message:
-                                      'Nội dung sẽ xuất hiện khi nhân vật mở khóa chương đầu tiên.',
-                                  actionLabel: 'Cập nhật',
-                                  onAction: _loadStories,
+            ? AppStateView(
+                icon: AppIcons.cloudOff,
+                title: 'Không thể tải cốt truyện',
+                message: _errorMessage,
+                actionLabel: 'Thử lại',
+                onAction: _loadStories,
+              )
+            : RefreshIndicator(
+                onRefresh: _loadStories,
+                color: colors.primary,
+                child: _stories.isEmpty
+                    ? ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        children: [
+                          SizedBox(
+                            height: MediaQuery.sizeOf(context).height * 0.65,
+                            child: AppStateView(
+                              icon: AppIcons.story,
+                              title: 'Chưa có chương truyện',
+                              message: 'Nội dung sẽ xuất hiện khi nhân vật mở khóa chương đầu tiên.',
+                              actionLabel: 'Cập nhật',
+                              onAction: _loadStories,
+                            ),
+                          ),
+                        ],
+                      )
+                    : ListView.builder(
+                        padding: const EdgeInsets.symmetric(
+                          vertical: AppTokens.space2,
+                        ),
+                        itemCount: _stories.length + 1,
+                        itemBuilder: (context, index) {
+                          if (index == 0) {
+                            return AppPageContent(
+                              padding: const EdgeInsets.fromLTRB(
+                                AppTokens.space4,
+                                AppTokens.space3,
+                                AppTokens.space4,
+                                AppTokens.space2,
+                              ),
+                              child: AppSectionHeader(
+                                eyebrow: 'LƯU TRỮ / TIẾN TRÌNH',
+                                title: 'Các phân đoạn đã ghi nhận',
+                                description: 'Nội dung mở theo cấp nhân vật.',
+                                trailing: Text(
+                                  '${_stories.where((story) => story.unlocked).length}/${_stories.length}',
+                                  style: Theme.of(context).textTheme.labelLarge
+                                      ?.copyWith(
+                                        color: colors.primary,
+                                        fontWeight: FontWeight.w700,
+                                      ),
                                 ),
                               ),
-                            ],
-                          )
-                        : ListView.builder(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: AppTokens.space2,
+                            );
+                          }
+
+                          final story = _stories[index - 1];
+
+                          return AppPageContent(
+                            padding: const EdgeInsets.fromLTRB(
+                              AppTokens.space4,
+                              AppTokens.space2,
+                              AppTokens.space4,
+                              AppTokens.space2,
                             ),
-                            itemCount: _stories.length + 1,
-                            itemBuilder: (context, index) {
-                              if (index == 0) {
-                                return AppPageContent(
-                                  padding: const EdgeInsets.fromLTRB(
-                                    AppTokens.space4,
-                                    AppTokens.space3,
-                                    AppTokens.space4,
-                                    AppTokens.space2,
-                                  ),
-                                  child: AppSectionHeader(
-                                    eyebrow: 'LƯU TRỮ / TIẾN TRÌNH',
-                                    title: 'Các phân đoạn đã ghi nhận',
-                                    description:
-                                        'Nội dung mở theo cấp nhân vật.',
-                                    trailing: Text(
-                                      '${_stories.where((story) => story.unlocked).length}/${_stories.length}',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .labelLarge
-                                          ?.copyWith(
-                                            color: colors.primary,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                  ),
-                                );
-                              }
-
-                              final story = _stories[index - 1];
-
-                              return AppPageContent(
-                                padding: const EdgeInsets.fromLTRB(
-                                  AppTokens.space4,
-                                  AppTokens.space2,
-                                  AppTokens.space4,
-                                  AppTokens.space2,
-                                ),
-                                child: AppCard(
-                                  hudFrame: story.unlocked,
-                                  borderColor: story.unlocked
-                                      ? colors.primary
-                                      : colors.outlineVariant,
-                                  child: ListTile(
-                                    contentPadding: EdgeInsets.zero,
-                                    leading: CircleAvatar(
-                                      backgroundColor: story.unlocked
-                                          ? colors.primaryContainer
-                                          : colors.surface,
-                                      child: Icon(
-                                        story.unlocked
-                                            ? Icons.menu_book_outlined
-                                            : Icons.lock_outline,
-                                        color: story.unlocked
-                                            ? colors.onPrimaryContainer
-                                            : colors.onSurfaceVariant,
-                                      ),
-                                    ),
-                                    title: Text(
-                                      story.title,
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .titleSmall
-                                          ?.copyWith(
-                                            color: colors.onSurface,
-                                            fontWeight: FontWeight.w700,
-                                          ),
-                                    ),
-                                    subtitle: Padding(
-                                      padding: const EdgeInsets.only(
-                                        top: AppTokens.space1,
-                                      ),
-                                      child: Text(
-                                        story.unlocked
-                                            ? story.intro
-                                            : 'Mở khóa ở cấp ${story.requiredLevel}',
-                                        maxLines: 3,
-                                        overflow: TextOverflow.ellipsis,
-                                        style: Theme.of(context)
-                                            .textTheme
-                                            .bodySmall
-                                            ?.copyWith(
-                                              color: colors.onSurfaceVariant,
-                                            ),
-                                      ),
-                                    ),
-                                    trailing: story.unlocked
-                                        ? Icon(
-                                            Icons.arrow_forward_ios,
-                                            size: 16,
-                                            color: colors.primary,
-                                          )
-                                        : null,
-                                    onTap: story.unlocked
-                                        ? () => _showStoryDetail(story)
-                                        : null,
+                            child: AppCard(
+                              hudFrame: story.unlocked,
+                              borderColor: story.unlocked
+                                  ? colors.primary
+                                  : colors.outlineVariant,
+                              child: ListTile(
+                                contentPadding: EdgeInsets.zero,
+                                leading: CircleAvatar(
+                                  backgroundColor: story.unlocked
+                                      ? colors.primaryContainer
+                                      : colors.surface,
+                                  child: Icon(
+                                    story.unlocked
+                                        ? AppIcons.story
+                                        : AppIcons.lock,
+                                    color: story.unlocked
+                                        ? colors.onPrimaryContainer
+                                        : colors.onSurfaceVariant,
                                   ),
                                 ),
-                              );
-                            },
-                          ),
-                  ),
+                                title: Text(
+                                  story.title,
+                                  style: Theme.of(context).textTheme.titleSmall
+                                      ?.copyWith(
+                                        color: colors.onSurface,
+                                        fontWeight: FontWeight.w700,
+                                      ),
+                                ),
+                                subtitle: Padding(
+                                  padding: const EdgeInsets.only(
+                                    top: AppTokens.space1,
+                                  ),
+                                  child: Text(
+                                    story.unlocked
+                                        ? story.intro
+                                        : 'Mở khóa ở cấp ${story.requiredLevel}',
+                                    maxLines: 3,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: Theme.of(context).textTheme.bodySmall
+                                        ?.copyWith(
+                                          color: colors.onSurfaceVariant,
+                                        ),
+                                  ),
+                                ),
+                                trailing: story.unlocked
+                                    ? Icon(
+                                        AppIcons.arrowRight,
+                                        size: 16,
+                                        color: colors.primary,
+                                      )
+                                    : null,
+                                onTap: story.unlocked
+                                    ? () => _showStoryDetail(story)
+                                    : null,
+                              ),
+                            ),
+                          );
+                        },
+                      ),
+              ),
       ),
     );
   }

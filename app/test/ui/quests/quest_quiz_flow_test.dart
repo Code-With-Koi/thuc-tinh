@@ -1,7 +1,8 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:thuc_tinh/models/profile_model.dart';
 import 'package:thuc_tinh/models/quest_model.dart';
 import 'package:thuc_tinh/screens/quests_screen.dart';
@@ -113,30 +114,32 @@ QuestModel _quizQuest() {
 Widget _app(QuestService service, {bool largeText = false}) {
   return MaterialApp(
     theme: AppTheme.light,
-    builder: (context, child) => largeText
-        ? MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: const TextScaler.linear(1.5),
-            ),
-            child: child!,
-          )
-        : child!,
+    builder: (context, child) => FBasicTheme(
+      data: AppTheme.foruiLight,
+      child: largeText
+          ? MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(1.5)),
+              child: child!,
+            )
+          : child!,
+    ),
     home: QuestsScreen(questService: service),
   );
 }
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized()
-          .platformDispatcher
-          .accessibilityFeaturesTestValue =
-      const FakeAccessibilityFeatures(disableAnimations: true);
+      .platformDispatcher
+      .accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+    disableAnimations: true,
+  );
 
   testWidgets('quest screen shows loading then loaded content', (tester) async {
     final completer = Completer<List<QuestModel>>();
-    final service = _FakeQuestService(
-      [_quizQuest()],
-      loadingCompleter: completer,
-    );
+    final service = _FakeQuestService([
+      _quizQuest(),
+    ], loadingCompleter: completer);
 
     await tester.pumpWidget(_app(service));
     expect(find.text('Đang tải nhiệm vụ'), findsOneWidget);
@@ -147,8 +150,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('load error offers retry and then displays quests',
-      (tester) async {
+  testWidgets('load error offers retry and then displays quests', (
+    tester,
+  ) async {
     final service = _FakeQuestService([_quizQuest()], failFirstLoad: true);
 
     await tester.pumpWidget(_app(service));
@@ -161,8 +165,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('level up announces the newly unlocked story segment',
-      (tester) async {
+  testWidgets('level up announces the newly unlocked story segment', (
+    tester,
+  ) async {
     final service = _FakeQuestService(
       [_selfQuest()],
       completionResult: {
@@ -188,8 +193,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('status reloads server profile after returning from quests',
-      (tester) async {
+  testWidgets('status reloads server profile after returning from quests', (
+    tester,
+  ) async {
     final service = _FakeQuestService(
       [_selfQuest()],
       completionResult: {
@@ -205,6 +211,8 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
+        builder: (context, child) =>
+            FBasicTheme(data: AppTheme.foruiLight, child: child!),
         home: StatusScreen(
           profile: _profile(),
           questService: service,
@@ -236,48 +244,48 @@ void main() {
   });
 
   testWidgets(
-      'quiz answer is submitted with quiz mode on a narrow large-text layout',
-      (tester) async {
-    tester.view.physicalSize = const Size(320, 800);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final service = _FakeQuestService([_quizQuest()]);
+    'quiz answer is submitted with quiz mode on a narrow large-text layout',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 800);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      final service = _FakeQuestService([_quizQuest()]);
 
-    await tester.pumpWidget(_app(service, largeText: true));
-    await tester.pumpAndSettle();
-    await tester.ensureVisible(find.text('Trả lời câu hỏi'));
-    await tester.tap(find.text('Trả lời câu hỏi'));
-    await tester.pumpAndSettle();
+      await tester.pumpWidget(_app(service, largeText: true));
+      await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('Trả lời câu hỏi'));
+      await tester.tap(find.text('Trả lời câu hỏi'));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Nếu A lớn hơn B và B lớn hơn C, điều gì đúng?'),
-        findsOneWidget);
-    final submitButton = tester.widget<FilledButton>(
-      find.widgetWithText(FilledButton, 'Gửi đáp án'),
-    );
-    expect(submitButton.onPressed, isNull);
+      expect(
+        find.text('Nếu A lớn hơn B và B lớn hơn C, điều gì đúng?'),
+        findsOneWidget,
+      );
+      final submitButton = tester.widget<FilledButton>(
+        find.widgetWithText(FilledButton, 'Gửi đáp án'),
+      );
+      expect(submitButton.onPressed, isNull);
 
-    await tester.ensureVisible(find.text('A lớn hơn C.'));
-    await tester.tap(find.text('A lớn hơn C.'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Gửi đáp án'));
-    await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('A lớn hơn C.'));
+      await tester.tap(find.text('A lớn hơn C.'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Gửi đáp án'));
+      await tester.pumpAndSettle();
 
-    expect(service.completedQuestId, 'uq-quiz-1');
-    expect(service.completionMode, 'quiz');
-    expect(service.answerId, 'b');
-    expect(find.text('Nhiệm vụ hoàn thành'), findsOneWidget);
-    expect(find.text('Nhận được: +15 XP'), findsOneWidget);
-    expect(find.text('Chỉ số INT tăng lên: 2'), findsOneWidget);
-    expect(find.text('Cấp 1 · 15 / 100 XP'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(service.completedQuestId, 'uq-quiz-1');
+      expect(service.completionMode, 'quiz');
+      expect(service.answerId, 'b');
+      expect(find.text('Nhiệm vụ hoàn thành'), findsOneWidget);
+      expect(find.text('Nhận được: +15 XP'), findsOneWidget);
+      expect(find.text('Chỉ số INT tăng lên: 2'), findsOneWidget);
+      expect(find.text('Cấp 1 · 15 / 100 XP'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('server rejection leaves the quiz retryable', (tester) async {
-    final service = _FakeQuestService(
-      [_quizQuest()],
-      failCompletion: true,
-    );
+    final service = _FakeQuestService([_quizQuest()], failCompletion: true);
 
     await tester.pumpWidget(_app(service));
     await tester.pumpAndSettle();

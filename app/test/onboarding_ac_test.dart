@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:thuc_tinh/models/profile_model.dart';
@@ -9,7 +10,15 @@ import 'package:thuc_tinh/screens/login_screen.dart';
 import 'package:thuc_tinh/screens/onboarding_screen.dart';
 import 'package:thuc_tinh/screens/status_screen.dart';
 import 'package:thuc_tinh/services/auth_and_profile_service.dart';
+import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
 import 'package:thuc_tinh/ui/core/widgets/app_primary_button.dart';
+
+Widget _appWithForui(Widget home) => MaterialApp(
+  theme: AppTheme.light,
+  builder: (context, child) =>
+      FBasicTheme(data: AppTheme.foruiLight, child: child!),
+  home: home,
+);
 
 void main() {
   setUpAll(() async {
@@ -21,74 +30,77 @@ void main() {
   });
 
   group('QA-Safety Tests for Feature 001 (Onboarding & Status)', () {
-    test('AC2: Verification of Initial Profile Creation & Class Stat Bonuses',
-        () {
-      // Warrior bonus: STR +1
-      final warriorProfile = ProfileModel.fromJson({
-        'id': 'test-uuid-1',
-        'user_id': 'user-1',
-        'nickname': 'Chiến binh Alex',
-        'class': 'warrior',
-        'level': 1,
-        'xp': 0,
-        'str': 2,
-        'int': 1,
-        'fin': 1,
-      });
+    test(
+      'AC2: Verification of Initial Profile Creation & Class Stat Bonuses',
+      () {
+        // Warrior bonus: STR +1
+        final warriorProfile = ProfileModel.fromJson({
+          'id': 'test-uuid-1',
+          'user_id': 'user-1',
+          'nickname': 'Chiến binh Alex',
+          'class': 'warrior',
+          'level': 1,
+          'xp': 0,
+          'str': 2,
+          'int': 1,
+          'fin': 1,
+        });
 
-      expect(warriorProfile.level, equals(1));
-      expect(warriorProfile.xp, equals(0));
-      expect(warriorProfile.str, equals(2));
-      expect(warriorProfile.intStat, equals(1));
-      expect(warriorProfile.fin, equals(1));
-      expect(warriorProfile.classNameVietnamese, equals('Chiến binh'));
+        expect(warriorProfile.level, equals(1));
+        expect(warriorProfile.xp, equals(0));
+        expect(warriorProfile.str, equals(2));
+        expect(warriorProfile.intStat, equals(1));
+        expect(warriorProfile.fin, equals(1));
+        expect(warriorProfile.classNameVietnamese, equals('Chiến binh'));
 
-      // Scholar bonus: INT +1
-      final scholarProfile = ProfileModel.fromJson({
-        'id': 'test-uuid-2',
-        'user_id': 'user-2',
-        'nickname': 'Học giả Sophia',
-        'class': 'scholar',
-        'level': 1,
-        'xp': 0,
-        'str': 1,
-        'int': 2,
-        'fin': 1,
-      });
+        // Scholar bonus: INT +1
+        final scholarProfile = ProfileModel.fromJson({
+          'id': 'test-uuid-2',
+          'user_id': 'user-2',
+          'nickname': 'Học giả Sophia',
+          'class': 'scholar',
+          'level': 1,
+          'xp': 0,
+          'str': 1,
+          'int': 2,
+          'fin': 1,
+        });
 
-      expect(scholarProfile.str, equals(1));
-      expect(scholarProfile.intStat, equals(2));
-      expect(scholarProfile.fin, equals(1));
-      expect(scholarProfile.classNameVietnamese, equals('Học giả'));
+        expect(scholarProfile.str, equals(1));
+        expect(scholarProfile.intStat, equals(2));
+        expect(scholarProfile.fin, equals(1));
+        expect(scholarProfile.classNameVietnamese, equals('Học giả'));
 
-      // Merchant bonus: FIN +1
-      final merchantProfile = ProfileModel.fromJson({
-        'id': 'test-uuid-3',
-        'user_id': 'user-3',
-        'nickname': 'Thương nhân Mark',
-        'class': 'merchant',
-        'level': 1,
-        'xp': 0,
-        'str': 1,
-        'int': 1,
-        'fin': 2,
-      });
+        // Merchant bonus: FIN +1
+        final merchantProfile = ProfileModel.fromJson({
+          'id': 'test-uuid-3',
+          'user_id': 'user-3',
+          'nickname': 'Thương nhân Mark',
+          'class': 'merchant',
+          'level': 1,
+          'xp': 0,
+          'str': 1,
+          'int': 1,
+          'fin': 2,
+        });
 
-      expect(merchantProfile.str, equals(1));
-      expect(merchantProfile.intStat, equals(1));
-      expect(merchantProfile.fin, equals(2));
-      expect(merchantProfile.classNameVietnamese, equals('Thương nhân'));
-    });
+        expect(merchantProfile.str, equals(1));
+        expect(merchantProfile.intStat, equals(1));
+        expect(merchantProfile.fin, equals(2));
+        expect(merchantProfile.classNameVietnamese, equals('Thương nhân'));
+      },
+    );
 
-    testWidgets('AC1: OTP remains unavailable until age confirmation',
-        (tester) async {
+    testWidgets('AC1: OTP remains unavailable until age confirmation', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService();
-      await tester.pumpWidget(
-        MaterialApp(home: LoginScreen(authService: service)),
-      );
+      await tester.pumpWidget(_appWithForui(LoginScreen(authService: service)));
 
-      expect(tester.widget<TextField>(find.byType(TextField).first).enabled,
-          isFalse);
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).enabled,
+        isFalse,
+      );
       expect(
         tester
             .widget<AppPrimaryButton>(find.byType(AppPrimaryButton))
@@ -99,8 +111,10 @@ void main() {
       await tester.tap(find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'));
       await tester.pump();
 
-      expect(tester.widget<TextField>(find.byType(TextField).first).enabled,
-          isTrue);
+      expect(
+        tester.widget<TextField>(find.byType(TextField).first).enabled,
+        isTrue,
+      );
       expect(
         tester
             .widget<AppPrimaryButton>(find.byType(AppPrimaryButton))
@@ -109,12 +123,11 @@ void main() {
       );
     });
 
-    testWidgets('OTP success writes age attestation before onboarding',
-        (tester) async {
+    testWidgets('OTP success writes age attestation before onboarding', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService();
-      await tester.pumpWidget(
-        MaterialApp(home: LoginScreen(authService: service)),
-      );
+      await tester.pumpWidget(_appWithForui(LoginScreen(authService: service)));
 
       await tester.tap(find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'));
       await tester.pump();
@@ -127,7 +140,7 @@ void main() {
 
       await tester.enterText(find.byType(TextField).last, '123456');
       await tester.tap(find.text('Xác nhận mã'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
 
@@ -137,27 +150,30 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('attestation retry does not consume OTP a second time',
-        (tester) async {
+    testWidgets('attestation retry does not consume OTP a second time', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService()..failAttest = true;
-      await tester.pumpWidget(
-        MaterialApp(home: LoginScreen(authService: service)),
-      );
+      await tester.pumpWidget(_appWithForui(LoginScreen(authService: service)));
 
       await tester.tap(find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'));
       await tester.pump();
       await tester.enterText(
-          find.byType(TextField).first, 'retry@example.test');
+        find.byType(TextField).first,
+        'retry@example.test',
+      );
       await tester.tap(find.text('Gửi mã đăng nhập'));
       await tester.pump();
       await tester.enterText(find.byType(TextField).last, '123456');
       await tester.tap(find.text('Xác nhận mã'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
 
       expect(service.verifyOtpCalls, 1);
       expect(service.attestCalls, 1);
-      expect(find.textContaining('Không thể lưu xác nhận độ tuổi'),
-          findsOneWidget);
+      expect(
+        find.textContaining('Không thể lưu xác nhận độ tuổi'),
+        findsOneWidget,
+      );
 
       service.failAttest = false;
       await tester.ensureVisible(find.text('Xác nhận và tiếp tục'));
@@ -172,19 +188,20 @@ void main() {
       expect(find.byType(OnboardingScreen), findsOneWidget);
     });
 
-    testWidgets('withdrawing before OTP verification allows changing email',
-        (tester) async {
+    testWidgets('withdrawing before OTP verification allows changing email', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService();
-      await tester.pumpWidget(
-        MaterialApp(home: LoginScreen(authService: service)),
-      );
+      await tester.pumpWidget(_appWithForui(LoginScreen(authService: service)));
 
       await tester.tap(find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'));
       await tester.pump();
       await tester.enterText(
-          find.byType(TextField).first, 'first@example.test');
+        find.byType(TextField).first,
+        'first@example.test',
+      );
       await tester.tap(find.text('Gửi mã đăng nhập'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
       expect(find.byType(TextField), findsNWidgets(2));
 
       await tester.tap(find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'));
@@ -196,23 +213,22 @@ void main() {
       expect(tester.widget<TextField>(find.byType(TextField)).enabled, isTrue);
       await tester.enterText(find.byType(TextField), 'second@example.test');
       await tester.tap(find.text('Gửi mã đăng nhập'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
 
       expect(service.sendOtpCalls, 2);
     });
 
-    testWidgets('user can sign out after OTP instead of attesting',
-        (tester) async {
+    testWidgets('user can sign out after OTP instead of attesting', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService()..failAttest = true;
-      await tester.pumpWidget(
-        MaterialApp(home: LoginScreen(authService: service)),
-      );
+      await tester.pumpWidget(_appWithForui(LoginScreen(authService: service)));
 
       await tester.tap(find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'));
       await tester.pump();
       await tester.enterText(find.byType(TextField).first, 'exit@example.test');
       await tester.tap(find.text('Gửi mã đăng nhập'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
       await tester.enterText(find.byType(TextField).last, '123456');
       await tester.tap(find.text('Xác nhận mã'));
       await tester.pump();
@@ -221,18 +237,19 @@ void main() {
       await tester.ensureVisible(find.text('Không tiếp tục · Đăng xuất'));
       await tester.pump();
       await tester.tap(find.text('Không tiếp tục · Đăng xuất'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
 
       expect(service.sessionActive, isFalse);
       expect(find.byType(LoginScreen), findsOneWidget);
       expect(find.byType(OnboardingScreen), findsNothing);
     });
 
-    testWidgets('existing session without attestation is gated before route',
-        (tester) async {
+    testWidgets('existing session without attestation is gated before route', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService(hasSession: true);
       await tester.pumpWidget(
-        MaterialApp(home: AuthCheckScreen(authService: service)),
+        _appWithForui(AuthCheckScreen(authService: service)),
       );
 
       await tester.pump(const Duration(milliseconds: 500));
@@ -246,7 +263,7 @@ void main() {
       await tester.tap(find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'));
       await tester.pump();
       await tester.tap(find.text('Xác nhận và tiếp tục'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
       await tester.pump(const Duration(milliseconds: 400));
       await tester.pump();
 
@@ -255,15 +272,16 @@ void main() {
       expect(tester.takeException(), isNull);
     });
 
-    testWidgets('current attestation lets existing profile reach status',
-        (tester) async {
+    testWidgets('current attestation lets existing profile reach status', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService(
         hasSession: true,
         hasAttestation: true,
         profile: _testProfile(),
       );
       await tester.pumpWidget(
-        MaterialApp(home: AuthCheckScreen(authService: service)),
+        _appWithForui(AuthCheckScreen(authService: service)),
       );
 
       await tester.pump(const Duration(milliseconds: 500));
@@ -275,30 +293,30 @@ void main() {
       expect(service.attestCalls, 0);
     });
 
-    testWidgets('failed age write keeps the session behind the gate',
-        (tester) async {
+    testWidgets('failed age write keeps the session behind the gate', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService()..failAttest = true;
       await tester.pumpWidget(
-        MaterialApp(
-          home: AgeAttestationScreen(authService: service),
-        ),
+        _appWithForui(AgeAttestationScreen(authService: service)),
       );
 
       await tester.tap(find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'));
       await tester.pump();
       await tester.tap(find.text('Xác nhận và tiếp tục'));
-      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 110));
 
       expect(find.byType(AgeAttestationScreen), findsOneWidget);
       expect(find.byType(OnboardingScreen), findsNothing);
       expect(find.textContaining('Không thể lưu xác nhận'), findsOneWidget);
     });
 
-    testWidgets('declining age confirmation signs out to login',
-        (tester) async {
+    testWidgets('declining age confirmation signs out to login', (
+      tester,
+    ) async {
       final service = _FakeAuthAndProfileService(hasSession: true);
       await tester.pumpWidget(
-        MaterialApp(home: AgeAttestationScreen(authService: service)),
+        _appWithForui(AgeAttestationScreen(authService: service)),
       );
 
       expect(
@@ -317,8 +335,9 @@ void main() {
       expect(find.byType(LoginScreen), findsOneWidget);
     });
 
-    testWidgets('age gate scrolls at narrow width and large text',
-        (tester) async {
+    testWidgets('age gate scrolls at narrow width and large text', (
+      tester,
+    ) async {
       tester.view.physicalSize = const Size(320, 640);
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
@@ -327,35 +346,40 @@ void main() {
 
       await tester.pumpWidget(
         MaterialApp(
+          theme: AppTheme.light,
           home: AgeAttestationScreen(authService: service),
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: const TextScaler.linear(1.8),
+          builder: (context, child) => FBasicTheme(
+            data: AppTheme.foruiLight,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(1.8)),
+              child: child!,
             ),
-            child: child!,
           ),
         ),
       );
 
       expect(find.byType(SingleChildScrollView), findsOneWidget);
       expect(
-          find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'), findsOneWidget);
+        find.text('Tôi xác nhận mình từ 16 tuổi trở lên.'),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     });
   });
 }
 
 ProfileModel _testProfile() => ProfileModel(
-      id: 'profile-1',
-      userId: 'user-1',
-      nickname: 'Tân thủ',
-      characterClass: 'warrior',
-      level: 1,
-      xp: 0,
-      str: 2,
-      intStat: 1,
-      fin: 1,
-    );
+  id: 'profile-1',
+  userId: 'user-1',
+  nickname: 'Tân thủ',
+  characterClass: 'warrior',
+  level: 1,
+  xp: 0,
+  str: 2,
+  intStat: 1,
+  fin: 1,
+);
 
 class _FakeAuthAndProfileService extends AuthAndProfileService {
   _FakeAuthAndProfileService({

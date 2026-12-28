@@ -4,17 +4,23 @@ publish_to: 'none'
 version: 1.0.0+1
 
 environment:
-  sdk: '>=3.4.0 <4.0.0'
+  sdk: '>=3.14.0 <4.0.0'
 
 dependencies:
   flutter:
     sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+  forui: ^0.28.1
+  phosphor_icons: ^3.0.1
   supabase_flutter: ^2.8.0
   health: ^14.0.0
   flutter_local_notifications: ^17.2.0
   shared_preferences: ^2.3.2
   timezone: ^0.9.4
   flutter_timezone: ^5.1.1
+  material_ui: ^1.14.0
+  cupertino_ui: ^1.1.8
 
 dev_dependencies:
   flutter_test:

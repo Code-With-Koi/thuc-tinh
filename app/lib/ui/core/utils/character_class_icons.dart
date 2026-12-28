@@ -1,16 +1,18 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+
+import 'app_icons.dart';
 
 abstract final class CharacterClassIcons {
   static IconData forClass(String characterClass) {
     switch (characterClass) {
       case 'warrior':
-        return Icons.shield_outlined;
+        return AppIcons.shield;
       case 'scholar':
-        return Icons.auto_stories_outlined;
+        return AppIcons.books;
       case 'merchant':
-        return Icons.account_balance_wallet_outlined;
+        return AppIcons.wallet;
       default:
-        return Icons.person_outline;
+        return AppIcons.person;
     }
   }
 }

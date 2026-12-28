@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/profile_model.dart';
 import '../services/auth_and_profile_service.dart';
 import '../ui/core/extensions/build_context_extensions.dart';
 import '../ui/core/theme/app_tokens.dart';
+import '../ui/core/utils/app_icons.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_page_content.dart';
 import '../ui/core/widgets/app_primary_button.dart';
@@ -49,8 +50,7 @@ class _AgeAttestationScreenState extends State<AgeAttestationScreen> {
     } catch (_) {
       if (mounted) {
         setState(() {
-          _errorMessage =
-              'Không thể lưu xác nhận hoặc tải hồ sơ. Hãy thử lại khi có kết nối.';
+          _errorMessage = 'Không thể lưu xác nhận hoặc tải hồ sơ. Hãy thử lại khi có kết nối.';
         });
       }
     } finally {
@@ -109,8 +109,7 @@ class _AgeAttestationScreenState extends State<AgeAttestationScreen> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   const SizedBox(height: AppTokens.space6),
-                  Icon(Icons.verified_user_outlined,
-                      size: 44, color: colors.primary),
+                  Icon(AppIcons.shieldCheck, size: 44, color: colors.primary),
                   const SizedBox(height: AppTokens.space3),
                   Text(
                     'XÁC NHẬN ĐỘ TUỔI',
@@ -147,9 +146,8 @@ class _AgeAttestationScreenState extends State<AgeAttestationScreen> {
                       value: _isConfirmed,
                       onChanged: _isLoading
                           ? null
-                          : (value) => setState(
-                                () => _isConfirmed = value ?? false,
-                              ),
+                          : (value) =>
+                                setState(() => _isConfirmed = value ?? false),
                       title: const Text(
                         'Tôi xác nhận mình từ 16 tuổi trở lên.',
                       ),

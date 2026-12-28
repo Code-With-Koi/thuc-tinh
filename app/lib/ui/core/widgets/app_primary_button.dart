@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
 import '../theme/app_tokens.dart';
 
@@ -40,7 +41,8 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _appIsActive = WidgetsBinding.instance.lifecycleState == null ||
+    _appIsActive =
+        WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     _controller = AnimationController(
       vsync: this,
@@ -99,18 +101,22 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton>
   Widget build(BuildContext context) {
     final colors = Theme.of(context).colorScheme;
     final isAvailable = widget.onPressed != null && !widget.isLoading;
-    final button = FilledButton(
-      onPressed: widget.isLoading ? null : widget.onPressed,
-      child: widget.isLoading
-          ? SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: colors.onPrimary,
-              ),
-            )
-          : widget.child,
+    final button = FButton(
+      size: FButtonSizeVariant.lg,
+      onPress: widget.isLoading ? null : widget.onPressed,
+      child: Flexible(
+        child: Center(
+          child: widget.isLoading
+              ? SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: const FCircularProgress(
+                    size: FCircularProgressSizeVariant.sm,
+                  ),
+                )
+              : widget.child,
+        ),
+      ),
     );
 
     return SizedBox(
@@ -130,8 +136,9 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton>
                             'app-primary-button-emphasis-border',
                           ),
                           painter: _AppPrimaryButtonBorderPainter(
-                            trackColor:
-                                isAvailable ? colors.onPrimary : colors.primary,
+                            trackColor: isAvailable
+                                ? colors.onPrimary
+                                : colors.primary,
                             accentColor: colors.tertiary,
                             phase: _shouldAnimate ? _controller.value : 0,
                             isAnimating: _shouldAnimate,

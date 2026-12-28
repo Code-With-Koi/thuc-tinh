@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/health_service.dart';
 import '../services/notification_service.dart';
 import '../ui/core/extensions/build_context_extensions.dart';
 import '../ui/core/theme/app_tokens.dart';
+import '../ui/core/utils/app_icons.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_page_content.dart';
 import '../ui/core/widgets/app_section_header.dart';
@@ -102,7 +103,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(error.toString().replaceFirst('Bad state: ', ''))),
+          content: Text(error.toString().replaceFirst('Bad state: ', '')),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isUpdatingNotification = false);
@@ -128,7 +130,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-            content: Text(error.toString().replaceFirst('Bad state: ', ''))),
+          content: Text(error.toString().replaceFirst('Bad state: ', '')),
+        ),
       );
     } finally {
       if (mounted) setState(() => _isUpdatingNotification = false);
@@ -170,8 +173,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         children: [
                           Row(
                             children: [
-                              Icon(Icons.directions_walk,
-                                  color: colors.primary),
+                              Icon(AppIcons.steps, color: colors.primary),
                               const SizedBox(width: AppTokens.space3),
                               Expanded(
                                 child: Text(
@@ -220,7 +222,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             onPressed: _isLoadingSteps
                                 ? null
                                 : () => _loadSteps(requestPermission: true),
-                            icon: const Icon(Icons.sync),
+                            icon: const Icon(AppIcons.sync),
                             label: Text(
                               _todaySteps == null
                                   ? 'Cấp quyền và đồng bộ'
@@ -258,7 +260,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             enabled: !_isUpdatingNotification,
                             title: const Text('Giờ nhắc'),
                             subtitle: Text(_reminderTime.format(context)),
-                            trailing: const Icon(Icons.schedule),
+                            trailing: const Icon(AppIcons.schedule),
                             onTap: _isUpdatingNotification
                                 ? null
                                 : _selectReminderTime,
@@ -267,8 +269,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               !NotificationService.isTimeZoneReady) ...[
                             const SizedBox(height: AppTokens.space2),
                             Text(
-                              NotificationService.initializationError ??
-                                  'Chưa xác định được múi giờ thiết bị. Hãy thử lại trước khi bật nhắc việc.',
+                              NotificationService.initializationError ?? 'Chưa xác định được múi giờ thiết bị. Hãy thử lại trước khi bật nhắc việc.',
                               style: context.appText.bodySmall?.copyWith(
                                 color: colors.error,
                               ),

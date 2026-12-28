@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../services/auth_and_profile_service.dart';
 import '../ui/core/extensions/build_context_extensions.dart';
 import '../ui/core/theme/app_tokens.dart';
+import '../ui/core/utils/app_icons.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_page_content.dart';
 import '../ui/core/widgets/app_primary_button.dart';
@@ -185,7 +186,7 @@ class _LoginScreenState extends State<LoginScreen> {
                       hudFrame: true,
                       padding: const EdgeInsets.all(AppTokens.space3),
                       child: Icon(
-                        Icons.shield_outlined,
+                        AppIcons.shield,
                         size: 42,
                         color: colors.primary,
                       ),
@@ -225,8 +226,11 @@ class _LoginScreenState extends State<LoginScreen> {
                       children: [
                         Row(
                           children: [
-                            Icon(Icons.verified_user_outlined,
-                                color: colors.primary, size: 20),
+                            Icon(
+                              AppIcons.shieldCheck,
+                              color: colors.primary,
+                              size: 20,
+                            ),
                             const SizedBox(width: AppTokens.space2),
                             Expanded(
                               child: Text(
@@ -283,7 +287,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           decoration: const InputDecoration(
                             labelText: 'Địa chỉ email',
                             hintText: 'ten@vidu.vn',
-                            prefixIcon: Icon(Icons.email_outlined),
+                            prefixIcon: Icon(AppIcons.envelope),
                           ),
                         ),
                         if (_otpSent) ...[
@@ -299,7 +303,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             decoration: const InputDecoration(
                               labelText: 'Mã đăng nhập',
                               hintText: 'Nhập mã 6 chữ số',
-                              prefixIcon: Icon(Icons.password_outlined),
+                              prefixIcon: Icon(AppIcons.key),
                               counterText: '',
                             ),
                           ),
@@ -327,8 +331,8 @@ class _LoginScreenState extends State<LoginScreen> {
                             _otpVerified
                                 ? 'Xác nhận và tiếp tục'
                                 : (_otpSent
-                                    ? 'Xác nhận mã'
-                                    : 'Gửi mã đăng nhập'),
+                                      ? 'Xác nhận mã'
+                                      : 'Gửi mã đăng nhập'),
                           ),
                         ),
                         if (_otpVerified)

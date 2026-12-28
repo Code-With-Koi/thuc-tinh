@@ -1,5 +1,5 @@
 # 010 - Bang hội gắn với mục tiêu đời thực
-Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; T3–T5a triển khai trên Supabase local; T6a CI/runbook scaffold có; T6b hosted readiness và T5b–T9 còn pending
+Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; T3–T5a và T5b local fail-closed/Slack alert scaffold, gồm synthetic-only test route, đã triển khai trên Supabase local; T6a CI/runbook scaffold có; T6b hosted readiness và T5b hosted/T7–T9 còn pending
 
 ## Mục tiêu
 Đề xuất cách người chơi tự nguyện tham gia nhóm nhỏ để cùng duy trì các mục tiêu đời thực, trong khi bảo vệ dữ liệu cá nhân và không biến app thành mạng xã hội mở.
@@ -23,7 +23,7 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 2. Không hiển thị tên thật, email, vị trí, lịch sử sức khỏe hoặc bước chân chính xác cho thành viên khác.
 3. Chỉ server quyết định membership, quyền truy cập, nhiệm vụ nhóm và mọi phần thưởng; mọi bảng mới bật RLS, client không ghi trực tiếp dữ liệu guild.
 4. Không để thành viên giao nhiệm vụ nguy hiểm, ép buộc, bất hợp pháp hoặc gây hại; cấm nhịn ăn, tập quá sức, mất ngủ và thử thách mạo hiểm.
-5. Thành viên có thể tự rời; báo cáo được nhóm vận hành triage trong 1 ngày làm việc, có thể khóa lời mời và xử lý membership; không mở tính năng trước khi có quy trình vận hành.
+5. Thành viên có thể tự rời; báo cáo được nhóm vận hành triage trong 1 ngày làm việc, có thể khóa lời mời và xử lý membership; không mở intake hoặc phát hành trước khi có quy trình vận hành.
 6. Contract schema/API/RLS đã duyệt; việc duyệt contract không cấp quyền tạo migration, Edge Function, app API hay phát hành.
 
 ## Tiêu chí chấp nhận đề xuất
@@ -47,8 +47,30 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 - Người dùng 16–17 tuổi được tham gia theo cùng quy tắc; server yêu cầu self-attestation 16+ hiện hành từ `001`, không thu ngày sinh và không gọi đây là xác minh tuổi độc lập.
 - Báo cáo tới nhóm vận hành, triage trong 1 ngày làm việc; quy trình có quyền khóa lời mời và xử lý thành viên. Khi rời nhóm, membership ngừng chia sẻ ngay, giữ audit tối thiểu 30 ngày; xóa tài khoản gỡ dữ liệu guild có thể nhận diện, chỉ giữ tổng hợp không thể nhận diện.
 - Báo cáo dùng reason code, không nhận free text; chỉ operator được xác thực server-side đọc nội dung case và xử lý. SLA vận hành là cổng phát hành, không được xem là đã có đội trực chỉ vì contract được duyệt.
+- T5b local fail-closed amendment: invite suspension được server lưu và cưỡng chế; report intake có cổng server-side mặc định tắt. Reporter chỉ nhận receipt/status của chính mình; operator actions đi qua Edge Function với JWT đã xác thực và allowlist server-side; allowlist rỗng từ chối tất cả.
+- `pg_cron` chạy purge report đã đóng sau 30 ngày và audit hết hạn hằng ngày. Việc bật report intake, cấu hình allowlist operator thật hoặc deploy hosted không nằm trong amendment local và cần T6b cùng phê duyệt riêng.
 - Yêu cầu triển khai môi trường đã chốt: tách `dev`, `stg`, `prod`, dùng GitHub Actions cho migration CI/CD; không tự deploy theo push và không bật report intake trước khi operator/SLA đạt. Scaffold workflow không thay thế việc provision project, secrets, approvals, rota và diễn tập trên hosted services.
 - Quy tắc bảng, RPC, RLS, audit/deletion được cụ thể hóa trong `plan.md`; phê duyệt contract không cho phép migration hoặc phát hành.
+
+## Amendment đã duyệt — T5b local fail-closed scaffold
+- Cho phép triển khai/test local operator endpoint, report receipt, cổng intake và retention trước khi hoàn tất readiness vận hành; không cho phép deploy hosted hoặc bật intake.
+- `guilds.invites_suspended_at` chặn tạo invite và thu hồi invite chưa dùng; operator có thể phục hồi việc tạo invite nhưng không phục hồi token đã thu hồi.
+- `guilds.report_intake_enabled_at` mặc định `NULL`; RPC submission từ chối khi chưa được bật server-side. Không có RPC client-side để bật intake; thao tác bật trong hosted cần được duyệt riêng sau T6b.
+- Job `pg_cron` hằng ngày chạy purge report đóng đã quá hạn và audit hết retention. Operator allowlist chưa cấu hình nên Edge Function deny-by-default; không gửi, log hoặc lưu free text.
+
+## Amendment đã duyệt — Slack alert outbox local
+- Chủ dự án chọn Slack Free và báo đã tạo private channel `#guild-safety-alerts`; việc này chưa được xác minh độc lập. Amendment chỉ cho phép scaffold local, không cho phép deploy hosted hoặc bật report intake.
+- Trigger `AFTER INSERT` trên `guild_reports` tạo một dòng `guild_report_alert_outbox` trong cùng transaction, không đổi chữ ký `submit_guild_report`. Outbox chỉ lưu report UUID opaque, correlation UUID ngẫu nhiên, timestamp, số lần thử, thời điểm thử kế tiếp, lease và trạng thái gửi; không sao chép reason code, actor, guild hay văn bản báo cáo.
+- Bảng bật RLS và không cấp quyền trực tiếp cho client. RPC claim/complete/retry chỉ cấp `service_role`; dispatcher Edge Function xác thực bearer dispatch token riêng, lấy webhook URL từ secret `GUILD_REPORT_SLACK_WEBHOOK_URL`, và chỉ gửi event `guild_report_received` cùng report ID, timestamp và correlation ID. Lỗi lưu bằng mã tổng quát, retry exponential backoff; giao nhận at-least-once nên có thể có alert trùng nếu Slack nhận nhưng phản hồi bị mất.
+- `pg_cron` gọi dispatcher mỗi phút qua `pg_net` và Vault. Chủ dự án đã duyệt cài extension local `pg_net` (0.20.4); Vault giữ `guild_report_alert_project_url` và dispatch token, không dùng service-role key trong request queue. Job no-op nếu thiếu Vault secrets; webhook/dispatch secrets không có trong repo.
+- Slack chỉ nhận metadata tối thiểu; không gửi report text, PII, alias, UUID người dùng, reason code hay credentials. Hosted secret/deploy/schedule, xác minh channel, tabletop và bật intake vẫn chờ các cổng T6b/phê duyệt riêng.
+
+## Amendment đã duyệt — synthetic-only alert test route local
+- Thêm event code cố định `guild_alert_dispatch_test` vào outbox; chỉ event này được phép có `report_id = NULL`, các report event vẫn bắt buộc tham chiếu report. Không thêm report giả hoặc gọi `submit_guild_report`.
+- `enqueue_guild_report_alert_test()` không nhận tham số và chỉ `service_role` được gọi; từ chối nếu có guild nào mở report intake, giới hạn một event mỗi 10 phút và tái sử dụng event đang pending. RPC claim test chỉ lấy event tổng hợp; bảng vẫn bật RLS và không cấp quyền trực tiếp.
+- `guild-report-alert-dispatcher` chấp nhận `GUILD_REPORT_ALERT_TEST_TOKEN` riêng, tối thiểu 64 ký tự và khác dispatch token. Test request chỉ là `POST` với body `{}`; caller không chọn event code, recipient, URL hoặc payload. Token test chỉ enqueue/claim event tổng hợp; retry/backoff dùng outbox hiện có, test rows được purge sau 30 ngày.
+- Slack chỉ nhận event code cố định, synthetic alert ID do server tạo, timestamp và correlation ID; không có report/user/guild ID, reason code hoặc nội dung người dùng. Không ghi secret hay payload vào log.
+- Amendment chỉ cho phép implementation và automated verification local; Edge Runtime/Slack delivery hosted, cấu hình test token, tabletop và mọi deploy vẫn pending riêng. Giữ mọi `report_intake_enabled_at` là `NULL`; không chạy Environment `prod`.
 
 ## Đề xuất giao diện Nháp — chưa triển khai
 - Các màn dự kiến: điểm vào Bang hội; trạng thái chưa tham gia; tiếp nhận/tham gia lời mời theo phương thức được duyệt; tổng quan nhóm chỉ với dữ liệu chia sẻ đã đồng thuận; xác nhận rời nhóm; báo cáo chỉ khi đã duyệt quy trình xử lý.

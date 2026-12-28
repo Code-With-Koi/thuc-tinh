@@ -1,5 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
 import 'package:thuc_tinh/ui/core/widgets/app_primary_button.dart';
 
@@ -19,15 +20,20 @@ Future<void> _pumpButton(
   TextScaler? textScaler,
   VoidCallback? onPressed,
 }) async {
+  final appTheme = theme ?? AppTheme.light;
   await tester.pumpWidget(
     MaterialApp(
-      theme: theme ?? AppTheme.light,
-      builder: (context, child) => MediaQuery(
-        data: MediaQuery.of(context).copyWith(
-          disableAnimations: reduceMotion,
-          textScaler: textScaler,
+      theme: appTheme,
+      builder: (context, child) => FBasicTheme(
+        data: appTheme.brightness == Brightness.dark
+            ? AppTheme.foruiDark
+            : AppTheme.foruiLight,
+        child: MediaQuery(
+          data: MediaQuery.of(
+            context,
+          ).copyWith(disableAnimations: reduceMotion, textScaler: textScaler),
+          child: child!,
         ),
-        child: child!,
       ),
       home: Scaffold(
         body: TickerMode(
@@ -47,47 +53,47 @@ Future<void> _pumpButton(
 }
 
 void main() {
-  testWidgets('animates emphasized CTA in both themes and keeps it actionable',
-      (tester) async {
-    var tapCount = 0;
-    final semantics = tester.ensureSemantics();
+  testWidgets(
+    'animates emphasized CTA in both themes and keeps it actionable',
+    (tester) async {
+      var tapCount = 0;
+      final semantics = tester.ensureSemantics();
 
-    for (final theme in [AppTheme.light, AppTheme.dark]) {
-      await _pumpButton(
-        tester,
-        theme: theme,
-        onPressed: () => tapCount++,
-      );
-      final initialPainter = _borderPainter(tester);
-      await tester.pump(const Duration(seconds: 1));
+      for (final theme in [AppTheme.light, AppTheme.dark]) {
+        await _pumpButton(tester, theme: theme, onPressed: () => tapCount++);
+        final initialPainter = _borderPainter(tester);
+        await tester.pump(const Duration(seconds: 1));
 
-      expect(_borderPainter(tester).shouldRepaint(initialPainter), isTrue);
-      expect(
-        tester.getSize(find.byType(FilledButton)).height,
-        greaterThanOrEqualTo(48),
-      );
-      expect(
-        tester.getSemantics(find.byType(FilledButton)),
-        matchesSemantics(
-          isButton: true,
-          hasTapAction: true,
-          hasFocusAction: true,
-          hasEnabledState: true,
-          isEnabled: true,
-          isFocusable: true,
-        ),
-      );
+        expect(_borderPainter(tester).shouldRepaint(initialPainter), isTrue);
+        expect(
+          tester.getSize(find.byType(FButton)).height,
+          greaterThanOrEqualTo(48),
+        );
+        expect(
+          tester.getSemantics(find.text('Tiếp tục')),
+          matchesSemantics(
+            isButton: true,
+            hasTapAction: true,
+            hasFocusAction: true,
+            hasEnabledState: true,
+            isEnabled: true,
+            isFocusable: true,
+            hasSelectedState: true,
+          ),
+        );
 
-      await tester.tap(find.byType(FilledButton));
-      await tester.pump();
-    }
+        await tester.tap(find.byType(FButton));
+        await tester.pump(const Duration(milliseconds: 110));
+      }
 
-    expect(tapCount, 2);
-    semantics.dispose();
-  });
+      expect(tapCount, 2);
+      semantics.dispose();
+    },
+  );
 
-  testWidgets('does not animate by default or when reduced motion is enabled',
-      (tester) async {
+  testWidgets('does not animate by default or when reduced motion is enabled', (
+    tester,
+  ) async {
     await _pumpButton(tester, emphasized: false);
     expect(find.byKey(_borderKey), findsNothing);
 
@@ -100,8 +106,9 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('pauses for disabled, loading, and disabled ticker states',
-      (tester) async {
+  testWidgets('pauses for disabled, loading, and disabled ticker states', (
+    tester,
+  ) async {
     for (final state in [
       (disabled: true, isLoading: false, tickerEnabled: true),
       (disabled: false, isLoading: true, tickerEnabled: true),
@@ -145,11 +152,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: const TextScaler.linear(1.8),
+        builder: (context, child) => FBasicTheme(
+          data: AppTheme.foruiLight,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.8)),
+            child: child!,
           ),
-          child: child!,
         ),
         home: const Scaffold(
           body: SafeArea(

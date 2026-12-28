@@ -19,11 +19,11 @@ Làm giao diện Thức Tỉnh có cảm giác như một hệ thống RPG khoa 
 ## Quy tắc
 1. Dùng Forui cho widget dùng chung toàn app và `phosphor_icons` làm họ icon; giữ điều khiển hệ điều hành/native ở nơi phù hợp, không dùng emoji làm icon.
 2. Ngôn ngữ hình ảnh đề xuất: bảng điều khiển HUD có thứ bậc rõ, đường phân tách/readout tinh gọn, card có vai trò khác nhau; không phủ kính/glow/gradient lên mọi bề mặt và không dùng hiệu ứng làm nền tảng thay cho cấu trúc.
-3. Giữ hệ kích thước 4/8 và radius token hiện có; chỉ thêm Forui và `phosphor_icons` theo amendment đã duyệt, không thêm font, asset tải mạng hoặc bảng màu phụ.
+3. Giữ hệ kích thước 4/8 và radius token hiện có; chỉ thêm Forui, `phosphor_icons` và `flutter_localizations` SDK đã được chủ dự án duyệt để cung cấp delegate Material tiếng Việt; không thêm font, asset tải mạng hoặc bảng màu phụ.
 4. Chữ và điều khiển đặt trên bề mặt đủ tương phản; chi tiết trang trí không tham gia hit testing/semantics và không mang thông tin thiết yếu.
 5. Hỗ trợ `MediaQuery` text scale, semantics, vùng chạm tối thiểu 48 logical pixels, safe area, bàn phím, cuộn và `Reduce Motion`.
 6. Các trạng thái loading/error/empty/success tiếp tục dùng nội dung có ích và hành động khôi phục phù hợp; không chỉ làm đẹp happy path.
-7. Không đổi schema, RPC/API, dữ liệu cá nhân hoặc ngoài `app/` trừ tài liệu spec/tasks do phiên chính quản lý. Amendment cho phép hai UI packages nêu trên và nâng baseline Flutter/Dart tương thích; không cho phép dependency khác.
+7. Không đổi schema, RPC/API, dữ liệu cá nhân hoặc ngoài `app/` trừ tài liệu spec/tasks do phiên chính quản lý. Amendment cho phép Forui/`phosphor_icons`, nâng baseline Flutter/Dart tương thích và ngoại lệ `flutter_localizations` SDK được chủ dự án duyệt; không cho phép dependency khác.
 
 ## Tiêu chí chấp nhận
 - **AC1:** Cả bảy màn hình có ngôn ngữ sci-fi nhất quán, trong đó Status là bảng tiến trình nhân vật, Nhiệm vụ là danh sách hành động rõ ưu tiên, Truyện là kho nội dung theo cấp; ba luồng AuthCheck/Login/Onboarding và Settings vẫn native và dễ hiểu.
@@ -33,11 +33,11 @@ Làm giao diện Thức Tỉnh có cảm giác như một hệ thống RPG khoa 
 - **AC5:** Widget/layout tests không ghi nhận overflow/unbounded constraints ở 320 logical px, màn hình rộng và text scale lớn; semantics, focus, bàn phím, safe area và hit targets giữ đạt yêu cầu `005`.
 - **AC6:** Widget tests bao phủ theme sáng/tối, trạng thái, `Reduce Motion` và các component mới; analyzer/test liên quan chạy đạt.
 - **AC7:** Các màn hình được xem trực tiếp trên Android emulator/thiết bị ở cả hai theme; ghi rõ giới hạn nếu chưa có thể quay full-flow hoặc đo hiệu năng thiết bị thật.
-- **AC8:** Chỉ thêm Forui và `phosphor_icons`, cùng nâng Flutter/Dart baseline theo kiểm tra tương thích; không thêm asset mạng, API/schema hoặc chức năng sản phẩm. Không đánh dấu task hoàn tất nếu chưa có kiểm chứng theo AC.
+- **AC8:** Chỉ thêm Forui, `phosphor_icons` và `flutter_localizations` SDK đã được duyệt, cùng nâng Flutter/Dart baseline theo kiểm tra tương thích; không thêm asset mạng, API/schema hoặc chức năng sản phẩm. Không đánh dấu task hoàn tất nếu chưa có kiểm chứng theo AC.
 
 ## Ngoài phạm vi
 - Bang hội, xếp hạng, nhiệm vụ tự tạo hoặc bất kỳ chức năng ngoài MVP nào; các hướng này có spec riêng `010`–`012`.
-- Đổi màu thương hiệu, font, nội dung nhiệm vụ/truyện, quy tắc gameplay, schema/API hoặc thêm dependencies ngoài Forui/`phosphor_icons`.
+- Đổi màu thương hiệu, font, nội dung nhiệm vụ/truyện, quy tắc gameplay, schema/API hoặc thêm dependencies ngoài Forui/`phosphor_icons` và ngoại lệ `flutter_localizations` SDK đã duyệt.
 - Thêm chuyển động ngoài các ngoại lệ đã duyệt ở `007` và `008`, cảnh 3D, âm thanh hoặc rung.
 
 ## Câu hỏi còn mở
@@ -48,3 +48,4 @@ Làm giao diện Thức Tỉnh có cảm giác như một hệ thống RPG khoa 
 - Nâng Flutter baseline lên mức tương thích Forui (tối thiểu `3.50`) cùng Dart tương thích. T9 phải xác minh phiên bản package/SDK chính xác, khóa phiên bản và Android/iOS trước khi cài package hoặc sửa cấu hình; môi trường hiện tại vẫn là Flutter `3.44.5`.
 - Giữ điều khiển native khi cần và duy trì theme sáng/tối, tiếng Việt, text scale, semantics, vùng chạm, responsive constraints, các trạng thái UI và Reduce Motion theo AC hiện hành.
 - Amendment này thay thế các giới hạn Material 3/Material Icons và cấm dependency/SDK change ở Rules 1, 3, 7 và AC8 trong đúng phạm vi nêu trên; không cho phép thay API/schema, nghiệp vụ hoặc thêm package khác.
+- Chủ dự án duyệt ngày 2026-12-28 bổ sung package `flutter_localizations` từ Flutter SDK để ghép Material/Widgets/Cupertino delegates với Forui cho locale tiếng Việt; không thêm package pub bên ngoài.

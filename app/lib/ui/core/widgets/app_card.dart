@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
 import '../theme/app_tokens.dart';
 
@@ -24,25 +25,42 @@ class AppCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final foruiTheme = FTheme.of(context);
     final colors = Theme.of(context).colorScheme;
 
     return CustomPaint(
       foregroundPainter: hudFrame
           ? _HudCornerPainter(color: colors.primary, radius: borderRadius)
           : null,
-      child: Card(
-        margin: margin,
-        color: colors.surfaceContainerHighest.withAlpha(
-          colors.brightness == Brightness.dark ? 242 : 248,
-        ),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(borderRadius),
-          side: BorderSide(
-            color: borderColor ?? colors.outlineVariant,
-            width: borderColor == null ? 1 : 1.5,
+      child: Padding(
+        padding: margin,
+        child: FCard(
+          style: FCardStyle(
+            decoration: ShapeDecoration(
+              color: foruiTheme.colors.card.withAlpha(
+                colors.brightness == Brightness.dark ? 242 : 248,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(borderRadius),
+                side: BorderSide(
+                  color: borderColor ?? foruiTheme.colors.border,
+                  width: borderColor == null ? 1 : 1.5,
+                ),
+              ),
+            ),
+            titleTextStyle: foruiTheme.cardStyle.titleTextStyle,
+            subtitleTextStyle: foruiTheme.cardStyle.subtitleTextStyle,
+            padding: EdgeInsets.zero,
+          ),
+          child: Material(
+            color: Colors.transparent,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(borderRadius),
+            ),
+            clipBehavior: Clip.antiAlias,
+            child: Padding(padding: padding, child: child),
           ),
         ),
-        child: Padding(padding: padding, child: child),
       ),
     );
   }

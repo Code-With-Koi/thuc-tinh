@@ -1,8 +1,8 @@
-# Tasks 011 — Contract đã duyệt; backlog triển khai được tạo, chưa thực hiện
+# Tasks 011 — Contract đã duyệt; T3–T4 triển khai local
 - [x] T1 main session: chốt tie, eligibility, quyền xem/opt-out và safeguard 16–17; cập nhật spec/plan (AC1-AC6)
 - [x] T2 main session/backend design: chốt và được duyệt API/schema/RLS, opt-in epoch, scoring và retention; chưa tạo migration (AC1-AC5)
-- [ ] T3 backend: migration `guild_ranking_preferences` với RLS bật/direct grants bị revoke; RPC opt-in/out và truy vấn bảng tháng UTC theo `user_quests.xp_awarded`, membership/opt-in window, alias per-guild và `rank()` competition; không snapshot hoặc history (sau `001` T9 và `010` T3–T4; AC1–AC5).
-- [ ] T4 backend: pgTAP/RPC assertions cho membership active, nhiều guild với preference độc lập, opt-out chặn caller và ẩn khỏi kết quả, re-opt-in reset epoch, UTC boundary, leave/delete, tie 1-1-3, source XP server-owned và không truy cập trực tiếp rows của người khác (sau T3; AC1–AC5).
+- [x] T3 backend (local): migration `guild_ranking_preferences` với RLS bật/direct grants bị revoke; RPC opt-in/out và truy vấn bảng tháng UTC theo `user_quests.xp_awarded`, membership/opt-in window, alias per-guild và `rank()` competition; không snapshot hoặc history (sau `001` T9 và `010` T3–T4; AC1–AC5).
+- [x] T4 backend (local): pgTAP/RPC assertions cho membership active, nhiều guild với preference độc lập, opt-out chặn caller và ẩn khỏi kết quả, re-opt-in reset epoch, UTC boundary, leave/delete, tie 1-1-3, source XP server-owned và không truy cập trực tiếp rows của người khác; 39/39 assertions pass (sau T3; AC1–AC5).
 - [ ] T5 mobile: disclosure và opt-in/out theo guild, bảng chỉ từ payload server (alias/XP/hạng/kỳ), loading/empty/error/denied states; không tính điểm/kỳ/tie ở client, không push gây áp lực; dùng UI library sau `009` T9 (sau `010` T7 và T3, `009` T9; AC1, AC3–AC5).
 - [ ] T6 qa-safety: audit áp lực so sánh, dữ liệu hiển thị, opt-out thực sự ẩn cả người dùng lẫn quyền xem, và safeguard người 16–17 tuổi; chỉ báo lỗi (sau T3–T5; AC3–AC6).
 - [ ] T7 main session/backend/mobile: chạy pgTAP/widget tests, analyzer/build và QA emulator; xác nhận `010` membership và `001` age gate đang được thực thi trước khi bật ranking (sau T3–T6; AC1–AC6).

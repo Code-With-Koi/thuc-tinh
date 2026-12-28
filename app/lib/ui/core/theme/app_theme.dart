@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
 import 'app_tokens.dart';
 
@@ -47,6 +48,39 @@ abstract final class AppTheme {
     ),
   );
 
+  static final FThemeData foruiLight = _createForuiTheme(light.colorScheme);
+  static final FThemeData foruiDark = _createForuiTheme(dark.colorScheme);
+
+  static FThemeData _createForuiTheme(ColorScheme colors) {
+    final base = colors.brightness == Brightness.dark
+        ? FTheme.neutral.dark.touch
+        : FTheme.neutral.light.touch;
+
+    return FThemeData(
+      colors: base.colors.copyWith(
+        brightness: colors.brightness,
+        background: colors.surface,
+        foreground: colors.onSurface,
+        primary: colors.primary,
+        primaryForeground: colors.onPrimary,
+        secondary: colors.secondaryContainer,
+        secondaryForeground: colors.onSecondaryContainer,
+        muted: colors.surfaceContainerHighest,
+        mutedForeground: colors.onSurfaceVariant,
+        destructive: colors.error,
+        destructiveForeground: colors.onError,
+        error: colors.error,
+        errorForeground: colors.onError,
+        card: colors.surfaceContainerHighest,
+        border: colors.outlineVariant,
+      ),
+      typography: base.typography,
+      style: base.style,
+      touch: true,
+      debugLabel: 'Thức Tỉnh ${colors.brightness.name}',
+    );
+  }
+
   static ThemeData _createTheme(ColorScheme colors) {
     final borderRadius = BorderRadius.circular(AppTokens.radiusInput);
 
@@ -59,9 +93,7 @@ abstract final class AppTheme {
         foregroundColor: colors.onSurface,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
-        shape: Border(
-          bottom: BorderSide(color: colors.outlineVariant),
-        ),
+        shape: Border(bottom: BorderSide(color: colors.outlineVariant)),
         titleTextStyle: TextStyle(
           color: colors.onSurface,
           fontSize: 20,
@@ -133,8 +165,6 @@ abstract final class AppTheme {
         backgroundColor: colors.inverseSurface,
         contentTextStyle: TextStyle(color: colors.onInverseSurface),
       ),
-    ).copyWith(
-      colorScheme: colors.copyWith(tertiary: _amber),
-    );
+    ).copyWith(colorScheme: colors.copyWith(tertiary: _amber));
   }
 }

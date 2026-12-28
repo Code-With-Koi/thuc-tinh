@@ -1,10 +1,11 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../models/profile_model.dart';
 import '../services/auth_and_profile_service.dart';
 import '../services/quest_service.dart';
 import '../ui/core/extensions/build_context_extensions.dart';
 import '../ui/core/theme/app_tokens.dart';
+import '../ui/core/utils/app_icons.dart';
 import '../ui/core/utils/character_class_icons.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_page_content.dart';
@@ -72,10 +73,7 @@ class _StatusScreenState extends State<StatusScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: const Text('Không thể làm mới trạng thái nhân vật.'),
-          action: SnackBarAction(
-            label: 'Thử lại',
-            onPressed: _refreshProfile,
-          ),
+          action: SnackBarAction(label: 'Thử lại', onPressed: _refreshProfile),
         ),
       );
     } finally {
@@ -89,7 +87,7 @@ class _StatusScreenState extends State<StatusScreen> {
       builder: (ctx) {
         final colors = Theme.of(ctx).colorScheme;
         return AlertDialog(
-          icon: Icon(Icons.warning_amber_rounded, color: colors.error),
+          icon: Icon(AppIcons.warning, color: colors.error),
           title: const Text('Xóa tài khoản?'),
           content: const Text(
             'Hành động này sẽ xóa vĩnh viễn nhân vật, chỉ số và toàn bộ dữ liệu cá nhân của bạn khỏi Hệ thống Thức Tỉnh. Hành động này không thể hoàn tác.',
@@ -123,8 +121,8 @@ class _StatusScreenState extends State<StatusScreen> {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(
-            content:
-                Text('Dữ liệu cá nhân và tài khoản đã được xóa hoàn toàn.')),
+          content: Text('Dữ liệu cá nhân và tài khoản đã được xóa hoàn toàn.'),
+        ),
       );
       Navigator.pushReplacement(
         context,
@@ -171,7 +169,7 @@ class _StatusScreenState extends State<StatusScreen> {
             : null,
         actions: [
           IconButton(
-            icon: const Icon(Icons.logout),
+            icon: const Icon(AppIcons.signOut),
             tooltip: 'Đăng xuất',
             onPressed: _handleSignOut,
           ),
@@ -247,7 +245,7 @@ class _StatusScreenState extends State<StatusScreen> {
                               style: context.appText.bodyMedium?.copyWith(
                                 color: colors.onSurfaceVariant,
                                 fontFeatures: const [
-                                  FontFeature.tabularFigures()
+                                  FontFeature.tabularFigures(),
                                 ],
                               ),
                             ),
@@ -258,8 +256,9 @@ class _StatusScreenState extends State<StatusScreen> {
                           label: 'Tiến trình kinh nghiệm',
                           value: '${_currentProfile.xp} trên 100 XP',
                           child: ClipRRect(
-                            borderRadius:
-                                BorderRadius.circular(AppTokens.radiusInput),
+                            borderRadius: BorderRadius.circular(
+                              AppTokens.radiusInput,
+                            ),
                             child: LinearProgressIndicator(
                               value: (_currentProfile.xp / 100.0)
                                   .clamp(0, 1)
@@ -302,7 +301,7 @@ class _StatusScreenState extends State<StatusScreen> {
                       crossAxisAlignment: WrapCrossAlignment.center,
                       spacing: AppTokens.space2,
                       children: [
-                        Icon(Icons.task_alt),
+                        Icon(AppIcons.check),
                         Text('Nhiệm vụ hôm nay'),
                       ],
                     ),
@@ -314,10 +313,11 @@ class _StatusScreenState extends State<StatusScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (_) => const StoriesScreen()),
+                          builder: (_) => const StoriesScreen(),
+                        ),
                       );
                     },
-                    icon: const Icon(Icons.menu_book_outlined),
+                    icon: const Icon(AppIcons.story),
                     label: const Text('Cốt truyện chương 1'),
                   ),
                   const SizedBox(height: AppTokens.space2),
@@ -327,10 +327,11 @@ class _StatusScreenState extends State<StatusScreen> {
                       Navigator.push(
                         context,
                         MaterialPageRoute(
-                            builder: (_) => const SettingsScreen()),
+                          builder: (_) => const SettingsScreen(),
+                        ),
                       );
                     },
-                    icon: const Icon(Icons.settings_outlined),
+                    icon: const Icon(AppIcons.settings),
                     label: const Text('Sức khỏe và nhắc việc'),
                   ),
                   const SizedBox(height: AppTokens.space5),
@@ -356,8 +357,9 @@ class _StatusScreenState extends State<StatusScreen> {
                         ),
                         const SizedBox(height: AppTokens.space3),
                         OutlinedButton.icon(
-                          onPressed:
-                              _isDeleting ? null : _handleConfirmDeleteAccount,
+                          onPressed: _isDeleting
+                              ? null
+                              : _handleConfirmDeleteAccount,
                           icon: _isDeleting
                               ? SizedBox(
                                   height: 20,
@@ -367,9 +369,10 @@ class _StatusScreenState extends State<StatusScreen> {
                                     color: colors.error,
                                   ),
                                 )
-                              : const Icon(Icons.delete_outline),
-                          label:
-                              Text(_isDeleting ? 'Đang xóa…' : 'Xóa tài khoản'),
+                              : const Icon(AppIcons.delete),
+                          label: Text(
+                            _isDeleting ? 'Đang xóa…' : 'Xóa tài khoản',
+                          ),
                           style: OutlinedButton.styleFrom(
                             foregroundColor: colors.error,
                             side: BorderSide(color: colors.error),
@@ -389,11 +392,7 @@ class _StatusScreenState extends State<StatusScreen> {
 
   Widget _buildStatTile(String code, String name, int value) {
     return Expanded(
-      child: AppStatCard(
-        code: code,
-        label: name,
-        value: value,
-      ),
+      child: AppStatCard(code: code, label: name, value: value),
     );
   }
 }

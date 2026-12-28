@@ -17,12 +17,13 @@ Phụ thuộc: `005`, `007`, `008` và hợp đồng hành vi `001`–`006`; kh�
 - Appllama MCP hiện không khả dụng; không tuyên bố đã nghiên cứu ứng dụng tham khảo. Không dùng tài liệu tham khảo ngoài mobile làm căn cứ thiết kế.
 
 ## Điều kiện nghiệm thu
-- Baseline `009` và amendment Forui/Phosphor đã được duyệt; package/SDK chính xác chỉ được cập nhật sau bước xác minh T9.
+- Baseline `009` và amendment Forui/Phosphor đã được duyệt; package/SDK chính xác chỉ được cập nhật sau bước xác minh T9. Ngoại lệ `flutter_localizations` SDK cho delegate Material tiếng Việt được chủ dự án duyệt ngày 2026-12-28.
 - Không thay API/schema, thêm dependency ngoài phạm vi amendment hoặc mở rộng animation nếu chưa có phê duyệt cụ thể.
 - Không đánh dấu 009 hoàn tất nếu thiếu kiểm thử và kiểm tra trực quan theo AC.
 
 ## Amendment đã duyệt
 - T9 phải xác minh phiên bản Forui/`phosphor_icons`, Flutter/Dart baseline tối thiểu `3.50`, package lock và tương thích Android/iOS, localization tiếng Việt, theme, semantics và Reduce Motion trước khi thay đổi môi trường.
+- Chủ dự án duyệt ngày 2026-12-28 dùng `flutter_localizations` SDK để cung cấp Global Material/Widgets/Cupertino delegates cùng Forui cho locale tiếng Việt; không thêm package pub bên ngoài.
 - Sau xác minh, thay shared widgets và icon trên bảy màn MVP theo từng lát cắt; giữ native/platform controls, hành vi, nội dung, API/schema và hiệu ứng `007`/`008` đúng phạm vi.
 - Chỉ dùng cùng hệ thống cho màn hình `010`–`012` sau khi từng spec chức năng và contract được duyệt riêng.
 - Bắt buộc test cửa sổ rộng/hẹp, 320 logical px, text scale lớn, bàn phím, hai theme, Reduce Motion, analyzer, Flutter tests, Android build và QA emulator. Rà tương thích iOS; chỉ chạy iOS build trên macOS/CI phù hợp.

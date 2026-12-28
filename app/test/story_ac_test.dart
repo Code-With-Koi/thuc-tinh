@@ -1,8 +1,10 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:thuc_tinh/models/story_model.dart';
 import 'package:thuc_tinh/screens/stories_screen.dart';
 import 'package:thuc_tinh/services/story_service.dart';
+import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
 
 class _FakeStoryService extends StoryService {
   _FakeStoryService(this.stories);
@@ -54,15 +56,21 @@ void main() {
       expect(locked.body, isNull);
     });
 
-    testWidgets('AC1-AC3: opens earned stories and keeps locked body hidden',
-        (tester) async {
+    testWidgets('AC1-AC3: opens earned stories and keeps locked body hidden', (
+      tester,
+    ) async {
       final service = _FakeStoryService([
         _story(segment: 1, unlocked: true, body: 'Nội dung đã mở'),
         _story(segment: 2, unlocked: false),
       ]);
 
       await tester.pumpWidget(
-        MaterialApp(home: StoriesScreen(storyService: service)),
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) =>
+              FBasicTheme(data: AppTheme.foruiLight, child: child!),
+          home: StoriesScreen(storyService: service),
+        ),
       );
       await tester.pump();
 

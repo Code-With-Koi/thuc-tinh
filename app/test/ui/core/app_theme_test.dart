@@ -1,7 +1,8 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:forui/forui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:thuc_tinh/models/profile_model.dart';
@@ -42,9 +43,10 @@ double _contrastRatio(Color foreground, Color background) {
 void main() {
   setUpAll(() async {
     TestWidgetsFlutterBinding.ensureInitialized()
-            .platformDispatcher
-            .accessibilityFeaturesTestValue =
-        const FakeAccessibilityFeatures(disableAnimations: true);
+        .platformDispatcher
+        .accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
     SharedPreferences.setMockInitialValues({});
     await Supabase.initialize(
       url: 'http://127.0.0.1:54321',
@@ -55,8 +57,30 @@ void main() {
   test('provides distinct light and dark semantic schemes', () {
     expect(AppTheme.light.colorScheme.brightness, Brightness.light);
     expect(AppTheme.dark.colorScheme.brightness, Brightness.dark);
-    expect(AppTheme.light.colorScheme.primary,
-        isNot(AppTheme.dark.colorScheme.primary));
+    expect(
+      AppTheme.light.colorScheme.primary,
+      isNot(AppTheme.dark.colorScheme.primary),
+    );
+  });
+
+  test('maps Material semantic colors into both Forui themes', () {
+    final themePairs = [
+      (material: AppTheme.light, forui: AppTheme.foruiLight),
+      (material: AppTheme.dark, forui: AppTheme.foruiDark),
+    ];
+
+    for (final pair in themePairs) {
+      final materialColors = pair.material.colorScheme;
+      final foruiColors = pair.forui.colors;
+
+      expect(foruiColors.brightness, materialColors.brightness);
+      expect(foruiColors.background, materialColors.surface);
+      expect(foruiColors.foreground, materialColors.onSurface);
+      expect(foruiColors.primary, materialColors.primary);
+      expect(foruiColors.card, materialColors.surfaceContainerHighest);
+      expect(foruiColors.border, materialColors.outlineVariant);
+      expect(foruiColors.error, materialColors.error);
+    }
   });
 
   test('keeps text and card outlines at accessible contrast', () {
@@ -81,8 +105,9 @@ void main() {
     }
   });
 
-  testWidgets('shared state view works with both themes and action',
-      (tester) async {
+  testWidgets('shared state view works with both themes and action', (
+    tester,
+  ) async {
     var actionCount = 0;
     final semantics = tester.ensureSemantics();
 
@@ -90,6 +115,12 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
+          builder: (context, child) => FBasicTheme(
+            data: theme.brightness == Brightness.dark
+                ? AppTheme.foruiDark
+                : AppTheme.foruiLight,
+            child: child!,
+          ),
           home: Scaffold(
             body: AppStateView(
               icon: Icons.cloud_off_outlined,
@@ -104,11 +135,11 @@ void main() {
 
       expect(find.text('Không thể tải dữ liệu'), findsOneWidget);
       expect(
-        tester.getSize(find.byType(FilledButton)).height,
+        tester.getSize(find.byType(FButton)).height,
         greaterThanOrEqualTo(48),
       );
       expect(
-        tester.getSemantics(find.byType(FilledButton)),
+        tester.getSemantics(find.text('Thử lại')),
         matchesSemantics(
           isButton: true,
           hasTapAction: true,
@@ -116,36 +147,42 @@ void main() {
           hasEnabledState: true,
           isEnabled: true,
           isFocusable: true,
+          hasSelectedState: true,
         ),
       );
-      await tester.tap(find.widgetWithText(FilledButton, 'Thử lại'));
-      await tester.pump();
+      await tester.tap(find.widgetWithText(FButton, 'Thử lại'));
+      await tester.pump(const Duration(milliseconds: 110));
     }
 
     expect(actionCount, 2);
     semantics.dispose();
   });
 
-  testWidgets('auth check shows loading then routes signed-out users to login',
-      (tester) async {
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.light,
-        home: const AuthCheckScreen(),
-      ),
-    );
+  testWidgets(
+    'auth check shows loading then routes signed-out users to login',
+    (tester) async {
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) =>
+              FBasicTheme(data: AppTheme.foruiLight, child: child!),
+          home: const AuthCheckScreen(),
+        ),
+      );
 
-    expect(find.text('Đang đồng bộ hồ sơ'), findsOneWidget);
+      expect(find.text('Đang đồng bộ hồ sơ'), findsOneWidget);
 
-    await tester.pump(const Duration(milliseconds: 500));
-    await tester.pumpAndSettle();
+      await tester.pump(const Duration(milliseconds: 500));
+      await tester.pumpAndSettle();
 
-    expect(find.text('Địa chỉ email'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('Địa chỉ email'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('onboarding survey wraps on a narrow screen with large text',
-      (tester) async {
+  testWidgets('onboarding survey wraps on a narrow screen with large text', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -154,11 +191,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: const TextScaler.linear(1.8),
+        builder: (context, child) => FBasicTheme(
+          data: AppTheme.foruiLight,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.8)),
+            child: child!,
           ),
-          child: child!,
         ),
         home: const OnboardingScreen(),
       ),
@@ -168,21 +207,22 @@ void main() {
     tester.testTextInput.hide();
     await tester.pump();
     await tester.ensureVisible(find.text('Tiếp theo'));
-    await tester.tap(find.byType(FilledButton).last);
+    await tester.tap(find.byType(FButton).last);
     await tester.pumpAndSettle();
     expect(find.text('Thời gian rảnh mỗi ngày'), findsOneWidget);
     expect(find.text('Mức độ vận động hiện tại'), findsOneWidget);
     expect(find.text('Thường xuyên'), findsOneWidget);
     await tester.ensureVisible(find.text('Tiếp theo'));
-    await tester.tap(find.byType(FilledButton).last);
+    await tester.tap(find.byType(FButton).last);
     await tester.pumpAndSettle();
 
     expect(find.text('Chiến binh (Warrior)'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('login remains usable on a narrow screen with large text',
-      (tester) async {
+  testWidgets('login remains usable on a narrow screen with large text', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 640);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -191,11 +231,13 @@ void main() {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.light,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: const TextScaler.linear(1.8),
+        builder: (context, child) => FBasicTheme(
+          data: AppTheme.foruiLight,
+          child: MediaQuery(
+            data: MediaQuery.of(context)
+                .copyWith(textScaler: const TextScaler.linear(1.8)),
+            child: child!,
           ),
-          child: child!,
         ),
         home: const LoginScreen(),
       ),
@@ -206,42 +248,49 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('settings keeps reminder controls accessible on a narrow screen',
-      (tester) async {
-    tester.view.physicalSize = const Size(320, 720);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
+  testWidgets(
+    'settings keeps reminder controls accessible on a narrow screen',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 720);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
 
-    await tester.pumpWidget(
-      MaterialApp(
-        theme: AppTheme.dark,
-        builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: const TextScaler.linear(1.8),
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.dark,
+          builder: (context, child) => FBasicTheme(
+            data: AppTheme.foruiDark,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(1.8)),
+              child: child!,
+            ),
           ),
-          child: child!,
+          home: SettingsScreen(healthService: _FakeHealthService()),
         ),
-        home: SettingsScreen(healthService: _FakeHealthService()),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Giờ nhắc'), findsOneWidget);
-    expect(find.byType(SwitchListTile), findsOneWidget);
-    expect(
-        find.text('Chưa cấp quyền truy cập dữ liệu sức khỏe.'), findsOneWidget);
-    expect(
-      find.text(
-        'Nhiệm vụ đi bộ tạm thời chưa khả dụng cho đến khi có xác minh từ máy chủ.',
-      ),
-      findsOneWidget,
-    );
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('Giờ nhắc'), findsOneWidget);
+      expect(find.byType(SwitchListTile), findsOneWidget);
+      expect(
+        find.text('Chưa cấp quyền truy cập dữ liệu sức khỏe.'),
+        findsOneWidget,
+      );
+      expect(
+        find.text(
+          'Nhiệm vụ đi bộ tạm thời chưa khả dụng cho đến khi có xác minh từ máy chủ.',
+        ),
+        findsOneWidget,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
 
-  testWidgets('status screen lays out without overflow across both themes',
-      (tester) async {
+  testWidgets('status screen lays out without overflow across both themes', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 800);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -266,11 +315,15 @@ void main() {
       await tester.pumpWidget(
         MaterialApp(
           theme: theme,
-          builder: (context, child) => MediaQuery(
-            data: MediaQuery.of(context).copyWith(
-              textScaler: const TextScaler.linear(1.8),
+          builder: (context, child) => FBasicTheme(
+            data: theme.brightness == Brightness.dark
+                ? AppTheme.foruiDark
+                : AppTheme.foruiLight,
+            child: MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(textScaler: const TextScaler.linear(1.8)),
+              child: child!,
             ),
-            child: child!,
           ),
           home: StatusScreen(profile: profile),
         ),

@@ -1,4 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:forui/forui.dart';
 
 import '../theme/app_tokens.dart';
 import 'app_card.dart';
@@ -29,20 +30,19 @@ class AppLoadingView extends StatelessWidget {
                     'HỆ THỐNG / ĐANG XỬ LÝ',
                     textAlign: TextAlign.center,
                     style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                          color: colors.primary,
-                          fontWeight: FontWeight.w700,
-                          letterSpacing: 1.1,
-                        ),
+                      color: colors.primary,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.1,
+                    ),
                   ),
                   const SizedBox(height: AppTokens.space4),
-                  CircularProgressIndicator(color: colors.primary),
+                  FCircularProgress(semanticsLabel: label),
                   const SizedBox(height: AppTokens.space3),
                   Text(
                     label,
                     textAlign: TextAlign.center,
-                    style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: colors.onSurfaceVariant,
-                        ),
+                    style: Theme.of(context).textTheme.bodyMedium
+                        ?.copyWith(color: colors.onSurfaceVariant),
                   ),
                 ],
               ),

@@ -30,6 +30,35 @@ jobs:
         with:
           version: 3.5.0
 
+      - name: Set up Deno
+        uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
+        with:
+          deno-version: 2.9.9
+
+      - name: Check report Edge Functions
+        run: >-
+          deno check
+          supabase/functions/guild-report-operator/index.ts
+          supabase/functions/guild-report-operator/handler_test.ts
+          supabase/functions/guild-report-alert-dispatcher/index.ts
+          supabase/functions/guild-report-alert-dispatcher/handler_test.ts
+
+      - name: Test report Edge Functions
+        run: >-
+          deno test
+          supabase/functions/guild-report-operator/handler_test.ts
+          supabase/functions/guild-report-alert-dispatcher/handler_test.ts
+
+      - name: Check report Edge Function formatting
+        run: >-
+          deno fmt --check
+          supabase/functions/guild-report-operator/handler.ts
+          supabase/functions/guild-report-operator/index.ts
+          supabase/functions/guild-report-operator/handler_test.ts
+          supabase/functions/guild-report-alert-dispatcher/handler.ts
+          supabase/functions/guild-report-alert-dispatcher/index.ts
+          supabase/functions/guild-report-alert-dispatcher/handler_test.ts
+
       - name: Start isolated local Supabase stack
         run: supabase start
 
