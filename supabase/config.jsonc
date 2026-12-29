@@ -8,7 +8,7 @@
 
   "functions": {
     "guild-report-operator": {
-      "verify_jwt": true
+      "verify_jwt": false
     },
     "guild-report-alert-dispatcher": {
       "verify_jwt": false
