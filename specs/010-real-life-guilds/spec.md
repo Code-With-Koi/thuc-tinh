@@ -1,5 +1,5 @@
 # 010 - Bang hội gắn với mục tiêu đời thực
-Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; T3–T5a và T5b local fail-closed/Slack alert scaffold, gồm synthetic-only test route, đã triển khai trên Supabase local; T6a CI/runbook scaffold có; T8 audit hoàn tất với blocker được ghi trong tasks; T9 đang tiến triển với test concurrency và emulator flow qua Supabase local nhưng chưa nghiệm thu; T6b hosted readiness, T5b hosted, T7 và các cổng SLA/release của T9 còn pending
+Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; amendment nguồn tín hiệu monitoring server-side được chủ dự án duyệt ngày 2026-12-29 và chỉ triển khai/test local; T3–T5a và T5b local fail-closed/Slack alert scaffold, gồm synthetic-only test route, đã triển khai trên Supabase local; T6a CI/runbook scaffold có; T8 audit hoàn tất với blocker được ghi trong tasks; T9 đang tiến triển với test concurrency và emulator flow qua Supabase local nhưng chưa nghiệm thu; T6b hosted readiness, T5b hosted, T7 và các cổng SLA/release của T9 còn pending
 
 ## Mục tiêu
 Đề xuất cách người chơi tự nguyện tham gia nhóm nhỏ để cùng duy trì các mục tiêu đời thực, trong khi bảo vệ dữ liệu cá nhân và không biến app thành mạng xã hội mở.
@@ -71,6 +71,12 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 - `guild-report-alert-dispatcher` chấp nhận `GUILD_REPORT_ALERT_TEST_TOKEN` riêng, tối thiểu 64 ký tự và khác dispatch token. Test request chỉ là `POST` với body `{}`; caller không chọn event code, recipient, URL hoặc payload. Token test chỉ enqueue/claim event tổng hợp; retry/backoff dùng outbox hiện có, test rows được purge sau 30 ngày.
 - Slack chỉ nhận event code cố định, synthetic alert ID do server tạo, timestamp và correlation ID; không có report/user/guild ID, reason code hoặc nội dung người dùng. Không ghi secret hay payload vào log.
 - Amendment chỉ cho phép implementation và automated verification local; Edge Runtime/Slack delivery hosted, cấu hình test token, tabletop và mọi deploy vẫn pending riêng. Giữ mọi `report_intake_enabled_at` là `NULL`; không chạy Environment `prod`.
+
+## Amendment đã duyệt — nguồn tín hiệu monitoring server-side local
+- Chủ dự án duyệt ngày 2026-12-29 bổ sung nguồn heartbeat tổng hợp cho Better Stack; chỉ triển khai và kiểm thử local trong amendment này. Không cho phép cấu hình Better Stack, đặt Vault/Edge Function secrets, deploy hosted, bật log drain hoặc thay đổi report intake.
+- PostgreSQL kiểm tra mỗi 5 phút report ở trạng thái `received` chưa triage và report alert outbox chưa gửi. Khi tuổi đạt ít nhất 2 giờ, nguồn gửi heartbeat lỗi với mã tĩnh `1` (triage) hoặc `2` (alert delivery); nếu không có backlog quá hạn thì gửi heartbeat khỏe. Chỉ gửi HTTP GET tới URL heartbeat bí mật; request dùng URL nhà cung cấp làm thông tin xác thực, nhưng không gửi report text, PII, alias, UUID, số lượng, raw logs hoặc nội dung chẩn đoán.
+- URL heartbeat chỉ được đọc từ Supabase Vault (`guild_report_betterstack_heartbeat_url`), giới hạn đúng hostname HTTPS Better Stack; thiếu secret thì không gửi request, URL sai định dạng thì fail closed. Hai hàm ở schema `private`, không cấp quyền cho API/client/service_role; chỉ job `pg_cron` do migration tạo được gọi chúng.
+- Ngưỡng 2 giờ là thời gian thực đã trôi qua (wall-clock), cảnh báo sớm cho trigger escalation đã thống nhất ở 4 giờ; nó không thay thế SLA 8 giờ làm việc. Trước khi hosted activation, phải đối chiếu ngưỡng với rota chuẩn và giờ nghỉ/ngày lễ; source local không chứng minh người nhận/monitor đã cấu hình và không đóng T6b. Hosted setup, phép thử notification, provenance và tabletop tiếp tục pending.
 
 ## Đề xuất giao diện Nháp — chưa triển khai
 - Các màn dự kiến: điểm vào Bang hội; trạng thái chưa tham gia; tiếp nhận/tham gia lời mời theo phương thức được duyệt; tổng quan nhóm chỉ với dữ liệu chia sẻ đã đồng thuận; xác nhận rời nhóm; báo cáo chỉ khi đã duyệt quy trình xử lý.
