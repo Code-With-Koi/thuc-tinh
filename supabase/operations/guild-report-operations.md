@@ -181,20 +181,71 @@ Checklist này tách bằng chứng đã có khỏi các cổng còn phải ki�
 - Các xác nhận trước đây của chủ dự án về allowlist, quyền Slack, log privacy, SLA và trigger vẫn chưa có artifact độc lập đã khử định danh trong runbook. Monitoring owner báo chưa có monitor; tabletop chưa chạy và chưa có timestamp/result từ primary hoặc backup.
 - Không đọc secret values, log/payload hoặc thông tin cá nhân; không gọi endpoint, gửi alert, deploy hay đổi hosted configuration. Report intake vẫn off; T5b-hosted và T6b giữ pending.
 
+### Recheck chỉ đọc — 2026-12-29, 17:20 ICT
+
+- GitHub Actions run `52499268933` hoàn tất thành công ngày 2026-12-29 lúc 17:17 ICT, workflow migration chạy từ `master` commit `6f8767d5d4d1bd4fc36827f04c6cbe2c09f1cfcd` với job `Deploy migrations to stg`. Remote migration history hiện có `20261229000001`; project ref `nxvpfznwywgakzfufsti` được Supabase gắn nhãn `production` và dùng chung bởi `dev`/`stg`/`prod`.
+- GitHub API hiện trả `stg` không có protection rules hoặc deployment branch policy. Không có bằng chứng approval độc lập trong metadata đã kiểm tra; không suy ra rằng lượt deploy được duyệt độc lập. Thành công của workflow không tự đáp ứng cổng bảo vệ deployment của T6b.
+- SQL chỉ đọc xác nhận `total_guilds=0`, `enabled_guilds=0`; job `guild-report-betterstack-heartbeat` active với lịch `*/5 * * * *`; tên Vault secret `guild_report_betterstack_heartbeat_url` hiện diện (chỉ kiểm tra metadata, không đọc giá trị). Trong 30 phút gần nhất có 6 lần cron `succeeded`, 0 lần không thành công, lần kết thúc mới nhất lúc 17:20 ICT. Cron `succeeded` chỉ chứng minh hàm cron kết thúc; không chứng minh HTTP heartbeat được Better Stack nhận.
+- Ảnh Slack do chủ dự án cung cấp ghi “New test incident for Slack integration”, cause “Testing alert”, incident started lúc 5:17:48 PM (ảnh không hiển thị múi giờ). Đây là bằng chứng test của đường Better Stack → Slack, không chứng minh nguồn heartbeat Supabase gửi định kỳ hoặc monitor đang nhận check-in. Chủ dự án đã báo monitor hiển thị `Up` trước đó; lần check-in gần nhất và chuỗi check-in định kỳ chưa được đối chiếu độc lập.
+- Không đọc secret values, raw logs/payload hoặc gọi function endpoint trong lần recheck này. T6b vẫn pending: còn thiếu đối chiếu heartbeat check-in thực, deployment protection/approval, provenance source của hai Edge Functions, artifact vận hành đã khử định danh và tabletop có timestamp primary/backup.
+
+### Recheck chỉ đọc — 2026-12-29, 17:28 ICT
+
+- Supabase CLI liệt kê `guild-report-alert-dispatcher` ACTIVE v5 (updated `2026-12-27 19:12:15 UTC`) và `guild-report-operator` ACTIVE v8 (updated `2026-12-28 13:37:30 UTC`). Dùng `supabase functions download --use-api` tải source hiện hành từ project; nội dung `index.ts` và `handler.ts` của cả hai function khớp với source trong working tree tại `HEAD` `94b2f0640d7551ae3e2ea8df99002fe4f7540e03`.
+- Kết quả trên xác nhận tương ứng nội dung source hiện hành với commit đó; không có deployment record hoặc reviewer metadata chứng minh version được publish từ lần chạy/approval cụ thể. Vì vậy source comparison đã có, nhưng cổng approval/deployment provenance vẫn pending. GitHub Environment `stg` chưa có protection rules/deployment branch policy theo lần kiểm tra trước.
+- GitHub branch-protection API xác nhận `master` không yêu cầu PR approval (`required_approving_review_count=0`) hoặc status checks; stale review dismissal bật, force-push/xóa bị cấm, còn admin enforcement tắt. Environment `stg` không có protection rules/deployment branch policy. Vì vậy chưa có approval gate độc lập được chứng minh cho migration workflow.
+- Bản tải tạm đã được xóa sau khi so sánh. Không deploy, gọi endpoint, đọc secret values/raw logs hoặc thay đổi hosted config; report intake vẫn off. Monitoring check-in định kỳ, tabletop primary/backup có timestamp và artifact vận hành đã khử định danh vẫn chưa được cung cấp.
+
+### Cập nhật theo xác nhận của chủ dự án
+
+- Chủ dự án chỉ có thể tự làm reviewer/nắm quy trình; không có reviewer độc lập. Run `52499268933` cũng không có bằng chứng duyệt độc lập. Không tự cấu hình reviewer gate bằng chính tài khoản người chạy và không đánh dấu cổng approval đạt.
+- Chủ dự án báo Better Stack đã nhận heartbeat lúc 20:45 và 20:50 ICT ngày 2026-12-29. Recheck read-only lúc 20:52 xác nhận cron heartbeat thành công lúc 20:40, 20:45 và 20:50; `net._http_response` ghi nhận HTTP 200 không timeout mỗi phút, với hai phản hồi ở các phút 20:40, 20:45 và 20:50. Sự trùng nhịp phù hợp với heartbeat nhưng chưa quy kết được: cron dispatcher riêng cũng gửi HTTP POST mỗi phút, còn metadata phản hồi không ghi URL đích hoặc liên kết request với cron job. Chưa có mốc Better Stack thứ ba/lịch sử monitor được đối chiếu trực tiếp; cổng monitoring vẫn pending. Gói miễn phí được chủ dự án xác nhận; primary đã nhận test notification nhưng backup chưa được cấu hình/test.
+- Chủ dự án báo allowlist/operator permission chưa được cấu hình vì nghĩ cần profile. Handler xác thực bearer qua Supabase Auth `/auth/v1/user`, lấy Auth user ID rồi so với `GUILD_REPORT_OPERATOR_IDS` (`handler.ts`); không truy vấn bảng `profiles`. Không cần tạo profile cho mục đích allowlist, nhưng người có quyền phải cấu hình kín allowlist và xác nhận hiệu lực. Hiện giữ cổng pending; không gửi UUID hoặc giá trị secret.
+- Chủ dự án xác nhận chỉ primary được Slack access check lúc 21:08 ICT ngày 2026-12-28; chưa có xác nhận backup. Log review và cả hai nhánh tabletop chưa chạy. Better Stack region/retention/access chưa được xác minh hoặc duyệt; trạng thái từng trường được ghi trong bảng dưới đây.
+- Recheck read-only cuối phiên ngày 2026-12-29 vẫn cho `total_guilds=0`, `enabled_guilds=0`; cron `guild-report-betterstack-heartbeat` active với lịch `*/5 * * * *`. Không có thay đổi hosted trong phiên; intake vẫn off.
+
+### Cách lấy thông tin còn thiếu
+
+#### Better Stack — trường cần cung cấp
+
+Thông tin bên dưới được ghi theo xác nhận của chủ dự án trong phiên ngày 2026-12-29. Chưa có thời điểm xác nhận chính xác cho các mục; không dùng thời điểm kiểm tra quyền Slack làm thời điểm test notification Better Stack.
+
+| Trường | Giá trị đã ghi nhận / còn thiếu |
+|---|---|
+| Gói và ngân sách | Chủ dự án xác nhận đang dùng gói miễn phí, gói hiện tại đủ monitor/người nhận cần thiết và không phát sinh phí hoặc yêu cầu thẻ. Tên hiển thị chính xác của gói và các giới hạn sử dụng chưa được ghi lại; xác nhận chỉ áp dụng cấu hình hiện tại. |
+| Khu vực dữ liệu | Chưa xác minh quốc gia/khu vực lưu và xử lý, điều khoản/subprocessors hoặc người duyệt quyền riêng tư. Khu vực EU chỉ là đề xuất trước đó, chưa được chọn hay phê duyệt. |
+| Thời hạn lưu/xóa | Chưa xác minh thời gian lưu monitor/incident, quy trình xóa hoặc người chịu trách nhiệm xác nhận xóa. Đề xuất lưu tối đa 7 ngày trước đây chưa được duyệt. |
+| Quyền truy cập | Chưa xác minh nhóm có quyền xem/sửa, tài khoản riêng, MFA/SSO hoặc thu hồi quyền. Không có bằng chứng cấu hình backup trong Better Stack. |
+| Người nhận/escalation | Chủ dự án báo primary đã nhận test notification; thời điểm và loại kênh nhận không được ghi lại. Backup chưa được cấu hình/test; monitoring owner và đường escalation chưa được xác nhận. Mốc 21:08 ICT ngày 2026-12-28 chỉ là xác nhận quyền Slack, không phải timestamp test notification Better Stack. |
+| Check-in | Chủ dự án báo monitor nhận heartbeat lúc 20:45 và 20:50 ICT ngày 2026-12-29. Recheck read-only lúc 20:52 cho thấy cron heartbeat thành công lúc 20:40/20:45/20:50 và HTTP 200 không timeout mỗi phút, có hai phản hồi tại các phút 5-phút này. Tuy nhiên cron dispatcher cũng gửi HTTP POST mỗi phút; metadata `net._http_response` không lưu URL đích hoặc liên kết response với job, nên các phản hồi thêm chỉ phù hợp với heartbeat chứ chưa chứng minh đó là heartbeat. Còn thiếu timestamp thứ ba/lịch sử Better Stack được đối chiếu trực tiếp và xác nhận nguồn từ job Supabase. |
+
+Không nhập/đính kèm API key, heartbeat URL, webhook URL, credentials hoặc ảnh có URL. Xác nhận về gói miễn phí và việc primary nhận test notification không tự chứng minh khu vực, retention, quyền truy cập, backup/escalation hay heartbeat định kỳ từ Supabase.
+
+#### Supabase — kiểm tra log privacy không xuất log thô
+
+1. Mở Supabase Dashboard của project dùng chung `nxvpfznwywgakzfufsti` → **Edge Functions**; lần lượt mở `guild-report-operator` và `guild-report-alert-dispatcher`, rồi chọn mục **Logs** (tên/nơi đặt có thể khác theo phiên bản Dashboard). Chỉ dùng quyền đã được cấp; không bật Log Drain hoặc xuất dữ liệu sang Better Stack.
+2. Chọn khoảng thời gian ngắn, xác định trước (ví dụ quanh một invocation đã biết và một cửa sổ gần đây). Rà log được hiển thị tại chỗ; không tải CSV, sao chép raw lines, chụp màn hình chứa nội dung hoặc mở rộng sang toàn bộ database logs.
+3. Kiểm tra xem có report text, tên/email/số điện thoại, alias, user/guild UUID, JWT, `Authorization`, token, webhook/heartbeat URL hoặc thông tin đăng nhập không. Nếu thấy bất kỳ dữ liệu nhạy cảm nào, dừng, không chép lại, báo theo quy trình incident và giữ cổng fail/pending.
+4. Ghi artifact tối thiểu: function, khoảng thời gian/múi giờ, vai trò người rà, các nhóm dữ liệu đã kiểm tra và `đạt/không đạt`. Không ghi raw log hoặc chi tiết payload. Không tìm thấy dòng log trong cửa sổ không có hoạt động thì ghi `không đủ mẫu`, không kết luận pass.
+
+Kiểm tra source hiện hành không tìm thấy lệnh `console.log/info/warn/error` trong hai function, nhưng điều đó không thay thế việc rà platform invocation logs hoặc chứng minh toàn bộ runtime logs sạch.
+
 ### Bằng chứng hiện có — không thay thế các cổng còn thiếu
 
-- [x] GitHub Environment protection/required reviewer, target/ref và một số variable/secret names đã được xác nhận bằng metadata; secret values hoặc khả năng sử dụng của chúng chưa được xác minh.
+- [x] Target/ref và một số variable/secret names đã được xác nhận bằng metadata. Recheck mới nhất lúc 17:20 ICT không thấy protection rules hoặc deployment branch policy trên `stg`; cổng approval hiện chưa đạt. Secret values không được đọc.
 - [x] Project metadata liệt kê operator `ACTIVE` v8 và dispatcher `ACTIVE` v5; function version/status không tự chứng minh source/deployment provenance hay quyền truy cập hiệu lực.
 - [x] Chủ dự án xác nhận có operator chính/dự phòng và rota tạm 24/7 đến khi kết thúc kiểm tra; đây không phải bằng chứng triage/escalation hoặc SLA đã đạt.
 - [x] Synthetic-only alert đã được dispatcher xác nhận `delivered=1` và chủ dự án xác nhận thấy trong Slack; việc này không xác minh quyền thành viên/kênh, alert từ report thật, logs/monitoring hoặc tabletop.
 - [x] Lần kiểm tra read-only gần nhất ghi `enabled_guilds=0`, `total_guilds=0` và các cron job liên quan active; cron thành công không chứng minh Slack delivery hoặc monitoring.
+- [x] Hosted heartbeat scaffold hiện diện: migration `20261229000001`, Vault secret name hiện diện, job `*/5` active và các lần cron gần nhất thành công; ảnh test incident xác nhận Better Stack → Slack. Recheck read-only lúc 20:52 ICT thấy cron heartbeat chạy thành công ở 20:40/20:45/20:50, cùng các HTTP 200 không timeout mỗi phút và hai phản hồi ở các mốc 5 phút. Vì cron dispatcher cũng gửi HTTP POST mỗi phút và `net._http_response` không ghi URL đích/liên kết job, các phản hồi này không xác định riêng heartbeat. Hai check-in 20:45/20:50 do chủ dự án cung cấp khớp lịch nhưng chưa có đối chiếu trực tiếp monitor/mốc thứ ba; cổng monitoring vẫn pending.
+- [x] Source tải trực tiếp của dispatcher v5 và operator v8 khớp nội dung source tại commit `94b2f0640d7551ae3e2ea8df99002fe4f7540e03`; chưa có deployment record/approval độc lập cho lần publish, nên riêng cổng approval vẫn pending.
 
 ### Checklist bắt buộc còn thiếu
 
 | Trạng thái | Cổng | Bằng chứng tối thiểu để đánh dấu đạt | Artifact an toàn cần lưu |
 |---|---|---|---|
-| [ ] | GitHub target, approvals và deploy credentials | Xác nhận workflow/run dùng đúng Environment `stg` và ref đã duyệt; reviewer/protection được áp dụng và approval độc lập với người khởi tạo (metadata hiện có `prevent_self_review=false`, cần xác minh/mitigate theo policy); secret CI cần thiết được workflow sử dụng thành công mà không in giá trị. Ghi rõ project dùng chung, không phải staging cô lập. Nếu không có deployment cần thiết thì không deploy chỉ để tạo bằng chứng. | Run ID/link, environment, ref, approval và kết quả đã che dữ liệu; không lưu secret, digest hoặc token. |
-| [ ] | Hosted source/deployment provenance | Xác định phiên bản/source đang chạy của operator và dispatcher, đối chiếu với release/commit đã được duyệt; không coi nhãn `ACTIVE` hoặc số version là provenance. Nếu không thể chứng minh provenance, ghi rõ giới hạn và giữ cổng pending. | Tên function, version, commit/release reference và thời điểm kiểm tra; không lưu credentials. |
+| [ ] | GitHub target, approvals và deploy credentials | Xác nhận workflow/run dùng đúng Environment `stg` và ref đã duyệt; API recheck 17:20 ICT hiện không liệt kê protection rules/deployment branch policy, nên chưa chứng minh approval độc lập. Secret CI cần thiết đã được workflow sử dụng thành công mà không in giá trị; ghi rõ project dùng chung, không phải staging cô lập. Không deploy chỉ để tạo bằng chứng. | Run ID/link, environment, ref, approval và kết quả đã che dữ liệu; không lưu secret, digest hoặc token. |
+| [ ] | Hosted source/deployment provenance | Đã tải source hiện hành: dispatcher v5 và operator v8 khớp nội dung tại commit `94b2f0640d7551ae3e2ea8df99002fe4f7540e03`. Cổng vẫn pending vì chưa có deployment record/reviewer approval nối version đang chạy với lần publish đã được duyệt; không suy ra approval từ source equality. | Tên function, version, commit/release reference, kết quả so sánh và thời điểm kiểm tra; không lưu credentials. |
 | [ ] | Operator identity và allowlist có hiệu lực | Primary/backup dùng hai tài khoản cá nhân; operator được ủy quyền xác nhận riêng rằng allowlist hiện hành bao gồm đúng hai tài khoản. Có thể kiểm tra quyền qua thao tác an toàn, được duyệt trước và không đọc/xử lý report thật; không đưa UUID hoặc secret value vào artifact. Không thử bằng service-role key hoặc tài khoản chia sẻ. | Xác nhận của người quản lý secret và kết quả authorization đã khử định danh; không chụp/lưu giá trị allowlist. |
 | [ ] | Quyền Slack channel và route | Workspace admin xác nhận `#guild-safety-alerts` là private, đúng workspace, primary/backup và người được ủy quyền có quyền cần thiết; xác nhận webhook/app được cài vào đúng channel. Tin synthetic đã thấy không thay xác minh quyền thành viên. | Xác nhận admin hoặc ảnh chụp đã che danh tính không cần thiết; tuyệt đối không lưu webhook URL. |
 | [ ] | Hosted log privacy/sanitization | Trong một khoảng thời gian được giới hạn và cho phép, kiểm tra log liên quan mà không xuất raw payload; xác nhận không có report text, PII, alias, user/guild UUID, JWT/Authorization, token, webhook URL hoặc credential. Nếu phát hiện dữ liệu nhạy cảm, dừng, xử lý theo quy trình incident và không đánh dấu đạt. | Kết quả kiểm tra đã khử định danh, loại trường/khung thời gian và pass/fail; không đính kèm raw logs hoặc payload. |
@@ -211,26 +262,26 @@ Checklist này tách bằng chứng đã có khỏi các cổng còn phải ki�
 
 ## Checklist phê duyệt Better Stack cho monitoring T6b
 
-**Trạng thái hiện tại: chủ dự án đã duyệt Better Stack cho tín hiệu tổng hợp server-side ngày 2026-12-29; phần nguồn được triển khai/test local, chưa cấu hình dịch vụ hoặc hosted.** Phê duyệt này không cho phép log drain, xuất report data, tạo tài khoản/nâng gói hoặc thay đổi hosted. Project ref `nxvpfznwywgakzfufsti` được dùng chung bởi `dev`/`stg`/`prod` và được gắn nhãn `production`; không coi `stg` là môi trường cô lập.
+**Trạng thái hiện tại: chủ dự án đã duyệt Better Stack cho tín hiệu tổng hợp server-side ngày 2026-12-29; migration nguồn heartbeat đã được áp dụng hosted qua workflow `52499268933`, Vault secret name hiện diện và cron đang active.** Điều này chưa chứng minh Better Stack nhận check-in từ job. Ảnh test incident chỉ xác nhận tích hợp Better Stack → Slack. Không bật log drain hoặc gửi report data. Project ref `nxvpfznwywgakzfufsti` được dùng chung bởi `dev`/`stg`/`prod` và được gắn nhãn `production`; không coi `stg` là môi trường cô lập.
 
-### Nguồn tín hiệu server-side — scaffold local
+### Nguồn tín hiệu server-side — scaffold local và recheck hosted
 
 - Migration `20261229000001_guild_report_monitoring_signal.sql` tạo các hàm nội bộ trong schema `private` và lịch `pg_cron` mỗi 5 phút. Tín hiệu chuyển sang degraded nếu có report `received` chưa triage ít nhất 2 giờ hoặc report alert outbox chưa gửi ít nhất 2 giờ; nếu không thì healthy. Ngưỡng 2 giờ tính theo wall-clock, là cảnh báo sớm chứ không thay trigger backup 4 giờ hoặc SLA 8 giờ làm việc; phải đối chiếu với rota chuẩn/ngày nghỉ trước hosted activation.
 - Healthy gửi GET tới Better Stack heartbeat URL; degraded gửi GET tới cùng URL với mã kết thúc tĩnh `/1` (report chưa triage) hoặc `/2` (alert chưa giao). Request không có body, số lượng, report text, PII, alias, UUID, raw logs hay dữ liệu chẩn đoán; URL do Better Stack cấp chứa secret trong đường dẫn nên chỉ được đọc từ Supabase Vault với tên `guild_report_betterstack_heartbeat_url` và không được ghi log. Thiếu secret thì cron no-op, URL không đúng HTTPS hostname/path được hỗ trợ thì fail closed.
 - Hàm trạng thái và hàm gửi nằm trong schema `private`; không cấp quyền cho `anon`, `authenticated` hoặc `service_role`, không thêm endpoint client. Job được tạo trong migration; test local kiểm tra logic trạng thái, boundary 2 giờ, loại trừ report đã triage/alert đã gửi/synthetic event, quyền truy cập và lịch chạy.
-- Đây mới là source code. Chưa có heartbeat monitor trong Better Stack, URL chưa được nạp vào Vault, chưa có người nhận/escalation hoặc test notification, và chưa có bằng chứng heartbeat hosted. Không deploy migration hoặc cấu hình secret lên ref dùng chung trong bước này; T6b vẫn pending.
+- Hosted recheck ngày 2026-12-29 lúc 17:20 ICT xác nhận migration, Vault secret name và lịch cron active; 6 lần gần nhất cron hoàn tất. Ảnh test incident Slack chỉ xác nhận tích hợp Better Stack → Slack. Recheck read-only lúc 20:52 ICT xác nhận cron heartbeat thành công lúc 20:40/20:45/20:50; bảng `net._http_response` có HTTP 200 không timeout mỗi phút và hai phản hồi ở các mốc 5 phút. Vì job dispatcher cũng gọi HTTP mỗi phút, còn metadata response không có URL đích/liên kết cron job, kết quả chỉ tương thích với việc heartbeat được gửi, không quy kết độc lập được. Chủ dự án báo Better Stack nhận lúc 20:45 và 20:50 nhưng chưa có timestamp thứ ba/lịch sử monitor được đối chiếu trực tiếp. Cổng monitoring và T6b vẫn pending.
 
 ### Các mục chủ dự án và chủ sở hữu cần duyệt
 
 - [x] **Mục đích và phạm vi:** Better Stack được chọn cho T6b với tín hiệu tổng hợp về report triage và alert delivery; không mở rộng sang thu thập toàn bộ log.
 - [x] **Quyết định xuất log:** chỉ gửi tín hiệu sức khỏe tối thiểu, không bật log drain. URL heartbeat là thông tin xác thực, chỉ giữ trong Vault, không lưu trong repo hoặc log.
-- [x] **Khử dữ liệu trước khi rời Supabase (source local):** source chỉ gửi heartbeat hoặc mã lỗi cố định `/1`/`/2`, không có body/PII/ID/report text; pgTAP local xác minh các mã và không gọi network. Cấu hình Better Stack/Vault thực tế chưa có nên chưa chứng minh delivery hosted; không bật log drain.
-- [ ] **Khu vực và điều khoản dữ liệu:** xác minh khu vực lưu trữ/xử lý, thời hạn lưu, xóa dữ liệu, quyền truy cập hỗ trợ, subprocessors và điều khoản xử lý dữ liệu áp dụng cho tổ chức. Ghi rõ người có thẩm quyền duyệt; không suy ra từ mặc định nhà cung cấp.
-- [ ] **Quyền truy cập:** xác định chủ tài khoản, nhóm được xem dữ liệu, MFA/SSO nếu có, quyền admin và cách thu hồi quyền. Chỉ cấp quyền tối thiểu; không đưa thông tin đăng nhập, API key hay ingest token vào repo hoặc artifact.
-- [ ] **Gói và chi phí:** xác nhận gói hiện có hỗ trợ đúng tính năng dự kiến, giới hạn sử dụng, chi phí định kỳ/chi phí vượt mức và người chịu trách nhiệm thanh toán. Chưa đăng ký hoặc nâng cấp gói trước khi được duyệt.
-- [x] **Tín hiệu và ngưỡng (contract/source local):** heartbeat mỗi 5 phút; báo degraded nếu report chưa triage hoặc alert outbox chưa gửi ít nhất 2 giờ; mã `/1` hoặc `/2` chỉ phân biệt hai tình trạng, không kèm nội dung. Chủ dự án đã duyệt amendment `010` ngày 2026-12-29; migration local áp dụng, pgTAP 13 tệp/336 assertions và lint `public,private` đạt. Ngưỡng hiện dùng wall-clock; phải đối chiếu rota/holiday schedule trước hosted activation. Cấu hình heartbeat/Vault, xác minh tín hiệu thực tế và người nhận vẫn pending.
-- [ ] **Người nhận và escalation:** primary/backup cùng owner xác nhận đích nhận, lịch trực, thứ tự chuyển cấp và cách xử lý khi monitor ngừng hoạt động. Thông báo chỉ chứa tên tín hiệu, môi trường, timestamp và mã tương quan ngẫu nhiên nếu cần; không kèm report text hay định danh.
-- [ ] **Kiểm thử và dừng:** duyệt trước một phép thử an toàn không dùng report thật, không bật intake và không tạo Slack alert ngoài nhu cầu đã chấp thuận; xác định pass criteria, người quan sát, cách tắt log drain/monitor và cách xóa dữ liệu đã gửi nếu cần.
+- [x] **Khử dữ liệu trước khi rời Supabase (source):** source chỉ gửi heartbeat hoặc mã lỗi cố định `/1`/`/2`, không có body/PII/ID/report text; pgTAP local xác minh các mã và không gọi network. Hosted metadata hiện xác nhận Vault secret name và job active; chưa xác minh check-in thực tại Better Stack. Không bật log drain.
+- [ ] **Khu vực và điều khoản dữ liệu:** chủ dự án chưa cung cấp/duyệt khu vực lưu trữ/xử lý, thời hạn lưu, xóa dữ liệu, quyền truy cập hỗ trợ, subprocessors hoặc điều khoản áp dụng. EU và retention tối đa 7 ngày mới là đề xuất, không phải lựa chọn đã duyệt.
+- [ ] **Quyền truy cập:** chưa xác minh chủ tài khoản, nhóm được xem/sửa, MFA/SSO, quyền admin hoặc cách thu hồi. Primary đã nhận test notification theo lời chủ dự án; backup chưa cấu hình/test và đây không phải bằng chứng về quyền truy cập tài khoản.
+- [x] **Gói và chi phí:** chủ dự án xác nhận gói hiện dùng là miễn phí, đủ monitor/người nhận cần thiết và không phát sinh phí hoặc cần thẻ. Tên gói/giới hạn cụ thể chưa được ghi; phạm vi xác nhận chỉ là cấu hình hiện tại, không phải nâng cấp hoặc mở rộng sử dụng.
+- [x] **Tín hiệu và ngưỡng (contract/source):** heartbeat mỗi 5 phút; báo degraded nếu report chưa triage hoặc alert outbox chưa gửi ít nhất 2 giờ; mã `/1` hoặc `/2` chỉ phân biệt hai tình trạng, không kèm nội dung. Chủ dự án đã duyệt amendment `010` ngày 2026-12-29; migration local áp dụng, pgTAP 13 tệp/336 assertions và lint `public,private` đạt. Hosted migration/job và Vault secret name hiện diện theo recheck 17:20 ICT; chưa xác minh check-in thực, người nhận/escalation hoặc mức phù hợp của ngưỡng wall-clock với rota/holiday schedule.
+- [ ] **Người nhận và escalation:** chủ dự án báo primary đã nhận test notification, nhưng chưa ghi timestamp/kênh cụ thể; backup chưa cấu hình/test, monitoring owner và đường escalation chưa xác nhận. Chưa đủ bằng chứng primary/backup cùng nhận cảnh báo hoặc diễn tập chuyển cấp. Thông báo chỉ được chứa tên tín hiệu, môi trường, timestamp và mã tương quan ngẫu nhiên nếu cần; không kèm report text hay định danh.
+- [ ] **Kiểm thử và dừng:** đã có xác nhận primary nhận test notification, nhưng chưa có artifact timestamp và chưa kiểm tra backup; phép thử này không chứng minh nguồn heartbeat Supabase. Chưa ghi tiêu chí/kết quả end-to-end, người quan sát, cách tắt monitor hoặc cách xóa dữ liệu; không gửi thêm tín hiệu/alert để lấp phần thiếu khi chưa được duyệt.
 - [ ] **Ảnh hưởng production:** chủ dự án và người quản lý Supabase xác nhận rõ cấu hình trên project dùng chung có thể ảnh hưởng production; mọi thay đổi phải qua quy trình duyệt/triển khai tương ứng. Không dùng Environment `prod` hoặc thay đổi hosted config trong bước phê duyệt này.
 
 ### Biên bản quyết định
@@ -245,16 +296,16 @@ Checklist này tách bằng chứng đã có khỏi các cổng còn phải ki�
 
 ```text
 Better Stack — quyết định phê duyệt T6b:
-Ngày/giờ ICT:
-Kết luận: chưa quyết định / duyệt có điều kiện / từ chối
-Phạm vi: tín hiệu tổng hợp / log drain giới hạn / chưa chọn
-Dữ liệu được phép rời Supabase và bằng chứng lọc trước khi xuất:
-Khu vực xử lý / retention / quyền truy cập đã duyệt:
-Gói / chi phí / chủ ngân sách:
-Tín hiệu, ngưỡng, owner và người nhận theo vai trò:
-Phép thử an toàn và tiêu chí pass:
-Phê duyệt còn thiếu hoặc điều kiện phải hoàn thành:
-Quyết định triển khai riêng: chưa được cấp bởi checklist này
+Ngày/giờ ICT: 2026-12-29; thời điểm xác nhận chính xác chưa được cung cấp
+Kết luận: duyệt có điều kiện nhà cung cấp/phạm vi tín hiệu tổng hợp; chưa duyệt đầy đủ chính sách dữ liệu và chưa nghiệm thu T6b
+Phạm vi: tín hiệu tổng hợp server-side; không bật log drain
+Dữ liệu được phép rời Supabase và bằng chứng lọc trước khi xuất: heartbeat khỏe hoặc mã lỗi cố định `/1`/`/2`, không có body; source giới hạn dữ liệu, nhưng khu vực xử lý/điều khoản chưa xác minh
+Khu vực xử lý / retention / quyền truy cập đã duyệt: chưa xác minh; EU, lưu tối đa 7 ngày và giới hạn owner/primary/backup chỉ là đề xuất trước đó
+Gói / chi phí / chủ ngân sách: chủ dự án xác nhận gói hiện tại miễn phí, đủ monitor/người nhận hiện tại, không phát sinh phí hoặc yêu cầu thẻ; tên gói/giới hạn chưa ghi; chủ dự án là người xác nhận
+Tín hiệu, ngưỡng, owner và người nhận theo vai trò: cron dự kiến mỗi 5 phút; degraded khi backlog đạt 2 giờ wall-clock; primary được báo là đã nhận test notification (timestamp chưa có), backup chưa cấu hình/test; monitoring owner/escalation chưa xác nhận
+Phép thử an toàn và tiêu chí pass: primary test notification được báo là đã nhận; chưa có timestamp/artifact, chưa kiểm tra backup và chưa đối chiếu `Last check-in`/ba check-in định kỳ từ Supabase job
+Phê duyệt còn thiếu hoặc điều kiện phải hoàn thành: khu vực/điều khoản, retention/xóa, quyền/MFA/thu hồi, backup/escalation, timestamp heartbeat và kiểm thử nguồn, log privacy, provenance, tabletop primary/backup
+Quyết định triển khai riêng: checklist này không cấp thêm quyền triển khai; không bật log drain hoặc report intake
 ```
 
 Không ghi tên cá nhân, UUID, secret, API/ingest token, webhook URL, raw log hoặc report text vào biên bản/repository. Phê duyệt nhà cung cấp không đồng nghĩa phê duyệt cấu hình hay chuyển dữ liệu: chỉ triển khai sau khi điều kiện được hoàn tất và có phê duyệt triển khai riêng. Nếu bất kỳ mục bắt buộc nào chưa đạt, giữ monitoring và T6b pending, không bật log drain và không bật `report_intake_enabled_at`.
