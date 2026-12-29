@@ -19,6 +19,9 @@ abstract final class AppIcons {
   static const sparkle = PhosphorIconsRegular.sparkle;
   static const lock = PhosphorIconsRegular.lock;
   static const arrowRight = PhosphorIconsRegular.caretRight;
+  static const guild = PhosphorIconsRegular.usersThree;
+  static const copy = PhosphorIconsRegular.copy;
+  static const transfer = PhosphorIconsRegular.arrowsLeftRight;
   static const steps = PhosphorIconsRegular.footprints;
   static const sync = PhosphorIconsRegular.arrowsClockwise;
   static const books = PhosphorIconsRegular.books;

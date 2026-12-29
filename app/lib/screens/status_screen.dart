@@ -18,6 +18,7 @@ import 'login_screen.dart';
 import 'quests_screen.dart';
 import 'stories_screen.dart';
 import 'settings_screen.dart';
+import 'guilds_screen.dart';
 
 class StatusScreen extends StatefulWidget {
   final ProfileModel profile;
@@ -305,6 +306,18 @@ class _StatusScreenState extends State<StatusScreen> {
                         Text('Nhiệm vụ hôm nay'),
                       ],
                     ),
+                  ),
+                  const SizedBox(height: AppTokens.space2),
+
+                  OutlinedButton.icon(
+                    onPressed: () {
+                      Navigator.push(
+                        context,
+                        MaterialPageRoute(builder: (_) => const GuildsScreen()),
+                      );
+                    },
+                    icon: const Icon(AppIcons.guild),
+                    label: const Text('Bang hội riêng tư'),
                   ),
                   const SizedBox(height: AppTokens.space2),
 

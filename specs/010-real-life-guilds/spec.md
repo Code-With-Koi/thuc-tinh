@@ -1,5 +1,5 @@
 # 010 - Bang hội gắn với mục tiêu đời thực
-Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; T3–T5a và T5b local fail-closed/Slack alert scaffold, gồm synthetic-only test route, đã triển khai trên Supabase local; T6a CI/runbook scaffold có; T6b hosted readiness và T5b hosted/T7–T9 còn pending
+Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; T3–T5a và T5b local fail-closed/Slack alert scaffold, gồm synthetic-only test route, đã triển khai trên Supabase local; T6a CI/runbook scaffold có; T8 audit hoàn tất với blocker được ghi trong tasks; T9 đang tiến triển với test concurrency và emulator flow qua Supabase local nhưng chưa nghiệm thu; T6b hosted readiness, T5b hosted, T7 và các cổng SLA/release của T9 còn pending
 
 ## Mục tiêu
 Đề xuất cách người chơi tự nguyện tham gia nhóm nhỏ để cùng duy trì các mục tiêu đời thực, trong khi bảo vệ dữ liệu cá nhân và không biến app thành mạng xã hội mở.
