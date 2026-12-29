@@ -45,7 +45,7 @@ jobs:
         shell: bash
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
         run: |
           set -euo pipefail
 
@@ -59,29 +59,54 @@ jobs:
             exit 1
           fi
 
-          for name in SUPABASE_PROJECT_REF SUPABASE_ACCESS_TOKEN SUPABASE_DB_PASSWORD; do
+          for name in SUPABASE_PROJECT_REF SUPABASE_ACCESS_TOKEN SUPABASE_DB_URL; do
             if [[ -z "${!name:-}" ]]; then
               echo "::error::Missing required target-specific configuration: $name."
               exit 1
             fi
           done
 
+          python3 - <<'PY'
+          import os
+          from urllib.parse import urlsplit
+
+          try:
+              url = urlsplit(os.environ["SUPABASE_DB_URL"])
+              project_ref = os.environ["SUPABASE_PROJECT_REF"]
+              valid_session_url = (
+                  url.scheme == "postgresql"
+                  and url.hostname
+                  and url.hostname.endswith(".pooler.supabase.com")
+                  and url.port == 5432
+                  and url.username == f"postgres.{project_ref}"
+                  and url.path == "/postgres"
+                  and url.password
+              )
+          except ValueError:
+              valid_session_url = False
+
+          if not valid_session_url:
+              raise SystemExit(
+                  "::error::SUPABASE_DB_URL must be this target's IPv4 Session pooler URL on port 5432."
+              )
+          PY
+
           echo "Deploy target verified: $DEPLOY_TARGET."
 
       - name: Preview pending migrations
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: supabase db push --dry-run --remote="$SUPABASE_PROJECT_REF"
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: supabase db push --dry-run --remote="$SUPABASE_DB_URL"
 
       - name: Apply migrations after environment approval
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: supabase db push --remote="$SUPABASE_PROJECT_REF" --yes
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: supabase db push --remote="$SUPABASE_DB_URL" --yes
 
       - name: Verify remote migration history
         env:
           SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-          SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-        run: supabase migration list --remote="$SUPABASE_PROJECT_REF"
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+        run: supabase migration list --remote="$SUPABASE_DB_URL"

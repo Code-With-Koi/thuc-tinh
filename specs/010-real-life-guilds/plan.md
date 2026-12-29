@@ -1,5 +1,5 @@
 # Plan 010 - Bang hội gắn với mục tiêu đời thực
-Trạng thái: Contract đã duyệt; T3–T5a và T5b local fail-closed/Slack alert scaffold, gồm synthetic-only test route, đã triển khai trên Supabase local; T6a CI/runbook scaffold đã có; T8 audit hoàn tất với blocker được ghi trong tasks; T9 đang tiến triển với test concurrency và emulator flow qua Supabase local nhưng chưa nghiệm thu; T6b hosted readiness, T5b hosted, T7 và các cổng SLA/release của T9 còn pending
+Trạng thái: Contract đã duyệt; amendment nguồn tín hiệu monitoring server-side được chủ dự án duyệt ngày 2026-12-29 và chỉ triển khai/test local; T3–T5a và T5b local fail-closed/Slack alert scaffold, gồm synthetic-only test route, đã triển khai trên Supabase local; T6a CI/runbook scaffold đã có; T8 audit hoàn tất với blocker được ghi trong tasks; T9 đang tiến triển với test concurrency và emulator flow qua Supabase local nhưng chưa nghiệm thu; T6b hosted readiness, T5b hosted, T7 và các cổng SLA/release của T9 còn pending
 Phụ thuộc: Trước phát hành phải có operator workflow đáp ứng SLA báo cáo 1 ngày làm việc, age attestation `001` và quest safety hiện hành.
 
 ## Contract schema, API và RLS đã duyệt
@@ -21,6 +21,11 @@ Phụ thuộc: Trước phát hành phải có operator workflow đáp ứng SLA
 - Flutter tests: invite/join/leave, empty/error, privacy disclosure, responsive layout và accessibility.
 - Kiểm tra trên emulator; không phát hành tương tác xã hội trước khi có hướng xử lý báo cáo/abuse được duyệt.
 - Emulator Android ngày 2026-12-29 với Supabase local backend: tạo guild/mã mời, gửi yêu cầu bằng tài khoản test thứ hai, duyệt bằng admin, xác nhận joiner thấy trạng thái accepted/member và overview aggregate. Giao diện không hiển thị danh tính người gửi hoặc tiến trình cá nhân; không gửi report. Truy vấn tổng hợp sau flow cho thấy 2 guild local, 0 guild bật intake. Đây không phải hosted verification; T5b-hosted/T6b và SLA/release vẫn pending.
+
+## Amendment đã duyệt — nguồn monitoring server-side local
+- Tạo tín hiệu nội bộ trong schema `private`; không thêm endpoint client hoặc thư viện. Hàm tổng hợp trả một mã trạng thái cố định cho report chưa triage ít nhất 2 giờ, alert outbox chưa gửi ít nhất 2 giờ, hoặc `healthy`; không trả số lượng/ID/nội dung.
+- Hàm gửi heartbeat đọc `guild_report_betterstack_heartbeat_url` từ Vault; URL thiếu thì no-op, URL sai host/protocol/path thì fail closed. URL provider-issued chứa secret trong path và không được log. Healthy gọi URL heartbeat; degraded dùng mã kết thúc tĩnh `/1` (triage) hoặc `/2` (alert delivery), không gửi body hoặc query metadata. `pg_cron` chạy mỗi 5 phút.
+- Ngưỡng 2 giờ hiện là wall-clock, không phải business-hours SLA. Trước hosted activation, đối chiếu threshold với rota chuẩn và lịch nghỉ/ngày lễ. Migration/test chạy local được cho phép; không deploy hosted hoặc cấu hình secret trong amendment. T6b vẫn cần monitor/owner/người nhận thực tế, phép thử an toàn, log privacy, provenance và tabletop/SLA.
 
 ## Điều kiện nghiệm thu
 - Contract schema/API/RLS đã duyệt; không bắt đầu implementation hoặc phát hành khi chưa có task được giao. Không bật report endpoint trước khi có operator access control, rota và kiểm thử SLA 1 ngày.
