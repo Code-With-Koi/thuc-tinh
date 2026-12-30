@@ -14,6 +14,14 @@ abstract interface class GuildService {
   Future<void> requestAdminTransfer(String guildId, String targetMembershipId);
   Future<void> acceptAdminTransfer(String guildId);
   Future<GuildOverview> getOverview(String guildId);
+  Future<GuildRankingPreference> getMyGuildRankingPreference(String guildId);
+  Future<void> setGuildRankingOptIn(String guildId, {required bool optedIn});
+  Future<List<GuildRankingEntry>> getMonthlyGuildRanking(String guildId);
+  Future<GuildReportReceipt> submitGuildReport(
+    String guildId,
+    String reasonCode,
+  );
+  Future<GuildReportReceipt> getMyGuildReportReceipt(String reportId);
   Future<void> leaveGuild(String guildId);
   Future<void> removeMember(
     String guildId,
@@ -140,6 +148,68 @@ class SupabaseGuildService implements GuildService {
       params: {'p_guild_id': guildId},
     );
     return GuildOverview.fromJson(_jsonMap(response));
+  }
+
+  @override
+  Future<GuildRankingPreference> getMyGuildRankingPreference(
+    String guildId,
+  ) async {
+    final response = await _client.rpc(
+      'get_my_guild_ranking_preference',
+      params: {'p_guild_id': guildId},
+    );
+    return GuildRankingPreference.fromJson(_jsonMap(response));
+  }
+
+  @override
+  Future<void> setGuildRankingOptIn(
+    String guildId, {
+    required bool optedIn,
+  }) async {
+    final response = await _client.rpc(
+      'set_guild_ranking_opt_in',
+      params: {'p_guild_id': guildId, 'p_enabled': optedIn},
+    );
+    final result = _jsonMap(response);
+    if (result['guild_id'] != guildId || result['opted_in'] != optedIn) {
+      throw const FormatException('Invalid ranking preference response');
+    }
+  }
+
+  @override
+  Future<List<GuildRankingEntry>> getMonthlyGuildRanking(String guildId) async {
+    final response = await _client.rpc(
+      'get_monthly_guild_ranking',
+      params: {'p_guild_id': guildId},
+    );
+    return _jsonList(response)
+        .map(GuildRankingEntry.fromJson)
+        .toList(growable: false);
+  }
+
+  @override
+  Future<GuildReportReceipt> submitGuildReport(
+    String guildId,
+    String reasonCode,
+  ) async {
+    final response = await _client.rpc(
+      'submit_guild_report',
+      params: {
+        'p_guild_id': guildId,
+        'p_reason_code': reasonCode,
+        'p_subject_membership_id': null,
+      },
+    );
+    return GuildReportReceipt.fromJson(_jsonMap(response));
+  }
+
+  @override
+  Future<GuildReportReceipt> getMyGuildReportReceipt(String reportId) async {
+    final response = await _client.rpc(
+      'get_my_guild_report_receipt',
+      params: {'p_report_id': reportId},
+    );
+    return GuildReportReceipt.fromJson(_jsonMap(response));
   }
 
   @override

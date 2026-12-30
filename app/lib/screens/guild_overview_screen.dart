@@ -12,6 +12,7 @@ import '../ui/core/widgets/app_section_header.dart';
 import '../ui/core/widgets/app_state_view.dart';
 import '../ui/core/widgets/app_system_title.dart';
 import '../ui/guilds/guild_error_messages.dart';
+import 'guild_ranking_screen.dart';
 import 'guild_report_screen.dart';
 
 class GuildOverviewScreen extends StatefulWidget {
@@ -235,13 +236,16 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
   }
 
   Future<void> _leaveGuild() async {
-    if (widget.membership.isAdmin) return;
+    final isClosingGuild = widget.membership.isAdmin;
+    if (isClosingGuild && _hasOtherActiveMembers) return;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Rời bang hội?'),
-        content: const Text(
-          'Bạn sẽ ngừng chia sẻ tiến trình với nhóm. XP, cấp độ và chỉ số cá nhân không thay đổi.',
+        title: Text(isClosingGuild ? 'Đóng bang hội và rời?' : 'Rời bang hội?'),
+        content: Text(
+          isClosingGuild
+              ? 'Bang hội sẽ đóng; lời mời chưa dùng và yêu cầu đang chờ sẽ bị hủy. Thao tác này không thể khôi phục. Tiến trình cá nhân của bạn không thay đổi.'
+              : 'Bạn sẽ ngừng chia sẻ tiến trình với nhóm. XP, cấp độ và chỉ số cá nhân không thay đổi.',
         ),
         actions: [
           TextButton(
@@ -250,7 +254,13 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
           ),
           FilledButton(
             onPressed: () => Navigator.pop(context, true),
-            child: const Text('Rời nhóm'),
+            style: isClosingGuild
+                ? FilledButton.styleFrom(
+                    backgroundColor: Theme.of(context).colorScheme.error,
+                    foregroundColor: Theme.of(context).colorScheme.onError,
+                  )
+                : null,
+            child: Text(isClosingGuild ? 'Đóng và rời' : 'Rời nhóm'),
           ),
         ],
       ),
@@ -295,6 +305,8 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
                           _buildPrivacyNotice(),
                           const SizedBox(height: AppTokens.space4),
                           _buildOverview(),
+                          const SizedBox(height: AppTokens.space3),
+                          _buildRankingAction(),
                           if (widget.membership.pendingAdminTransfer !=
                               null) ...[
                             const SizedBox(height: AppTokens.space3),
@@ -323,7 +335,40 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
   Widget _buildPrivacyNotice() {
     return const AppCard(
       child: Text(
-        'Chỉ mục tiêu và tổng lượt hoàn thành của nhóm được hiển thị. Không có bảng hoạt động hay tiến độ cá nhân.',
+        'Tổng quan này chỉ hiển thị mục tiêu và lượt hoàn thành của nhóm. Bảng xếp hạng là tùy chọn riêng; ở nhóm ít thành viên, dữ liệu tổng hợp vẫn có thể khiến người khác suy đoán hoạt động cá nhân.',
+      ),
+    );
+  }
+
+  Widget _buildRankingAction() {
+    return AppCard(
+      hudFrame: true,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(
+            'Bảng xếp hạng tự nguyện',
+            style: Theme.of(context).textTheme.titleSmall,
+          ),
+          const SizedBox(height: AppTokens.space2),
+          const Text(
+            'Chỉ bí danh, XP hợp lệ và thứ hạng tháng UTC của thành viên đã tham gia mới xuất hiện.',
+          ),
+          const SizedBox(height: AppTokens.space3),
+          AppPrimaryButton(
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => GuildRankingScreen(
+                    membership: widget.membership,
+                    service: _service,
+                  ),
+                ),
+              );
+            },
+            child: const Text('Mở bảng xếp hạng'),
+          ),
+        ],
       ),
     );
   }
@@ -494,18 +539,21 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
           ),
           const SizedBox(height: AppTokens.space2),
           const Text(
-            'Chỉ gửi mã lý do, không có nội dung tự do. Máy chủ quyết định có tiếp nhận; nếu intake đang đóng, chưa có báo cáo nào được gửi.',
+            'Máy chủ kiểm tra cổng tiếp nhận trước khi tạo báo cáo. Nếu cổng đang đóng, báo cáo sẽ không được gửi.',
           ),
           const SizedBox(height: AppTokens.space3),
           OutlinedButton.icon(
-            onPressed: () => Navigator.of(context).push(
-              MaterialPageRoute<void>(
-                builder: (_) => GuildReportScreen(
-                  membership: widget.membership,
-                  service: _service,
+            onPressed: () {
+              Navigator.push<void>(
+                context,
+                MaterialPageRoute(
+                  builder: (_) => GuildReportScreen(
+                    guildId: widget.membership.guildId,
+                    service: _service,
+                  ),
                 ),
-              ),
-            ),
+              );
+            },
             icon: const Icon(AppIcons.shield),
             label: const Text('Báo cáo vấn đề'),
           ),
@@ -516,6 +564,13 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
 
   Widget _buildLeaveAction() {
     if (widget.membership.isAdmin) {
+      if (!_hasOtherActiveMembers) {
+        return OutlinedButton.icon(
+          onPressed: _isBusy ? null : _leaveGuild,
+          icon: const Icon(AppIcons.signOut),
+          label: const Text('Đóng bang hội và rời'),
+        );
+      }
       return const AppCard(
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -537,6 +592,10 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
       label: const Text('Rời bang hội'),
     );
   }
+
+  bool get _hasOtherActiveMembers => _members.any(
+    (member) => member.membershipId != widget.membership.membershipId,
+  );
 }
 
 class _JoinRequestReviewCard extends StatelessWidget {

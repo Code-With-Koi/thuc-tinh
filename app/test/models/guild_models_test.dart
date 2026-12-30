@@ -40,19 +40,65 @@ void main() {
     expect(overview.goals.single.completionCount, 4);
   });
 
-  test('parses minimal report receipt status and timestamps', () {
+  test('parses caller-only ranking preference status', () {
+    final preference = GuildRankingPreference.fromJson({
+      'guild_id': 'opaque-guild-id',
+      'opted_in': true,
+      'month_utc': '2026-12-01',
+    });
+
+    expect(preference.guildId, 'opaque-guild-id');
+    expect(preference.optedIn, isTrue);
+    expect(preference.monthUtc, DateTime.utc(2026, 12));
+  });
+
+  test('parses server ranking alias, XP, UTC period and competition rank', () {
+    final entry = GuildRankingEntry.fromJson({
+      'month_utc': '2026-12-01',
+      'alias': 'Hành giả 6a9c1ef23210',
+      'total_xp': 120,
+      'rank': 2,
+    });
+
+    expect(entry.monthUtc, DateTime.utc(2026, 12));
+    expect(entry.alias, 'Hành giả 6a9c1ef23210');
+    expect(entry.totalXp, 120);
+    expect(entry.rank, 2);
+  });
+
+  test('rejects malformed ranking status and score payloads', () {
+    expect(
+      () => GuildRankingPreference.fromJson({
+        'guild_id': 'opaque-guild-id',
+        'opted_in': 'true',
+        'month_utc': '2026-12-01',
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => GuildRankingEntry.fromJson({
+        'month_utc': '2026-12-01',
+        'alias': 'Hành giả',
+        'total_xp': -1,
+        'rank': 0,
+      }),
+      throwsFormatException,
+    );
+  });
+
+  test('parses a minimal server report receipt and status timestamps', () {
     final receipt = GuildReportReceipt.fromJson({
       'report_id': 'opaque-report-id',
       'status': 'triaging',
-      'created_at': '2026-12-28T13:00:00Z',
-      'triaged_at': '2026-12-28T14:00:00Z',
+      'created_at': '2026-12-30T03:00:00Z',
+      'triaged_at': '2026-12-30T03:10:00Z',
       'closed_at': null,
     });
 
     expect(receipt.reportId, 'opaque-report-id');
     expect(receipt.status, 'triaging');
-    expect(receipt.createdAt, DateTime.utc(2026, 12, 28, 13));
-    expect(receipt.triagedAt, DateTime.utc(2026, 12, 28, 14));
+    expect(receipt.createdAt, DateTime.utc(2026, 12, 30, 3));
+    expect(receipt.triagedAt, DateTime.utc(2026, 12, 30, 3, 10));
     expect(receipt.closedAt, isNull);
   });
 
@@ -72,7 +118,8 @@ void main() {
     expect(
       () => GuildReportReceipt.fromJson({
         'report_id': 'opaque-report-id',
-        'status': 'received',
+        'status': 'unknown',
+        'created_at': '2026-12-30T03:00:00Z',
       }),
       throwsFormatException,
     );

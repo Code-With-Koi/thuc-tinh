@@ -190,6 +190,63 @@ class GuildOverview {
   }
 }
 
+class GuildRankingPreference {
+  const GuildRankingPreference({
+    required this.guildId,
+    required this.optedIn,
+    required this.monthUtc,
+  });
+
+  final String guildId;
+  final bool optedIn;
+  final DateTime monthUtc;
+
+  factory GuildRankingPreference.fromJson(GuildJson json) {
+    final optedIn = json['opted_in'];
+    if (optedIn is! bool) {
+      throw const FormatException('Invalid ranking preference');
+    }
+    return GuildRankingPreference(
+      guildId: _requiredString(json, 'guild_id'),
+      optedIn: optedIn,
+      monthUtc: _requiredDateTime(json, 'month_utc'),
+    );
+  }
+}
+
+class GuildRankingEntry {
+  const GuildRankingEntry({
+    required this.monthUtc,
+    required this.alias,
+    required this.totalXp,
+    required this.rank,
+  });
+
+  final DateTime monthUtc;
+  final String alias;
+  final int totalXp;
+  final int rank;
+
+  factory GuildRankingEntry.fromJson(GuildJson json) {
+    final totalXp = json['total_xp'];
+    final rank = json['rank'];
+    if (totalXp is! num ||
+        totalXp < 0 ||
+        totalXp % 1 != 0 ||
+        rank is! num ||
+        rank < 1 ||
+        rank % 1 != 0) {
+      throw const FormatException('Invalid ranking score');
+    }
+    return GuildRankingEntry(
+      monthUtc: _requiredDateTime(json, 'month_utc'),
+      alias: _requiredString(json, 'alias'),
+      totalXp: totalXp.toInt(),
+      rank: rank.toInt(),
+    );
+  }
+}
+
 class GuildReportReceipt {
   const GuildReportReceipt({
     required this.reportId,
@@ -206,9 +263,18 @@ class GuildReportReceipt {
   final DateTime? closedAt;
 
   factory GuildReportReceipt.fromJson(GuildJson json) {
+    final status = _requiredString(json, 'status');
+    if (!const {
+      'received',
+      'triaging',
+      'actioned',
+      'closed',
+    }.contains(status)) {
+      throw const FormatException('Invalid guild report status');
+    }
     return GuildReportReceipt(
       reportId: _requiredString(json, 'report_id'),
-      status: _requiredString(json, 'status'),
+      status: status,
       createdAt: _requiredDateTime(json, 'created_at'),
       triagedAt: _optionalDateTime(json, 'triaged_at'),
       closedAt: _optionalDateTime(json, 'closed_at'),

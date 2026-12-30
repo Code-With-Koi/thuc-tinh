@@ -1,5 +1,5 @@
 # 011 - Xếp hạng tự nguyện trong nhóm
-Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; triển khai còn chờ
+Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; `011 T5` UI/service/model đã triển khai, QA finding về opt-out/disclosure/age gate đã được xử lý và kiểm thử local; chủ dự án báo iOS build thành công, nhưng QA runtime/visual-flow iOS và full-motion review còn pending.
 
 ## Mục tiêu
 Đề xuất bảng xếp hạng nhẹ, tự nguyện, gắn với mục tiêu đời thực mà không biến dữ liệu cá nhân thành bảng công khai hoặc tạo áp lực duy trì chuỗi ngày.
@@ -41,7 +41,8 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 - Điểm bằng nhau đồng hạng và dùng competition ranking (1, 1, 3). Opt-out ẩn người dùng khỏi bảng và chặn quyền xem bảng; nếu opt-in lại trong cùng kỳ thì bắt đầu tính mới từ thời điểm bật lại.
 - Người 16–17 được opt-in theo cùng quy tắc; chỉ alias/điểm/hạng được hiển thị, không có health/location data hay thông báo gây áp lực.
 - API/RLS được chốt trong `plan.md`: score truy vấn động từ `user_quests.xp_awarded`, không lưu snapshot; chỉ kỳ UTC hiện tại và chỉ active members đã opt-in được xem. Người dùng nhiều guild có preference riêng cho từng guild.
-- Contract được duyệt nhưng không cấp quyền migration/API implementation hoặc phát hành; phụ thuộc contract `010` và age attestation `001`.
+- Amendment được duyệt ngày 2026-12-30 bổ sung RPC chỉ đọc `get_my_guild_ranking_preference(p_guild_id)` để caller active member khôi phục trạng thái opt-in của chính mình; chỉ trả guild, boolean opt-in và kỳ UTC server chọn, không trả ID người dùng/membership, epoch hoặc điểm. Không có quyền cho anon/non-member.
+- Contract gốc không tự cấp quyền migration/API implementation hoặc phát hành; amendment RPC preference đã được duyệt và triển khai local riêng. Phát hành vẫn phụ thuộc contract `010` và age attestation `001`.
 
 ## Đề xuất giao diện Nháp — phụ thuộc `010` và contract điểm
 - Dự kiến có disclosure/opt-in, trạng thái tham gia, bảng của nhóm hiện tại, empty state và điều khiển ẩn/rời; không có bảng toàn cục hoặc người lạ.
