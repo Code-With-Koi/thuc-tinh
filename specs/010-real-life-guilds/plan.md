@@ -70,3 +70,8 @@ Phụ thuộc: Trước phát hành phải có operator workflow đáp ứng SLA
 - `enqueue_guild_report_alert_test()` và `claim_guild_report_alert_tests()` chỉ cấp cho `service_role`; enqueue fail-closed nếu bất kỳ guild nào bật `report_intake_enabled_at`, tái sử dụng pending event và không gọi `submit_guild_report`/tạo `guild_reports`.
 - Dispatcher nhận test mode chỉ qua `GUILD_REPORT_ALERT_TEST_TOKEN` riêng, tối thiểu 64 ký tự và khác dispatch token; chỉ chấp nhận POST body `{}`. Nhánh này enqueue/claim test-only và Slack chỉ nhận event code, synthetic alert ID, timestamp, correlation ID; không nhận nội dung/recipient từ caller.
 - Local verification: Deno dispatcher tests 16/16, `deno check`/`deno fmt --check` pass, pgTAP 10 files/266 assertions pass, `supabase db lint --schema public` sạch. Không có Edge Runtime smoke test hoặc Slack delivery; hosted test token chưa được cấu hình, nên T5b-staging-alert/T6b vẫn pending.
+
+## Amendment đã duyệt — T7 local report submit/receipt UI
+- Chủ dự án duyệt trong phiên ngày 2026-12-30 cho phép T7 triển khai và kiểm thử local UI trước `T5b-hosted`, dù operator workflow hosted còn pending. Điều này không nghiệm thu workflow, không mở gate phát hành và không cho phép deploy hosted.
+- Giao diện dùng đúng RPC `submit_guild_report` và `get_my_guild_report_receipt`; chỉ reason code, không free text, không chọn subject hoặc tải danh sách thành viên. Receipt/status được lấy từ server cho report vừa trả về.
+- UI không bật intake. Server-side `report_intake_enabled_at` vẫn fail-closed; khi đóng, hiển thị rõ không có report nào được gửi. Không đổi schema/API, secret, hosted config hoặc backend trong amendment này.

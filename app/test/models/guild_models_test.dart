@@ -40,6 +40,22 @@ void main() {
     expect(overview.goals.single.completionCount, 4);
   });
 
+  test('parses minimal report receipt status and timestamps', () {
+    final receipt = GuildReportReceipt.fromJson({
+      'report_id': 'opaque-report-id',
+      'status': 'triaging',
+      'created_at': '2026-12-28T13:00:00Z',
+      'triaged_at': '2026-12-28T14:00:00Z',
+      'closed_at': null,
+    });
+
+    expect(receipt.reportId, 'opaque-report-id');
+    expect(receipt.status, 'triaging');
+    expect(receipt.createdAt, DateTime.utc(2026, 12, 28, 13));
+    expect(receipt.triagedAt, DateTime.utc(2026, 12, 28, 14));
+    expect(receipt.closedAt, isNull);
+  });
+
   test('rejects malformed or incomplete server payloads', () {
     expect(
       () => GuildMembership.fromJson({'guild_id': 'opaque-guild-id'}),
@@ -50,6 +66,13 @@ void main() {
         'guild_id': 'opaque-guild-id',
         'month_utc': '2026-12-01',
         'goals': 'not-a-list',
+      }),
+      throwsFormatException,
+    );
+    expect(
+      () => GuildReportReceipt.fromJson({
+        'report_id': 'opaque-report-id',
+        'status': 'received',
       }),
       throwsFormatException,
     );

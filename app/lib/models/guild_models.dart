@@ -189,3 +189,29 @@ class GuildOverview {
     );
   }
 }
+
+class GuildReportReceipt {
+  const GuildReportReceipt({
+    required this.reportId,
+    required this.status,
+    required this.createdAt,
+    this.triagedAt,
+    this.closedAt,
+  });
+
+  final String reportId;
+  final String status;
+  final DateTime createdAt;
+  final DateTime? triagedAt;
+  final DateTime? closedAt;
+
+  factory GuildReportReceipt.fromJson(GuildJson json) {
+    return GuildReportReceipt(
+      reportId: _requiredString(json, 'report_id'),
+      status: _requiredString(json, 'status'),
+      createdAt: _requiredDateTime(json, 'created_at'),
+      triagedAt: _optionalDateTime(json, 'triaged_at'),
+      closedAt: _optionalDateTime(json, 'closed_at'),
+    );
+  }
+}

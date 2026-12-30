@@ -12,6 +12,7 @@ import '../ui/core/widgets/app_section_header.dart';
 import '../ui/core/widgets/app_state_view.dart';
 import '../ui/core/widgets/app_system_title.dart';
 import '../ui/guilds/guild_error_messages.dart';
+import 'guild_report_screen.dart';
 
 class GuildOverviewScreen extends StatefulWidget {
   const GuildOverviewScreen({
@@ -493,7 +494,20 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
           ),
           const SizedBox(height: AppTokens.space2),
           const Text(
-            'Tiếp nhận báo cáo đang tạm đóng vì quy trình vận hành chưa được nghiệm thu. Không có báo cáo nào được gửi từ màn này.',
+            'Chỉ gửi mã lý do, không có nội dung tự do. Máy chủ quyết định có tiếp nhận; nếu intake đang đóng, chưa có báo cáo nào được gửi.',
+          ),
+          const SizedBox(height: AppTokens.space3),
+          OutlinedButton.icon(
+            onPressed: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) => GuildReportScreen(
+                  membership: widget.membership,
+                  service: _service,
+                ),
+              ),
+            ),
+            icon: const Icon(AppIcons.shield),
+            label: const Text('Báo cáo vấn đề'),
           ),
         ],
       ),
