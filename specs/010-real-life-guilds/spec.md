@@ -98,3 +98,8 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 - Mọi trạng thái thành viên, lời mời và tiến độ phải đến từ server; không dựng danh sách/thành viên/hoạt động giả. Không hiển thị tên thật, vị trí, lịch sử sức khỏe hay bước chân thô.
 - Loading/error/empty, quyền bị từ chối, lời mời hết hạn và kết quả rời nhóm cần có trạng thái riêng, không gây áp lực tham gia.
 - Dùng Forui/Phosphor theo amendment `009` đã duyệt sau khi T9 xác minh tương thích; amendment UI không thay đổi contract guild hoặc cấp quyền migration.
+
+## Amendment đã duyệt — T7 local report submit/receipt UI
+- Chủ dự án duyệt trong phiên ngày 2026-12-30 cho phép xây và kiểm thử submit/receipt UI local trước khi hoàn tất `T5b-hosted`; không đồng nghĩa với nghiệm thu operator workflow hoặc cho phép phát hành.
+- UI chỉ gửi reason code qua RPC `submit_guild_report` đã duyệt, không nhận free text và không tải/dựng danh sách thành viên để chọn subject. Receipt/status chỉ đọc từ `get_my_guild_report_receipt` cho report ID vừa được server trả về.
+- `report_intake_enabled_at` vẫn do server cưỡng chế và mặc định tắt; UI không có thao tác bật intake. Khi intake đóng, UI phải nói rõ chưa có report nào được gửi. Không deploy hosted, đổi schema/API, cấu hình secret hay mở report intake theo amendment này.
