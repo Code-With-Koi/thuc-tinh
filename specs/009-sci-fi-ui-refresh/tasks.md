@@ -12,9 +12,9 @@
 
 ## Amendment Forui/Phosphor — đã duyệt
 - [x] T8 main session: chủ dự án duyệt đổi component/icon system và nâng Flutter/Dart baseline tương thích (AC1-AC8)
-- [ ] T9 mobile: xác minh Flutter/Dart baseline tương thích Forui, package lock và Android build; kiểm tra iOS build trên macOS/CI phù hợp sau khi được duyệt (AC5-AC8)
+- [x] T9 mobile: xác minh Flutter/Dart baseline tương thích Forui, package lock và Android/iOS build (AC5-AC8)
   - Đã xác minh cục bộ: FVM Flutter 3.50.4/Dart 3.14.4; `forui` 0.28.1 và `phosphor_icons` 3.0.1 đã khóa; Android debug build đạt với AGP 9.3.1, Gradle 9.5.0 và KGP 2.4.20. Forui hỗ trợ locale Flutter (có `vi`), light/dark theme, semantics và tự giảm/tắt motion theo cài đặt trợ năng OS.
-  - T10 đã cấu hình locale tiếng Việt, Forui và global Material delegates; T9 vẫn pending vì chưa chạy iOS build: máy hiện tại là Windows và repo chưa có CI macOS.
+  - T10 đã cấu hình locale tiếng Việt, Forui và global Material delegates. Chủ dự án xác nhận iOS build thành công ngày 2026-12-30; chưa cung cấp loại build/CI artifact và không thể chạy lại trên máy Windows trong phiên này. T9 hoàn tất theo xác nhận build của chủ dự án; chưa hàm ý QA trực quan iOS hoặc đóng các task QA T6/T7/T12.
 - [x] T10 mobile: thay shared widgets/icon trên bảy màn MVP theo từng lát cắt, giữ hành vi và accessibility (AC1-AC6)
   - Shared card/button/loading widgets dùng Forui; icon chrome tập trung qua `AppIcons` với Phosphor; giữ native controls và hành vi màn hình. `flutter_localizations` SDK được chủ dự án duyệt ngày 2026-12-28 để bổ sung Material delegates tiếng Việt.
   - Xác minh: 57/57 Flutter tests pass; analyzer không có errors/warnings (`--no-fatal-infos`, còn 38 info deprecation/style); Android debug build thành công; emulator cold-start Login không còn localization error. Chỉ xem trực tiếp Login trong lượt này; full-flow, đủ bảy màn ở hai theme và motion/performance vẫn pending T12/T7.

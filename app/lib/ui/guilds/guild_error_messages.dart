@@ -28,3 +28,10 @@ String guildErrorMessage(Object error) {
   }
   return 'Hệ thống chưa thể hoàn tất thao tác. Hãy thử lại sau.';
 }
+
+bool isGuildReportIntakeDisabled(Object error) {
+  final message = error is PostgrestException
+      ? error.message.toLowerCase()
+      : '';
+  return message.contains('report intake is disabled');
+}
