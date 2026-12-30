@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(39);
+select extensions.plan(52);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -13,7 +13,8 @@ values
   ('00000000-0000-0000-0000-000000003003', 'authenticated', 'authenticated', '011-rank-optout@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('00000000-0000-0000-0000-000000003004', 'authenticated', 'authenticated', '011-rank-outsider@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('00000000-0000-0000-0000-000000003005', 'authenticated', 'authenticated', '011-rank-delete@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
-  ('00000000-0000-0000-0000-000000003006', 'authenticated', 'authenticated', '011-rank-leaver@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}');
+  ('00000000-0000-0000-0000-000000003006', 'authenticated', 'authenticated', '011-rank-leaver@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
+  ('00000000-0000-0000-0000-000000003007', 'authenticated', 'authenticated', '011-rank-unattested@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}');
 
 insert into public.user_age_attestations (user_id, policy_version)
 select id, 'age-16-v1' from auth.users
@@ -57,23 +58,74 @@ values
   ('60000000-0000-0000-0000-000000003005', '50000000-0000-0000-0000-000000003001', '00000000-0000-0000-0000-000000003005', 'member', 'Alias E', 'active', clock_timestamp()),
   ('60000000-0000-0000-0000-000000003006', '50000000-0000-0000-0000-000000003001', '00000000-0000-0000-0000-000000003006', 'member', 'Alias F', 'active', clock_timestamp()),
   ('60000000-0000-0000-0000-000000003007', '50000000-0000-0000-0000-000000003002', '00000000-0000-0000-0000-000000003001', 'member', 'Alias A', 'active', clock_timestamp()),
-  ('60000000-0000-0000-0000-000000003008', '50000000-0000-0000-0000-000000003002', '00000000-0000-0000-0000-000000003002', 'admin', 'Alias B', 'active', clock_timestamp());
+  ('60000000-0000-0000-0000-000000003008', '50000000-0000-0000-0000-000000003002', '00000000-0000-0000-0000-000000003002', 'admin', 'Alias B', 'active', clock_timestamp()),
+  ('60000000-0000-0000-0000-000000003009', '50000000-0000-0000-0000-000000003001', '00000000-0000-0000-0000-000000003007', 'member', 'Alias G', 'active', clock_timestamp());
 
 set local role authenticated;
+set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000003007';
+set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003007","role":"authenticated"}';
+select extensions.throws_ok(
+  $$select public.set_guild_ranking_opt_in('50000000-0000-0000-0000-000000003001', true)$$,
+  'P0001', 'Age attestation required',
+  'an active member without current age attestation cannot opt in'
+);
+select extensions.throws_ok(
+  $$select * from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001')$$,
+  'P0001', 'Age attestation required',
+  'a member without current age attestation cannot read the ranking'
+);
+select extensions.throws_ok(
+  $$select public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')$$,
+  'P0001', 'Age attestation required',
+  'a member without current age attestation cannot read ranking preference'
+);
+
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000003001';
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003001","role":"authenticated"}';
+select extensions.is(
+  (public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')->>'opted_in')::boolean,
+  false,
+  'a new member defaults to opted out'
+);
+select extensions.is(
+  public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')->>'month_utc',
+  date_trunc('month', clock_timestamp() at time zone 'UTC')::date::text,
+  'preference status reports the server-selected UTC month'
+);
+select extensions.ok(
+  not (
+    public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')::jsonb
+      ?| array['user_id', 'membership_id', 'active_from']
+  ),
+  'preference status does not expose identity or scoring-epoch data'
+);
 select public.set_guild_ranking_opt_in('50000000-0000-0000-0000-000000003001', true);
 select public.set_guild_ranking_opt_in('50000000-0000-0000-0000-000000003002', true);
+select extensions.is(
+  (public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')->>'opted_in')::boolean,
+  true,
+  'preference status reflects an active opt-in'
+);
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000003002';
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003002","role":"authenticated"}';
 select public.set_guild_ranking_opt_in('50000000-0000-0000-0000-000000003001', true);
 select public.set_guild_ranking_opt_in('50000000-0000-0000-0000-000000003002', false);
+select extensions.ok(
+  (public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')->>'opted_in')::boolean
+    and not (public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003002')->>'opted_in')::boolean,
+  'preference status is independent for each guild'
+);
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000003003';
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003003","role":"authenticated"}';
 select public.set_guild_ranking_opt_in('50000000-0000-0000-0000-000000003001', true);
 select public.set_guild_ranking_opt_in('50000000-0000-0000-0000-000000003001', false);
+select extensions.is(
+  (public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')->>'opted_in')::boolean,
+  false,
+  'preference status reflects opt-out immediately'
+);
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000003005';
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003005","role":"authenticated"}';
@@ -157,6 +209,14 @@ select extensions.ok(
 select extensions.ok(
   not has_function_privilege('anon', 'public.get_monthly_guild_ranking(uuid)', 'EXECUTE'),
   'anonymous users cannot call the ranking RPC'
+);
+select extensions.ok(
+  has_function_privilege('authenticated', 'public.get_my_guild_ranking_preference(uuid)', 'EXECUTE'),
+  'authenticated users can read their own ranking preference'
+);
+select extensions.ok(
+  not has_function_privilege('anon', 'public.get_my_guild_ranking_preference(uuid)', 'EXECUTE'),
+  'anonymous users cannot read ranking preferences'
 );
 select extensions.ok(
   (select g1.opted_in and not g2.opted_in
@@ -288,6 +348,11 @@ select extensions.throws_ok(
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000003004';
 set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003004","role":"authenticated"}';
 select extensions.throws_ok(
+  $$select public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')$$,
+  'P0001', 'Active guild membership required',
+  'a non-member cannot read ranking preference status'
+);
+select extensions.throws_ok(
   $$select * from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001')$$,
   'P0001', 'Active opted-in guild membership required',
   'a non-member cannot read the ranking'
@@ -331,6 +396,11 @@ select extensions.is(
   public.leave_guild('50000000-0000-0000-0000-000000003001'),
   true,
   'a participant can leave the guild'
+);
+select extensions.throws_ok(
+  $$select public.get_my_guild_ranking_preference('50000000-0000-0000-0000-000000003001')$$,
+  'P0001', 'Active guild membership required',
+  'a former member cannot read ranking preference status'
 );
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000003001';
