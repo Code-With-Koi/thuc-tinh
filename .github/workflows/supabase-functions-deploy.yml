@@ -14,10 +14,7 @@ on:
       confirm_shared_project_deploy:
         description: Confirm that stg updates the shared production project
         required: true
-        type: choice
-        options:
-          - no
-          - yes
+        type: boolean
 
 permissions:
   contents: read
@@ -74,7 +71,7 @@ jobs:
             exit 1
           fi
 
-          if [[ "$CONFIRM_SHARED_PROJECT_DEPLOY" != "yes" ]]; then
+          if [[ "$CONFIRM_SHARED_PROJECT_DEPLOY" != "true" ]]; then
             echo "::error::Confirm that stg deploys to the shared production project."
             exit 1
           fi

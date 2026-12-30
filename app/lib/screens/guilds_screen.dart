@@ -248,7 +248,7 @@ class _GuildsScreenState extends State<GuildsScreen> {
                         children: [
                           const AppCard(
                             child: Text(
-                              'Chia sẻ tiến trình nhóm ở dạng tổng hợp. Không hiển thị tên thật, vị trí, dữ liệu sức khỏe hay hoạt động của từng người.',
+                              'Tiến trình nhóm chỉ hiển thị dưới dạng tổng hợp, không có tên thật, vị trí, dữ liệu sức khỏe hay hoạt động từng người. Ở nhóm ít thành viên, số tổng hợp vẫn có thể khiến người khác đoán hoạt động cá nhân. Tham gia là tự nguyện; bạn có thể không gửi yêu cầu.',
                             ),
                           ),
                           const SizedBox(height: AppTokens.space5),
