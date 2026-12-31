@@ -31,7 +31,7 @@ Tạo bầu không khí khoa học viễn tưởng nhất quán cho toàn bộ M
 - **AC3:** Khi chuyển động được bật, hiệu ứng chậm, giới hạn và không làm giảm khả năng đọc; khi Reduce Motion bật, có trạng thái tĩnh hoặc chuyển tiếp tối thiểu theo tùy chọn hệ thống.
 - **AC4:** Animation dừng/giảm khi ứng dụng không active hoặc màn hình không hiển thị; khởi động/chuyển màn hình không nháy màu hoặc tạo khung nền sai theme.
 - **AC5:** Widget tests bao phủ theme sáng/tối, Reduce Motion, kích thước 320 logical px, cỡ chữ lớn và trạng thái loading/error/empty đại diện; không phát sinh exception/layout overflow.
-- **AC6:** Kiểm tra trực quan trên Android emulator/thiết bị cho toàn bộ phạm vi; đánh giá độ đọc, safe area, pin/nhiệt và độ mượt trên thiết bị mục tiêu. Không tuyên bố hoàn tất chỉ từ unit/widget tests.
+- **AC6:** Kiểm tra trực quan trên Android emulator/thiết bị cho toàn bộ phạm vi; đánh giá độ đọc, safe area, pin/nhiệt và độ mượt trên thiết bị mục tiêu. Baseline performance là máy Android vật lý 60 Hz thuộc nhóm cấu hình thấp nhất còn hỗ trợ MVP; ghi model, phiên bản Android, RAM và refresh rate thực tế trước khi đo. Chạy ba lượt frame-pacing trên profile build: frame chậm hơn `16,7 ms` không quá `1%`, không có chuỗi từ ba frame chậm liên tiếp. Trên release build, so sánh motion bật với Reduce Motion trong hai lượt 30 phút ở điều kiện màn hình, độ sáng và mạng tương đương: mức hao pin thêm không quá 2 điểm phần trăm và thermal status không vượt `LIGHT`. Chỉ chấp nhận frame metrics/timestamps hợp lệ; widget tests, emulator và snapshot nhiệt ngắn không đủ để kết luận đạt pin/nhiệt. Xác minh iOS là riêng biệt; không suy rộng kết quả Android sang iOS.
 - **AC7:** Dialog sau completion tiếp tục trình bày kết quả XP/cấp do server trả về; chỉ liệt kê unlock tính năng khi có sự kiện từ hợp đồng server được duyệt, không suy luận sự kiện từ cấp ở client.
 - **AC8:** Không thay schema/API, không thêm dependency, không thay nội dung truyện/nhiệm vụ và không thay tính toán XP/cấp/chỉ số nếu chưa có phê duyệt riêng.
 
@@ -43,10 +43,15 @@ Tạo bầu không khí khoa học viễn tưởng nhất quán cho toàn bộ M
 
 ## Câu hỏi còn mở
 - Đề xuất payload unlock tính năng nằm trong `plan.md` nhưng chưa được duyệt; AC7 cho feature unlock chỉ được triển khai sau phê duyệt API/schema riêng. Điều này không chặn phần nền và popup level/story thuộc phạm vi 007.
-- Cần thống nhất thiết bị Android tối thiểu để đo hiệu năng animation; iOS cần xác minh riêng trên thiết bị/macOS-capable CI.
+- iOS cần xác minh riêng trên thiết bị/macOS-capable CI; baseline Android đã được chốt trong amendment dưới đây.
 
 ## Hạn chế đã biết
 - Appllama MCP hiện không khả dụng trong phiên; không thể thực hiện nghiên cứu màn hình tham khảo trực tiếp.
 
 ## Amendment đã duyệt — palette xanh dương
 - Nền Hệ thống tiếp tục lấy màu từ theme semantic, nay kế thừa palette xanh dương toàn app của `005`; không đổi motion, lifecycle hoặc hành vi nền.
+
+## Amendment đã duyệt — baseline performance
+- Baseline đo là máy Android vật lý 60 Hz thuộc nhóm cấu hình thấp nhất còn hỗ trợ MVP. Trước khi đo, phải ghi model cụ thể, phiên bản Android, RAM và refresh rate; danh tính máy thực tế hiện vẫn là artifact cần bổ sung.
+- Frame pacing được đo ba lượt trên profile build: frame dài hơn `16,7 ms` tối đa `1%`, không có chuỗi từ ba frame chậm liên tiếp. Pin/nhiệt được so sánh trên release build bằng A/B 30 phút motion bật và Reduce Motion, với điều kiện màn hình/độ sáng/mạng tương đương; pin hao thêm tối đa 2 điểm phần trăm, thermal status tối đa `LIGHT`.
+- Chỉ dùng frame evidence có timestamp/metrics hợp lệ. Emulator hiện tại và snapshot nhiệt ngắn không thể chứng minh tiêu chí pin/nhiệt trên thiết bị mục tiêu; iOS cần xác minh riêng.

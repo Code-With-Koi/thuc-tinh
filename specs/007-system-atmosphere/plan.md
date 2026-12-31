@@ -25,7 +25,10 @@ Phụ thuộc: `005` đã duyệt; giữ hành vi theo `001`–`006`.
 - Widget tests cho các màn hình đại diện và dialog: nền không che trạng thái loading/error/empty; unlock không được suy diễn khi payload không có.
 - Chạy `flutter test` và analyzer trong `app/`; build Android debug.
 - Kiểm tra trực quan trên emulator/thiết bị cho cả 7 màn hình, theme sáng/tối, Reduce Motion, back/navigation và trạng thái dữ liệu.
-- Đo/quan sát frame pacing, tải CPU/pin và tránh hiệu ứng nền tiếp tục chạy khi app ở background; ghi rõ giới hạn thiết bị nếu không đo được.
+- Ghi lại model chính xác, phiên bản Android, RAM và refresh rate của máy Android vật lý trước khi chạy phép đo; baseline là thiết bị 60 Hz thuộc nhóm cấu hình thấp nhất còn hỗ trợ MVP. Nếu chưa xác định được model/cấu hình thực tế, chưa bắt đầu và không báo cáo hiệu năng đạt.
+- Frame pacing: dùng profile build và nguồn có frame timestamp/metrics đáng tin cậy; chạy ba lượt với cùng kịch bản trên màn hình trong phạm vi. Ở 60 Hz, mỗi lượt phải có tối đa `1%` frame dài hơn `16,7 ms` và không được có ba frame chậm liên tiếp. Lưu artifact/log từng lượt; widget tests, emulator hoặc block `gfxinfo` bất nhất không phải bằng chứng pass.
+- Pin/nhiệt: dùng release build trên cùng thiết bị; so sánh motion bật với Reduce Motion, mỗi chế độ 30 phút, trong điều kiện màn hình, độ sáng, mạng và kịch bản tương đương. Mức hao pin của motion bật không vượt Reduce Motion quá 2 điểm phần trăm; thermal status không vượt `LIGHT` trong phép đo. Ghi số đo và nguồn thu thập cho cả hai lượt; snapshot nhiệt đơn lẻ không đủ kết luận.
+- Kiểm tra riêng rằng hiệu ứng nền dừng khi app/màn hình không hiển thị. Emulator có thể hỗ trợ thử frame pacing nhưng không thay phép đo pin/nhiệt trên thiết bị vật lý; kết quả Android không đại diện cho iOS.
 
 ## Điều kiện nghiệm thu
 - Không chuyển trạng thái spec/plan sang `Đã duyệt` hoặc đánh dấu task hoàn tất nếu chưa có người chủ dự án duyệt.
