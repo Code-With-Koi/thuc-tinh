@@ -7,3 +7,8 @@
 - [x] T6 mobile: thêm widget/layout tests cho themes, states, accessibility và constraints (AC4-AC6)
 - [ ] T7 mobile: chạy analyzer/tests và xác minh trực quan trên emulator/thiết bị (AC6-AC7)
 - [ ] T8 qa-safety: đối chiếu AC 005 và các AC liên quan; chỉ báo lỗi, không sửa code sản phẩm (AC1-AC9)
+
+## Amendment palette xanh — đã duyệt
+- [x] T9 main session: chủ dự án duyệt thay palette vàng/nâu bằng palette xanh dương semantic toàn app (AC1, AC5)
+- [x] T10 mobile: cập nhật theme sáng/tối và kiểm tra contrast của text/CTA/viền trên các màn MVP, không đổi màu semantic (AC1, AC5)
+- [x] T11 mobile: thêm regression tests cho palette sáng/tối và chạy test/analyzer liên quan; full suite `95/95` pass, analyzer không có errors (AC1, AC5-AC6)

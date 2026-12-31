@@ -147,6 +147,7 @@ void main() {
     completer.complete([_quizQuest()]);
     await tester.pumpAndSettle();
     expect(find.text('Giải câu đố logic'), findsOneWidget);
+    expect(find.byKey(const ValueKey('system-artwork-quest')), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 

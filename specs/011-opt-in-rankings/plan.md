@@ -1,5 +1,5 @@
 # Plan 011 - Xếp hạng tự nguyện trong nhóm
-Trạng thái: Contract schema/API/RLS đã duyệt; T5 UI/service/model và các finding QA Android/local đã được xử lý; chủ dự án báo iOS build thành công, nhưng QA runtime/visual-flow iOS và full-motion review còn pending.
+Trạng thái: Contract schema/API/RLS đã duyệt; T5/T6 hoàn tất trong phạm vi local đã duyệt, gồm QA runtime/visual-flow iOS; chủ dự án báo iOS build thành công. T7 còn pending full-motion review và đo hiệu năng release.
 Phụ thuộc: `010 T7`, `011 T3` và `009 T9` (iOS build được chủ dự án báo đạt); guild contract `010` và age attestation `001`.
 
 ## Contract schema, API và RLS đã duyệt
@@ -15,7 +15,7 @@ Phụ thuộc: `010 T7`, `011 T3` và `009 T9` (iOS build được chủ dự á
 ## Kiểm thử và xác minh
 - pgTAP cho membership/RLS, nhiều guild với opt-in độc lập, opt-in/out/reset, giả mạo score, current UTC window, leave/delete và tie-break.
 - Flutter tests cho disclosure, tham gia/ẩn, loading/empty/error, text scale và màn hình hẹp.
-- Kiểm chứng ngày 2026-12-30: pgTAP full suite 14 tệp/363 assertions (ranking 52/52), gồm ba ca thiếu age attestation; Flutter full suite 85/85, guild widget/model suites 25/25 tổng cộng, ranking-specific 8/8 (5 widget, 3 model); schema lint `public,private` sạch; analyzer không lỗi (9 info-level); Android debug APK build đạt. Test opt-out ẩn board khi request còn pending và disclosure cảnh báo suy luận trong nhóm nhỏ. Android emulator local đã được xem ở hai theme cho disclosure/opt-in, bảng opted-in, opt-out và trạng thái sau khi mở lại; không thấy clipping/contrast issue ở các trạng thái này. Chủ dự án báo iOS build thành công ngày 2026-12-30, nhưng chưa có iOS runtime/visual-flow evidence; chưa quay/rà full-motion frame-by-frame hoặc đo fps release. Appllama MCP không khả dụng.
+- Kiểm chứng ngày 2026-12-30 và cập nhật trong phiên này: pgTAP full suite 14 tệp/363 assertions (ranking 52/52), gồm ba ca thiếu age attestation; Flutter full suite 85/85 ở lần xác minh trước, guild widget/model suites 33/33 ở lần chạy hiện tại, ranking-specific 8/8 (5 widget, 3 model); schema lint `public,private` sạch; analyzer không lỗi (9 info-level); Android debug APK build đạt. Android emulator local đã được xem ở hai theme cho disclosure/opt-in, bảng opted-in, opt-out và mở lại; iPhone 17 Pro đã được xem trực tiếp trạng thái mặc định/disclosure, bảng opted-in với payload server và opt-out. DB local read-only xác nhận preference cuối `false`; không thấy clipping. Chưa quay/rà full-motion frame-by-frame hoặc đo fps release. Appllama MCP không khả dụng.
 - QA safety xem tác động so sánh xã hội, áp lực và khả năng ẩn/rời.
 
 ## Điều kiện nghiệm thu
@@ -25,4 +25,4 @@ Phụ thuộc: `010 T7`, `011 T3` và `009 T9` (iOS build được chủ dự á
 ## Đề xuất UI Nháp
 - Chỉ thiết kế luồng opt-in/disclosure, bảng nhóm, opt-out và empty/error states; phụ thuộc navigation và quyền membership của `010`.
 - Chỉ dùng nhãn kỳ/điểm/hạng phù hợp với tie-break và quest eligibility đã chốt; không tạo thứ hạng mẫu ở client. UI không bổ sung API/schema ngoài RPC trạng thái preference đã duyệt riêng ở trên.
-- Áp dụng UI library theo amendment `009` đã duyệt; chủ dự án báo iOS build của `009 T9` thành công. QA runtime/visual-flow trên iOS vẫn cần thực hiện; không thêm API/schema ngoài RPC trạng thái preference đã duyệt riêng.
+- Áp dụng UI library theo amendment `009` đã duyệt; chủ dự án báo iOS build của `009 T9` thành công. QA runtime/visual-flow iOS đã được thực hiện cho trạng thái opted-out, opted-in và opt-out; không thêm API/schema ngoài RPC preference đã duyệt riêng. Full-motion review và fps release vẫn pending.

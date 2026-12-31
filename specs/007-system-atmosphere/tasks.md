@@ -8,3 +8,7 @@
 - [ ] T7 mobile/main session: widget test xác nhận AuthCheck hiển thị loading rồi đưa người chưa đăng nhập tới Login; Onboarding đi qua khảo sát/chức nghiệp ở 320 px và cỡ chữ 1,8× không overflow. Trên emulator trước đó đã xem Login sáng/tối và Status, Quests, Stories, Settings ở cả hai theme; hiện không tạo tài khoản/hồ sơ mới để vào Onboarding nên chưa xem trực tiếp AuthCheck/Onboarding hoặc painter mới trên hai màn này. Chưa quay/đo full-motion/frame pacing; pin/nhiệt emulator chỉ là snapshot, cần tiếp tục xác minh AC6 trên thiết bị mục tiêu (AC6)
 - [ ] T8 main session: duyệt hoặc hoãn contract unlock tính năng đề xuất trong `plan.md`; không đổi RPC/schema trước khi có quyết định cụ thể (AC7-AC8)
 - [ ] T9 backend/mobile (chỉ khi T8 được duyệt): triển khai catalog/event payload server và dialog cho feature unlock theo contract được duyệt (AC7-AC8)
+
+## Amendment palette xanh — đã duyệt
+- [x] T10 main session: chủ dự án duyệt kế thừa palette xanh toàn app từ `005`; nền Hệ thống không đổi behavior (AC1, AC3-AC4)
+- [x] T11 mobile: kiểm tra nền Hệ thống với palette semantic mới ở light/dark và Reduce Motion qua regression tests; full suite `95/95` pass (AC1-AC5)

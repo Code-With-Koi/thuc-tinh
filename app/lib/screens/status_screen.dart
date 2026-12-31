@@ -13,6 +13,7 @@ import '../ui/core/widgets/app_primary_button.dart';
 import '../ui/core/widgets/app_section_header.dart';
 import '../ui/core/widgets/app_stat_card.dart';
 import '../ui/core/widgets/app_system_title.dart';
+import '../ui/core/widgets/system_artwork.dart';
 import '../ui/core/widgets/system_atmosphere_background.dart';
 import 'login_screen.dart';
 import 'quests_screen.dart';
@@ -188,86 +189,69 @@ class _StatusScreenState extends State<StatusScreen> {
                 children: [
                   // Character Header Card
                   AppCard(
+                    padding: EdgeInsets.zero,
                     borderColor: colors.primary,
                     hudFrame: true,
                     child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                        Text(
-                          'HỒ SƠ NHÂN VẬT',
-                          style: context.appText.labelSmall?.copyWith(
-                            color: colors.primary,
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: AppTokens.space3),
-                        Icon(
-                          CharacterClassIcons.forClass(
+                        SystemArtwork(
+                          kind: SystemArtworkKind.character,
+                          icon: CharacterClassIcons.forClass(
                             _currentProfile.characterClass,
                           ),
-                          size: 56,
-                          color: colors.primary,
+                          eyebrow: 'Hồ sơ / Nhân vật',
+                          title: _currentProfile.nickname,
+                          detail:
+                              '${_currentProfile.classNameVietnamese} · Cấp ${_currentProfile.level}',
                         ),
-                        const SizedBox(height: AppTokens.space3),
-                        Text(
-                          _currentProfile.nickname,
-                          textAlign: TextAlign.center,
-                          style: context.appText.headlineSmall?.copyWith(
-                            color: colors.onSurface,
-                            fontWeight: FontWeight.w700,
-                          ),
-                        ),
-                        const SizedBox(height: AppTokens.space1),
-                        Text(
-                          'Chức nghiệp: ${_currentProfile.classNameVietnamese}',
-                          style: context.appText.bodyMedium?.copyWith(
-                            color: colors.onSurfaceVariant,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        const SizedBox(height: AppTokens.space4),
-
-                        // Level & XP Bar
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: AppTokens.space3,
-                          runSpacing: AppTokens.space1,
-                          children: [
-                            Text(
-                              'Cấp ${_currentProfile.level}',
-                              style: context.appText.titleSmall?.copyWith(
-                                color: colors.primary,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                            Text(
-                              '${_currentProfile.xp} / 100 XP',
-                              style: context.appText.bodyMedium?.copyWith(
-                                color: colors.onSurfaceVariant,
-                                fontFeatures: const [
-                                  FontFeature.tabularFigures(),
+                        Padding(
+                          padding: const EdgeInsets.all(AppTokens.space4),
+                          child: Column(
+                            children: [
+                              Wrap(
+                                alignment: WrapAlignment.spaceBetween,
+                                crossAxisAlignment: WrapCrossAlignment.center,
+                                spacing: AppTokens.space3,
+                                runSpacing: AppTokens.space1,
+                                children: [
+                                  Text(
+                                    'Cấp ${_currentProfile.level}',
+                                    style: context.appText.titleSmall?.copyWith(
+                                      color: colors.primary,
+                                      fontWeight: FontWeight.w700,
+                                    ),
+                                  ),
+                                  Text(
+                                    '${_currentProfile.xp} / 100 XP',
+                                    style: context.appText.bodyMedium?.copyWith(
+                                      color: colors.onSurfaceVariant,
+                                      fontFeatures: const [
+                                        FontFeature.tabularFigures(),
+                                      ],
+                                    ),
+                                  ),
                                 ],
                               ),
-                            ),
-                          ],
-                        ),
-                        const SizedBox(height: AppTokens.space2),
-                        Semantics(
-                          label: 'Tiến trình kinh nghiệm',
-                          value: '${_currentProfile.xp} trên 100 XP',
-                          child: ClipRRect(
-                            borderRadius: BorderRadius.circular(
-                              AppTokens.radiusInput,
-                            ),
-                            child: LinearProgressIndicator(
-                              value: (_currentProfile.xp / 100.0)
-                                  .clamp(0, 1)
-                                  .toDouble(),
-                              backgroundColor: colors.surface,
-                              color: colors.primary,
-                              minHeight: 8,
-                            ),
+                              const SizedBox(height: AppTokens.space2),
+                              Semantics(
+                                label: 'Tiến trình kinh nghiệm',
+                                value: '${_currentProfile.xp} trên 100 XP',
+                                child: ClipRRect(
+                                  borderRadius: BorderRadius.circular(
+                                    AppTokens.radiusInput,
+                                  ),
+                                  child: LinearProgressIndicator(
+                                    value: (_currentProfile.xp / 100.0)
+                                        .clamp(0, 1)
+                                        .toDouble(),
+                                    backgroundColor: colors.surface,
+                                    color: colors.primary,
+                                    minHeight: 8,
+                                  ),
+                                ),
+                              ),
+                            ],
                           ),
                         ),
                       ],

@@ -77,6 +77,10 @@ void main() {
       expect(find.text('Phân đoạn 1'), findsOneWidget);
       expect(find.text('Phân đoạn 2'), findsOneWidget);
       expect(find.text('Mở khóa ở cấp 2'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('system-artwork-archive')),
+        findsOneWidget,
+      );
 
       final lockedTile = tester.widget<ListTile>(
         find.ancestor(
@@ -98,6 +102,42 @@ void main() {
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 350));
       expect(find.text('Nội dung đã mở'), findsOneWidget);
+    });
+
+    testWidgets('keeps the archive heading clear of its HUD illustration', (
+      tester,
+    ) async {
+      tester.view.devicePixelRatio = 1;
+      tester.view.physicalSize = const Size(360, 800);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.view.resetPhysicalSize);
+
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) =>
+              FBasicTheme(data: AppTheme.foruiLight, child: child!),
+          home: StoriesScreen(
+            storyService: _FakeStoryService([
+              _story(segment: 1, unlocked: true),
+            ]),
+          ),
+        ),
+      );
+      await tester.pump();
+
+      final artworkRect = tester.getRect(
+        find.byKey(const ValueKey('system-artwork-archive')),
+      );
+      final headingRect = tester.getRect(
+        find.text('Các phân đoạn đã ghi nhận'),
+      );
+
+      expect(
+        headingRect.right - artworkRect.left,
+        lessThanOrEqualTo(artworkRect.width * 0.62),
+      );
+      expect(tester.takeException(), isNull);
     });
   });
 }

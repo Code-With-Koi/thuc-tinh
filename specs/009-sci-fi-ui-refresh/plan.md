@@ -3,7 +3,7 @@ Trạng thái: Đã duyệt
 Phụ thuộc: `005`, `007`, `008` và hợp đồng hành vi `001`–`006`; không thay thế QA còn pending của các spec đó.
 
 ## Hướng triển khai
-- Trước khi sửa code, đối chiếu component/theme hiện tại với AC `005`; giữ token và accent amber, dùng Forui/Phosphor theo amendment đã duyệt.
+- Đối chiếu component/theme với AC `005`; dùng palette xanh semantic đã duyệt, Forui/Phosphor và tokens hiện có.
 - Xác định ngôn ngữ thị giác cụ thể cho HUD, card, trạng thái tiến trình và nhãn kỹ thuật; dùng các surface/color semantic sẵn có, tránh lạm dụng glass/gradient/glow.
 - Tạo hoặc mở rộng shared widgets trong `app/lib/ui/core/` chỉ khi nhiều màn hình cùng cần; widget nhận dữ liệu/callback, không gọi service.
 - Áp dụng theo nhóm: AuthCheck/Login/Onboarding; Status; Quests; Stories; Settings. Giữ nguyên điều hướng, callback, service và dữ liệu.
@@ -27,3 +27,7 @@ Phụ thuộc: `005`, `007`, `008` và hợp đồng hành vi `001`–`006`; kh�
 - Sau xác minh, thay shared widgets và icon trên bảy màn MVP theo từng lát cắt; giữ native/platform controls, hành vi, nội dung, API/schema và hiệu ứng `007`/`008` đúng phạm vi.
 - Chỉ dùng cùng hệ thống cho màn hình `010`–`012` sau khi từng spec chức năng và contract được duyệt riêng.
 - Bắt buộc test cửa sổ rộng/hẹp, 320 logical px, text scale lớn, bàn phím, hai theme, Reduce Motion, analyzer, Flutter tests, Android build và QA emulator. Rà tương thích iOS; chỉ chạy iOS build trên macOS/CI phù hợp.
+
+## Amendment đã duyệt — palette xanh và artwork gốc
+- Chủ dự án duyệt ngày 2026-12-30 palette xanh dương cho toàn app, cùng minh họa vector gốc bằng Flutter `CustomPainter` chỉ ở `Status`, `Quests` và `Stories`.
+- Triển khai minh họa theo dữ liệu/callback hiện có; không thêm asset mạng, font, dependency, animation hoặc thay đổi gameplay/API/schema. Kiểm thử theme, contrast, semantics, 320px/text scale và trạng thái đại diện.

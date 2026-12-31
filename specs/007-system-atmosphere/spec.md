@@ -12,7 +12,7 @@ Tạo bầu không khí khoa học viễn tưởng nhất quán cho toàn bộ M
 ## Phạm vi
 - Nền dùng chung cho các màn hình MVP: `AuthCheckScreen`, `LoginScreen`, `OnboardingScreen`, `StatusScreen`, `QuestsScreen`, `StoriesScreen`, `SettingsScreen`.
 - Phối hợp các lớp HUD/vector chuyển động chậm với chiều sâu không gian thưa (ví dụ điểm sao/parallax nhẹ); không yêu cầu cảnh 3D.
-- Giữ theme, tokens, màu xanh đậm và hổ phách của `005`; nội dung và điều khiển vẫn ở foreground có bề mặt/độ tương phản phù hợp.
+- Giữ semantic theme/tokens của `005` với palette xanh dương theo amendment đã duyệt; nội dung và điều khiển vẫn ở foreground có bề mặt/độ tương phản phù hợp.
 - Hỗ trợ hiển thị thông báo unlock do server xác nhận; không tự suy diễn unlock tính năng từ XP/cấp ở client.
 - Giữ nguyên nghiệp vụ, nội dung nhiệm vụ/truyện và hợp đồng hiện có nếu không có phê duyệt riêng.
 
@@ -47,3 +47,6 @@ Tạo bầu không khí khoa học viễn tưởng nhất quán cho toàn bộ M
 
 ## Hạn chế đã biết
 - Appllama MCP hiện không khả dụng trong phiên; không thể thực hiện nghiên cứu màn hình tham khảo trực tiếp.
+
+## Amendment đã duyệt — palette xanh dương
+- Nền Hệ thống tiếp tục lấy màu từ theme semantic, nay kế thừa palette xanh dương toàn app của `005`; không đổi motion, lifecycle hoặc hành vi nền.

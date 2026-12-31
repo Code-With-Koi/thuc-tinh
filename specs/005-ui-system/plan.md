@@ -28,3 +28,7 @@ Phụ thuộc: `001`–`004` đã duyệt; giữ hành vi theo spec tương ứn
 ## Hạn chế đã biết
 - Appllama MCP không khả dụng trong môi trường hiện tại; không thể thực hiện bước nghiên cứu 10+ màn hình tham khảo của skill. Không sao chép kết quả UI-UX Pro Max không liên quan mobile app.
 - AC1 của `004` về fallback nhiệm vụ đi bộ khi không có quyền vẫn là khoảng trống nghiệp vụ; không tự đổi backend hoặc hợp đồng API trong feature giao diện.
+
+## Amendment đã duyệt — palette xanh dương toàn app
+- Áp dụng swatch sáng/tối đã ghi trong `spec.md` qua semantic `ColorScheme`; màu thương hiệu amber/brown được gỡ khỏi CTA và readout, màu semantic lỗi/thành công giữ nguyên.
+- Kiểm tra contrast của chữ, CTA, viền và trạng thái trên cả hai theme; không thêm dependency hoặc thay reminder/service/API.

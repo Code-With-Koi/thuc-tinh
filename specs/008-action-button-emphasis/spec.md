@@ -2,7 +2,7 @@
 Trạng thái: Đã duyệt
 
 ## Mục tiêu
-Làm rõ CTA chính bằng một vệt hổ phách chuyển động nhẹ quanh viền, nhất quán với hệ thống màu và không làm gián đoạn thao tác.
+Làm rõ CTA chính bằng một vệt xanh primary chuyển động nhẹ quanh viền, nhất quán với palette xanh semantic và không làm gián đoạn thao tác.
 
 ## Câu chuyện người dùng
 - Là người chơi, tôi muốn nhận ra hành động tiếp theo quan trọng trên các màn hình chính mà không phải tìm giữa nhiều nút.
@@ -15,7 +15,7 @@ Làm rõ CTA chính bằng một vệt hổ phách chuyển động nhẹ quanh 
 
 ## Quy tắc
 1. Đây là ngoại lệ hẹp, được duyệt riêng, cho quy tắc không hiệu ứng trang trí ở spec `005`; không mở rộng sang CTA hoặc màn hình khác.
-2. Dùng một vệt hổ phách chạy chậm quanh đường viền có cùng hình dạng với nút; không thêm ánh sáng/glow, không đổi kích thước, vị trí hoặc màu nền nút.
+2. Dùng một vệt xanh primary theo theme chạy chậm quanh đường viền có cùng hình dạng với nút; không thêm ánh sáng/glow, không đổi kích thước, vị trí hoặc màu nền nút.
 3. Chuyển động chỉ chạy khi CTA khả dụng, màn hình/app active, `TickerMode` bật và Reduce Motion tắt. Khi nút disabled/loading hoặc Reduce Motion bật, hiển thị viền tĩnh tương đương.
 4. Lấy màu từ theme/tokens hiện có; không làm giảm tương phản chữ, trạng thái focus hoặc biểu thị khả dụng chỉ bằng animation/màu.
 5. Giữ semantics, vùng chạm tối thiểu 48 logical pixels và phản hồi nhấn Material; viền không nhận pointer/gesture.
@@ -33,7 +33,10 @@ Làm rõ CTA chính bằng một vệt hổ phách chuyển động nhẹ quanh 
 ## Ngoài phạm vi
 - Thay đổi thiết kế hoặc thứ bậc các nút ngoài ba CTA đã nêu.
 - Chuyển động liên tục trên mọi `AppPrimaryButton`, nút nhiệm vụ, nút quiz hoặc trạng thái retry.
-- Glow, nhấp nháy nhanh, âm thanh/rung, hoặc thay đổi màu thương hiệu.
+- Glow, nhấp nháy nhanh, âm thanh/rung, hoặc thay đổi palette ngoài amendment xanh đã duyệt.
 
 ## Câu hỏi còn mở
 - Không có trong bản Nháp; nội dung chỉ được triển khai sau khi spec và plan được người chủ dự án duyệt.
+
+## Amendment đã duyệt — màu CTA xanh dương
+- Vệt nhấn CTA kế thừa màu primary xanh từ theme semantic mới thay cho amber; giữ nguyên phạm vi ba CTA, timing, Reduce Motion, lifecycle và behavior.

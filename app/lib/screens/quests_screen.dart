@@ -10,9 +10,9 @@ import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_loading_view.dart';
 import '../ui/core/widgets/app_page_content.dart';
 import '../ui/core/widgets/app_primary_button.dart';
-import '../ui/core/widgets/app_section_header.dart';
 import '../ui/core/widgets/app_state_view.dart';
 import '../ui/core/widgets/app_system_title.dart';
+import '../ui/core/widgets/system_artwork.dart';
 import '../ui/core/widgets/system_atmosphere_background.dart';
 
 class QuestsScreen extends StatefulWidget {
@@ -224,18 +224,24 @@ class _QuestsScreenState extends State<QuestsScreen> {
                         itemCount: _quests.length + 1,
                         itemBuilder: (context, index) {
                           if (index == 0) {
-                            return const AppPageContent(
+                            return AppPageContent(
                               padding: EdgeInsets.fromLTRB(
                                 AppTokens.space4,
                                 AppTokens.space3,
                                 AppTokens.space4,
                                 AppTokens.space2,
                               ),
-                              child: AppSectionHeader(
-                                eyebrow: 'NHIỆM VỤ / HÔM NAY',
-                                title: 'Lệnh được giao',
-                                description:
-                                    'Hoàn thành theo nhịp phù hợp với bạn.',
+                              child: AppCard(
+                                padding: EdgeInsets.zero,
+                                hudFrame: true,
+                                child: SystemArtwork(
+                                  kind: SystemArtworkKind.quest,
+                                  icon: AppIcons.checklist,
+                                  eyebrow: 'Nhiệm vụ / Hôm nay',
+                                  title: 'Lệnh được giao',
+                                  detail:
+                                      'Hoàn thành theo nhịp phù hợp với bạn.',
+                                ),
                               ),
                             );
                           }

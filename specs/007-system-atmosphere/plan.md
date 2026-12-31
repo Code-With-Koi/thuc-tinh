@@ -31,3 +31,7 @@ Phụ thuộc: `005` đã duyệt; giữ hành vi theo `001`–`006`.
 - Không chuyển trạng thái spec/plan sang `Đã duyệt` hoặc đánh dấu task hoàn tất nếu chưa có người chủ dự án duyệt.
 - Không thêm dependency/schema/API trong phạm vi này nếu chưa có phê duyệt cụ thể.
 - Appllama MCP không khả dụng thì phải ghi rõ giới hạn, không tuyên bố đã nghiên cứu ứng dụng tham khảo.
+
+## Amendment đã duyệt — palette xanh dương
+- Nền HUD tiếp tục đọc `ColorScheme` hiện hành và tự thích ứng light/dark theo palette xanh mới; giữ nguyên painter, animation và Reduce Motion behavior.
+- Không thêm asset/dependency hoặc thay contract unlock.

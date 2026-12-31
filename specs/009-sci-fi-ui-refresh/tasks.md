@@ -8,7 +8,8 @@
   - Audit một phần source/content và các màn đã xem: chưa thấy nội dung cấm rõ ràng; ghi nhận hai điểm cần QA safety xử lý trước khi đóng T6: một số lỗi UI hiển thị trực tiếp `e.toString()` (có thể lộ chi tiết backend/provider), và RPC hiện tại không dùng `survey_activity_level`/`survey_free_minutes` khi chọn nhiệm vụ. Không sửa code sản phẩm trong T12.
 - [ ] T7 main session: chạy test/analyzer/build, kiểm tra trực quan toàn bộ màn hình và cập nhật QA có giới hạn rõ (AC5-AC8)
   - QA trực quan một phần trên Android emulator: Login và Settings đã được xem ở cả hai theme; Status và Quests được kiểm tra light/dark; Stories và chi tiết phân đoạn được xem ở dark mode. Đã xác nhận cold-start signed-out tự chuyển sang Login, tài khoản test tới Status, Status mở Quests và Back đóng story sheet.
-  - Chưa đạt AC7: chưa xem trực tiếp Onboarding; AuthCheck chỉ xuất hiện thoáng qua khi cold-start; chưa có bằng chứng cả bảy màn ở cả hai theme. Video motion đã ghi nhưng chưa thể xem/soi frame trong môi trường này; chưa đo được 60 fps. Giữ T7 pending.
+  - Đã xem trực tiếp cả ba bước của `OnboardingScreen` ở theme sáng và tối trên emulator bằng tài khoản QA tổng hợp local; chữ, lựa chọn, thẻ lớp và CTA rõ, không thấy cắt nội dung/overflow. Chưa tạo nhân vật hoặc ghi profile.
+  - Chưa đạt AC7: `AuthCheckScreen` chỉ xuất hiện thoáng qua khi cold-start, nên chưa có bằng chứng trực tiếp đầy đủ cho cả bảy màn ở cả hai theme. Video motion đã ghi nhưng chưa thể xem/soi frame trong môi trường này; chưa đo được 60 fps. Giữ T7 pending.
 
 ## Amendment Forui/Phosphor — đã duyệt
 - [x] T8 main session: chủ dự án duyệt đổi component/icon system và nâng Flutter/Dart baseline tương thích (AC1-AC8)
@@ -23,4 +24,13 @@
   - Xác minh: `fvm flutter test` đạt 60/60; `fvm flutter analyze --no-fatal-infos` thành công, không có lỗi/cảnh báo (43 info-level deprecation/style).
 - [ ] T12 main session: QA emulator đầy đủ, motion/performance và cập nhật T6/T7 theo bằng chứng (AC5-AC8)
   - Đã kiểm tra thêm bản release trên emulator: Status và Quests light/dark, Stories/chi tiết dark; kiểm tra điều hướng Status → Quests và Back để đóng story sheet. Không hoàn tất nhiệm vụ hay xóa dữ liệu tài khoản.
-  - T6/T7 được cập nhật theo bằng chứng ở trên; T12 vẫn pending vì Onboarding chưa được xem an toàn trong phiên đã đăng nhập, video chưa được rà frame-by-frame và không thu được số đo hiệu năng hợp lệ (`gfxinfo` rỗng; `ffprobe`/trình xem video không có trong môi trường).
+  - Đã xem trực tiếp cả ba bước Onboarding ở hai theme bằng tài khoản QA local thứ hai; không tạo nhân vật/profile. T12 vẫn pending vì video chưa được rà frame-by-frame và không thu được số đo hiệu năng hợp lệ (`gfxinfo` rỗng; `ffprobe`/trình xem video không có trong môi trường).
+
+## Amendment palette xanh và artwork gốc — đã duyệt
+- [x] T13 main session: chủ dự án duyệt palette xanh semantic toàn app và minh họa vector gốc bằng Flutter `CustomPainter` cho `Status`, `Quests`, `Stories` (AC1-AC3, AC8)
+- [x] T14 mobile: tạo minh họa gốc và làm giàu HUD/visual hierarchy ba màn gameplay, chỉ dùng dữ liệu hiện có, không đổi luồng (AC1-AC4, AC8)
+- [x] T15 mobile: widget/layout tests cho light/dark, contrast, semantics, 320px và text scale lớn; test trạng thái đại diện (AC2, AC4-AC6)
+- [ ] T16 main session: QA trực quan artwork/palette gameplay trên emulator (AC5-AC8)
+  - Đã xem `Status`, `Quests` và `Stories` trên Android emulator với profile QA local ở theme sáng và theme tối; sau khi sửa lỗi tiêu đề archive, `StoriesScreen` không còn giao cắt artwork và test hồi quy ở viewport 360 logical px pass. Ở theme tối, chữ, CTA, card và artwork của ba màn gameplay phân biệt rõ; `SettingsScreen` và `LoginScreen` cũng hiển thị đúng theme tối.
+  - Đã xem cả ba bước `OnboardingScreen` ở cả hai theme trên emulator bằng tài khoản QA tổng hợp chỉ trong Supabase local; không thấy lỗi cắt chữ/overflow, và theme tối giữ tương phản rõ cho văn bản, lựa chọn cùng CTA. Chưa gửi tạo nhân vật, không ghi profile.
+  - T16 vẫn pending: cần bằng chứng trực quan đầy đủ cho cả bảy màn ở cả hai theme; `AuthCheckScreen` chỉ là màn chuyển tiếp ngắn. T6/T7/T12 vẫn pending.

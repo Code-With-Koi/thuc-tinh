@@ -1,5 +1,5 @@
 # 011 - Xếp hạng tự nguyện trong nhóm
-Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; `011 T5` UI/service/model đã triển khai, QA finding về opt-out/disclosure/age gate đã được xử lý và kiểm thử local; chủ dự án báo iOS build thành công, nhưng QA runtime/visual-flow iOS và full-motion review còn pending.
+Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duyệt; `011 T5` UI/service/model và `T6` QA source/tests hoàn tất trong phạm vi local đã duyệt. QA runtime/visual-flow iOS đã xác nhận trạng thái mặc định, opted-in/server board và opt-out; full-motion/performance review của `T7` còn pending.
 
 ## Mục tiêu
 Đề xuất bảng xếp hạng nhẹ, tự nguyện, gắn với mục tiêu đời thực mà không biến dữ liệu cá nhân thành bảng công khai hoặc tạo áp lực duy trì chuỗi ngày.

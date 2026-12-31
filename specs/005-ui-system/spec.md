@@ -19,7 +19,7 @@ Tạo một ngôn ngữ giao diện Flutter nhất quán, native, dễ bảo tr�
 ## Quy tắc
 1. Dùng Material 3 và các widget Flutter native; chỉ được thêm `timezone: ^0.9.4` và `flutter_timezone: ^5.1.1` cho AC4 của `004`, mọi dependency khác cần xin phép.
 2. Tôn trọng theme hệ thống, có theme sáng và tối với semantic `ColorScheme`; màn hình không tự đặt màu nền/màu chữ rải rác.
-3. Giữ nền xanh đậm và dùng hổ phách `#D97706` làm màu nhấn thương hiệu duy nhất; XP/thưởng có thể dùng cùng màu, còn lỗi/thành công dùng màu ngữ nghĩa.
+3. Dùng palette xanh dương/xanh navy theo theme sáng/tối; mọi màn hình lấy màu từ semantic `ColorScheme`, còn lỗi/thành công giữ màu ngữ nghĩa.
 4. Dùng hệ khoảng cách cơ sở 4/8, bán kính nhất quán cho input, card và vùng lớn; icon chrome dùng Material Icons, không dùng emoji làm icon.
 5. Tách UI khỏi truy cập dữ liệu/nghiệp vụ; shared widgets nhận dữ liệu/callback qua tham số và không gọi service.
 6. Các màn hình có thể cuộn phải xử lý bàn phím, safe area và nội dung dài; dùng `LayoutBuilder`/constraints thay cho kích thước cố định. Trên màn hình rộng, giữ bề rộng nội dung dễ đọc.
@@ -49,3 +49,7 @@ Tạo một ngôn ngữ giao diện Flutter nhất quán, native, dễ bảo tr�
 
 ## Hạn chế đã biết
 - Appllama MCP hiện không khả dụng; không thể thực hiện bước nghiên cứu màn hình tham khảo trực tiếp. Không tuyên bố đã hoàn tất nghiên cứu Appllama.
+
+## Amendment đã duyệt — palette xanh dương toàn app
+- Chủ dự án duyệt ngày 2026-12-30 thay nhận diện vàng/nâu bằng palette xanh dương trên toàn app. Theme sáng dùng primary `#174EA6`, on-primary trắng, background `#F4F7FC`, surface trắng và HUD phụ `#0E7490`; theme tối dùng primary `#8FC7FF`, on-primary `#08213D`, background `#071421`, surface `#102238` và HUD phụ `#59D6E8`.
+- Màu ngữ nghĩa lỗi/thành công không bị đổi thành màu thương hiệu. Các swatch phải được kiểm tra contrast trước khi chốt triển khai; không thay hành vi hoặc nội dung.

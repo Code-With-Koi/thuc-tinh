@@ -8,7 +8,6 @@ import 'package:thuc_tinh/models/guild_models.dart';
 import 'package:thuc_tinh/screens/guild_report_screen.dart';
 import 'package:thuc_tinh/screens/guild_overview_screen.dart';
 import 'package:thuc_tinh/screens/guild_ranking_screen.dart';
-import 'package:thuc_tinh/screens/guild_report_screen.dart';
 import 'package:thuc_tinh/screens/guilds_screen.dart';
 import 'package:thuc_tinh/services/guild_service.dart';
 import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
@@ -420,16 +419,16 @@ void main() {
 
       expect(service.submittedReportGuildId, 'opaque-guild-id');
       expect(service.submittedReportReasonCode, 'privacy_concern');
-      expect(service.reportReceiptReads, 1);
-      expect(find.text('Trạng thái: Đã tiếp nhận'), findsOneWidget);
+      expect(service.reportReceiptReads, 0);
+      expect(find.text('Đã tiếp nhận'), findsOneWidget);
       expect(find.text('opaque-report-id'), findsNothing);
 
-      await tester.tap(find.text('Làm mới trạng thái'));
+      await tester.tap(find.text('Cập nhật trạng thái'));
       await tester.pumpAndSettle();
 
       expect(service.requestedReceiptId, 'opaque-report-id');
-      expect(service.reportReceiptReads, 2);
-      expect(find.text('Trạng thái: Đang xem xét'), findsOneWidget);
+      expect(service.reportReceiptReads, 1);
+      expect(find.text('Đang được xem xét'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -444,11 +443,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      _app(GuildReportScreen(membership: _membership(), service: service)),
+      _app(GuildReportScreen(guildId: 'opaque-guild-id', service: service)),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('An toàn'));
+    await tester.tap(find.text('Lo ngại về an toàn'));
     await tester.pump();
     await tester.tap(find.text('Gửi báo cáo'));
     await tester.pumpAndSettle();
@@ -474,31 +473,34 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      _app(GuildReportScreen(membership: _membership(), service: service)),
+      _app(GuildReportScreen(guildId: 'opaque-guild-id', service: service)),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('An toàn'));
+    await tester.tap(find.text('Lo ngại về an toàn'));
     await tester.pump();
     await tester.tap(find.text('Gửi báo cáo'));
     await tester.pumpAndSettle();
 
     expect(service.submittedReportGuildId, 'opaque-guild-id');
-    expect(service.reportReceiptReads, 1);
-    expect(
-      find.text(
-        'Báo cáo đã gửi nhưng chưa tải được biên nhận. Hãy làm mới trạng thái.',
-      ),
-      findsOneWidget,
-    );
+    expect(service.reportReceiptReads, 0);
+    expect(find.text('Đã tiếp nhận'), findsOneWidget);
     expect(find.text('Gửi báo cáo'), findsNothing);
 
+    await tester.tap(find.text('Cập nhật trạng thái'));
+    await tester.pumpAndSettle();
+    expect(service.reportReceiptReads, 1);
+    expect(
+      find.text('Hệ thống chưa thể hoàn tất thao tác. Hãy thử lại sau.'),
+      findsOneWidget,
+    );
+
     service.receiptFailure = null;
-    await tester.tap(find.text('Làm mới trạng thái'));
+    await tester.tap(find.text('Cập nhật trạng thái'));
     await tester.pumpAndSettle();
 
     expect(service.reportReceiptReads, 2);
-    expect(find.text('Trạng thái: Đang xem xét'), findsOneWidget);
+    expect(find.text('Đang được xem xét'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -638,7 +640,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Chấp nhận chuyển quyền'));
+    final acceptTransferButton = find.text('Chấp nhận chuyển quyền');
+    await tester.ensureVisible(acceptTransferButton);
+    await tester.pumpAndSettle();
+    await tester.tap(acceptTransferButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Chấp nhận'));
     await tester.pumpAndSettle();
@@ -774,7 +779,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             GuildReportScreen(
-              membership: _membership(),
+              guildId: 'opaque-guild-id',
               service: _FakeGuildService(),
             ),
             theme: theme,
@@ -830,12 +835,25 @@ class _FakeGuildService implements GuildService {
   int createGuildCalls = 0;
   int submitReportCalls = 0;
   int receiptLookups = 0;
+  int reportReceiptReads = 0;
   int leaveGuildCalls = 0;
   String? reviewedRequestId;
   String? submittedGuildId;
   String? submittedReasonCode;
+  String? submittedReportGuildId;
+  String? submittedReportReasonCode;
+  String? requestedReceiptId;
+  String? leftGuildId;
+  String? acceptedTransferGuildId;
+  String? removedGuildId;
+  String? removedMembershipId;
+  String? removalReasonCode;
+  String? transferGuildId;
+  String? transferTargetMembershipId;
   bool? reviewAccepted;
   bool reportIntakeDisabled = false;
+  Object? reportFailure;
+  Object? receiptFailure;
   int rankingPreferenceCalls = 0;
   int rankingListCalls = 0;
   int optInCalls = 0;
@@ -881,8 +899,16 @@ class _FakeGuildService implements GuildService {
     String guildId,
     String reasonCode,
   ) async {
+    submitReportCalls++;
+    submittedGuildId = guildId;
+    submittedReasonCode = reasonCode;
     submittedReportGuildId = guildId;
     submittedReportReasonCode = reasonCode;
+    if (reportIntakeDisabled) {
+      throw const PostgrestException(
+        message: 'Guild report intake is disabled',
+      );
+    }
     if (reportFailure != null) throw reportFailure!;
     return GuildReportReceipt(
       reportId: 'opaque-report-id',
@@ -893,12 +919,13 @@ class _FakeGuildService implements GuildService {
 
   @override
   Future<GuildReportReceipt> getMyGuildReportReceipt(String reportId) async {
+    receiptLookups++;
     reportReceiptReads++;
     requestedReceiptId = reportId;
     if (receiptFailure != null) throw receiptFailure!;
     return GuildReportReceipt(
       reportId: 'opaque-report-id',
-      status: reportReceiptReads == 1 ? 'received' : 'triaging',
+      status: 'triaging',
       createdAt: DateTime.utc(2026, 12, 30, 12),
       triagedAt: DateTime.utc(2026, 12, 30, 13),
     );
@@ -969,37 +996,6 @@ class _FakeGuildService implements GuildService {
   }
 
   @override
-  Future<GuildReportReceipt> submitGuildReport(
-    String guildId,
-    String reasonCode,
-  ) async {
-    submitReportCalls++;
-    submittedGuildId = guildId;
-    submittedReasonCode = reasonCode;
-    if (reportIntakeDisabled) {
-      throw const PostgrestException(
-        message: 'Guild report intake is disabled',
-      );
-    }
-    return GuildReportReceipt(
-      reportId: 'opaque-report-id',
-      status: 'received',
-      createdAt: DateTime.utc(2026, 12, 30, 3),
-    );
-  }
-
-  @override
-  Future<GuildReportReceipt> getMyGuildReportReceipt(String reportId) async {
-    receiptLookups++;
-    return GuildReportReceipt(
-      reportId: reportId,
-      status: 'triaging',
-      createdAt: DateTime.utc(2026, 12, 30, 3),
-      triagedAt: DateTime.utc(2026, 12, 30, 3, 10),
-    );
-  }
-
-  @override
   Future<List<GuildAdminMember>> listAdminMembers(String guildId) async {
     adminMemberCalls++;
     return adminMembers;
@@ -1027,6 +1023,7 @@ class _FakeGuildService implements GuildService {
   @override
   Future<void> leaveGuild(String guildId) async {
     leaveGuildCalls++;
+    leftGuildId = guildId;
   }
 
   @override
