@@ -6,7 +6,10 @@
 - [x] T5 mobile: hoàn thiện StoriesScreen theo spec/plan 003 đã duyệt, không đổi điều kiện khóa/mở hoặc nội dung (AC3)
 - [x] T6 mobile: thêm widget/layout tests cho themes, states, accessibility và constraints (AC4-AC6)
 - [ ] T7 mobile: chạy analyzer/tests và xác minh trực quan trên emulator/thiết bị (AC6-AC7)
-- [ ] T8 qa-safety: đối chiếu AC 005 và các AC liên quan; chỉ báo lỗi, không sửa code sản phẩm (AC1-AC9)
+  - QA iOS tiếp nối 2026-12-31 trên iPhone 17 Pro: `Status`, `Quests`, `Stories` và `Settings` được xem ở light/dark. Không thấy clipping/overflow rõ trong viewport; không hoàn thành nhiệm vụ, mở truyện, cấp quyền sức khỏe hoặc đổi nhắc việc.
+  - Xác minh lại cùng ngày: `fvm flutter test` đạt 97/97; `fvm flutter analyze --no-fatal-infos` không có lỗi/warning, còn 13 info-level style/deprecation. T7 vẫn pending vì chưa có visual QA đầy đủ mọi màn/luồng theo AC7.
+- [x] T8 qa-safety: đối chiếu AC 005 và các AC liên quan; chỉ báo lỗi, không sửa code sản phẩm (AC1-AC9)
+  - Audit source ngày 2026-12-31: `login_screen.dart`, `onboarding_screen.dart`, `quests_screen.dart`, `stories_screen.dart`, `status_screen.dart` và `settings_screen.dart` đưa exception hoặc `toString()` trực tiếp vào lỗi hiển thị; nội dung provider/backend/platform có thể lộ chi tiết kỹ thuật. Không thấy `print`/`debugPrint`/`log` trong `app/lib`. Đây là finding cần xử lý riêng; không sửa sản phẩm. Phạm vi visual AC7 chưa đủ và tiếp tục thuộc T7.
 
 ## Amendment palette xanh — đã duyệt
 - [x] T9 main session: chủ dự án duyệt thay palette vàng/nâu bằng palette xanh dương semantic toàn app (AC1, AC5)
