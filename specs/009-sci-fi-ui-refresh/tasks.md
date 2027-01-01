@@ -38,6 +38,7 @@
   - Đã xem cả ba bước `OnboardingScreen` ở cả hai theme trên emulator bằng tài khoản QA tổng hợp chỉ trong Supabase local; không thấy lỗi cắt chữ/overflow, và theme tối giữ tương phản rõ cho văn bản, lựa chọn cùng CTA. Chưa gửi tạo nhân vật, không ghi profile.
   - QA iOS tiếp nối 2026-12-31 trên iPhone 17 Pro: `Status`, `Quests`, `Stories` và `Settings` được xem ở light/dark. Không thấy clipping rõ; `Quests`/`Stories` tiếp tục cuộn bên dưới viewport, Settings giữ nguyên trạng thái thiếu quyền sức khỏe và nhắc việc tắt. Không ghi dữ liệu. T16 vẫn pending vì lượt này chưa bao phủ đủ bảy màn/luồng và chưa rà motion frame-by-frame hoặc đo hiệu năng.
   - T16 vẫn pending: cần bằng chứng trực quan đầy đủ cho cả bảy màn ở cả hai theme; `AuthCheckScreen` chỉ là màn chuyển tiếp ngắn. T6 audit safety đã hoàn tất với findings còn mở; T7/T12 vẫn pending.
+  - QA bổ sung 2027-01-01 sau khi cài profile APK trên `vivo V23e`: xem light-theme `Status`, `Quests`, `Stories`, `Settings`, guild overview và Ranking mặc định; không thấy clipping/chồng lấn rõ và không ghi gameplay. `T19` được kiểm tra một phần qua Status/Settings, nhưng chưa rà sao băng frame-by-frame. Ba profile pacing runs đều vượt `1%`; chưa có release A/B 30 phút hoặc thermal sampling liên tục, nên T19 tiếp tục pending.
 
 ## Amendment Status/Settings và motion ambient — đã duyệt 2026-12-31
 - [x] T17 mobile: làm mới Status/Settings theo hierarchy xanh công nghệ, viền liên tục, spacing rõ; đặt xóa tài khoản trong Settings, thêm entry unavailable cho nội dung website, loại nét trang trí dư (AC1-AC5, AC8).
