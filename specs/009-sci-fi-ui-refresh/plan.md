@@ -6,7 +6,7 @@ Phụ thuộc: `005`, `007`, `008` và hợp đồng hành vi `001`–`006`; kh�
 - Đối chiếu component/theme với AC `005`; dùng palette xanh semantic đã duyệt, Forui/Phosphor và tokens hiện có.
 - Xác định ngôn ngữ thị giác cụ thể cho HUD, card, trạng thái tiến trình và nhãn kỹ thuật; dùng các surface/color semantic sẵn có, tránh lạm dụng glass/gradient/glow.
 - Tạo hoặc mở rộng shared widgets trong `app/lib/ui/core/` chỉ khi nhiều màn hình cùng cần; widget nhận dữ liệu/callback, không gọi service.
-- Áp dụng theo nhóm: AuthCheck/Login/Onboarding; Status; Quests; Stories; Settings. Giữ nguyên điều hướng, callback, service và dữ liệu.
+- Áp dụng theo nhóm: AuthCheck/Login/Onboarding; Status; Quests; Stories; Settings. Giữ điều hướng/service/dữ liệu ngoại trừ vị trí xóa theo `001`, permission refresh theo `004`, và nickname từ RPC theo contract `010`/`011`.
 - Kiểm tra riêng layout rộng/hẹp, chữ dài, bàn phím, trạng thái loading/error/empty, hai theme và Reduce Motion.
 
 ## Kiểm thử và xác minh
@@ -18,7 +18,7 @@ Phụ thuộc: `005`, `007`, `008` và hợp đồng hành vi `001`–`006`; kh�
 
 ## Điều kiện nghiệm thu
 - Baseline `009` và amendment Forui/Phosphor đã được duyệt; package/SDK chính xác chỉ được cập nhật sau bước xác minh T9. Ngoại lệ `flutter_localizations` SDK cho delegate Material tiếng Việt được chủ dự án duyệt ngày 2026-12-28.
-- Không thay API/schema, thêm dependency ngoài phạm vi amendment hoặc mở rộng animation nếu chưa có phê duyệt cụ thể.
+- Không thay API/schema, thêm dependency ngoài phạm vi amendment hoặc mở rộng animation nếu chưa có phê duyệt cụ thể. Motion mới chỉ là các vệt sao băng được duyệt riêng trong `007`; nickname chỉ theo contract `010`/`011`.
 - Không đánh dấu 009 hoàn tất nếu thiếu kiểm thử và kiểm tra trực quan theo AC.
 
 ## Amendment đã duyệt
@@ -31,3 +31,9 @@ Phụ thuộc: `005`, `007`, `008` và hợp đồng hành vi `001`–`006`; kh�
 ## Amendment đã duyệt — palette xanh và artwork gốc
 - Chủ dự án duyệt ngày 2026-12-30 palette xanh dương cho toàn app, cùng minh họa vector gốc bằng Flutter `CustomPainter` chỉ ở `Status`, `Quests` và `Stories`.
 - Triển khai minh họa theo dữ liệu/callback hiện có; không thêm asset mạng, font, dependency, animation hoặc thay đổi gameplay/API/schema. Kiểm thử theme, contrast, semantics, 320px/text scale và trạng thái đại diện.
+
+## Amendment đã duyệt — Status/Settings, nickname và motion ambient
+- Làm giàu hierarchy của Status/Settings, viền liên tục, spacing rõ; đặt thao tác xóa tài khoản trong Settings theo `001`.
+- Thêm bốn entry app info/policy/rights-and-obligations/FAQ tạm unavailable; không mở root portfolio, không dùng WebView/dependency cho tới khi URL app-specific tồn tại.
+- Guild/ranking dùng nickname hồ sơ từ response server theo `010`/`011` đã duyệt; UI không tự ghép profile hoặc hiển thị opaque IDs.
+- Chỉ thêm meteor motion trong shared background theo chu kỳ/cadence của `007`; không thêm chuyển động khác. Xác minh Reduce Motion, lifecycle, TickerMode và hiệu năng sau thay đổi.

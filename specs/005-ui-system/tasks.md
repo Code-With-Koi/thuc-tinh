@@ -15,3 +15,7 @@
 - [x] T9 main session: chủ dự án duyệt thay palette vàng/nâu bằng palette xanh dương semantic toàn app (AC1, AC5)
 - [x] T10 mobile: cập nhật theme sáng/tối và kiểm tra contrast của text/CTA/viền trên các màn MVP, không đổi màu semantic (AC1, AC5)
 - [x] T11 mobile: thêm regression tests cho palette sáng/tối và chạy test/analyzer liên quan; full suite `95/95` pass, analyzer không có errors (AC1, AC5-AC6)
+
+## Amendment Status/Settings — đã duyệt 2026-12-31
+- [x] T12 mobile: làm mới Status/Settings với viền liên tục, spacing rõ, khu vực tài khoản và mục nội dung unavailable; không thêm WebView cho tới khi URL app-specific có sẵn. Widget tests settings/status và full suite `107/107` pass (amendment 2026-12-31; AC1-AC5, AC8).
+- [ ] T13 mobile/main session: kiểm thử layout/theme/semantics và QA trực quan các trạng thái mới; giữ `005 T7` pending tới khi đủ phạm vi AC7 (amendment 2026-12-31; AC4-AC7).

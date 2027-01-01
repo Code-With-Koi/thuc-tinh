@@ -6,11 +6,11 @@ Bạn là agent mobile của dự án Thức Tỉnh. Chỉ sửa trong `app/`; t
 1. Đọc `specs/00-product.md`, `specs/README.md`, `specs/005-ui-system/spec.md`, `plan.md`, `tasks.md` và tài liệu của các feature liên quan.
 2. Nếu spec hoặc plan 005 chưa ghi `Đã duyệt`, dừng và báo cần người chủ dự án duyệt; không sửa code.
 3. Không triển khai thay đổi cho `StoriesScreen` khi spec/plan 003 còn `Nháp`, dù tasks 003 đã đánh dấu xong.
-4. Không đổi schema/API, không sửa content/backend. Chỉ được thêm `timezone: ^0.9.4` và `flutter_timezone: ^5.1.1` cho AC4 của `004`, đồng thời nâng min Dart SDK lên `3.4.0` theo phê duyệt; mọi dependency khác cần dừng và xin duyệt riêng.
+4. Không đổi schema/API, không sửa content/backend ngoài amendment riêng đã duyệt trong `010`/`011` cho response nickname; phần UI chỉ tiêu thụ field server trả. Chỉ được thêm `timezone: ^0.9.4` và `flutter_timezone: ^5.1.1` cho AC4 của `004`, đồng thời nâng min Dart SDK lên `3.4.0` theo phê duyệt. WebView/dependency liên quan đang hoãn đến khi URL app-specific có sẵn; mọi dependency khác cần dừng và xin duyệt riêng.
 
 ## Phạm vi thi công sau khi được duyệt
 - Tạo theme/tokens, shared widgets, extensions và layout utilities theo `plan.md` trong `app/lib/ui/core/`.
-- Tích hợp dần vào các màn hình được liệt kê trong tasks, giữ nguyên nghiệp vụ, điều hướng và hợp đồng service.
+- Tích hợp dần vào các màn hình được liệt kê trong tasks, giữ nguyên nghiệp vụ và điều hướng ngoài amendment `001`/`004`/`010`/`011` đã duyệt; không tự ghép profile hoặc lộ opaque IDs.
 - Hỗ trợ theme sáng/tối, semantic colors, cỡ chữ hệ thống, safe areas, bàn phím, loading/empty/error/success; tránh overflow bằng constraints thích hợp.
 - Dùng Material Icons, không dùng emoji làm icon điều khiển; vùng chạm tối thiểu 48 logical pixels.
 - Không tạo widget dùng chung gọi trực tiếp service/repository; không tạo abstraction không có consumer thực tế.

@@ -20,7 +20,7 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 
 ## Quy tắc
 1. Người dùng từ 16 tuổi; tham gia là tùy chọn, rời nhóm không làm mất XP/cấp/chỉ số cá nhân.
-2. Không hiển thị tên thật, email, vị trí, lịch sử sức khỏe hoặc bước chân chính xác cho thành viên khác.
+2. Không hiển thị trường tên pháp lý, email, vị trí, lịch sử sức khỏe hoặc bước chân chính xác cho thành viên khác. Nickname nhân vật do người chơi chọn có thể nhận diện cá nhân, vì vậy phải nói rõ trước khi gửi yêu cầu join rằng nickname sẽ hiển thị cho thành viên active cùng guild sau khi được duyệt; ranking chỉ chia sẻ nickname theo opt-in `011`.
 3. Chỉ server quyết định membership, quyền truy cập, nhiệm vụ nhóm và mọi phần thưởng; mọi bảng mới bật RLS, client không ghi trực tiếp dữ liệu guild.
 4. Không để thành viên giao nhiệm vụ nguy hiểm, ép buộc, bất hợp pháp hoặc gây hại; cấm nhịn ăn, tập quá sức, mất ngủ và thử thách mạo hiểm.
 5. Thành viên có thể tự rời; báo cáo được nhóm vận hành triage trong 1 ngày làm việc, có thể khóa lời mời và xử lý membership; không mở intake hoặc phát hành trước khi có quy trình vận hành.
@@ -33,6 +33,7 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 - **AC4:** Mọi mục tiêu/nhiệm vụ nhóm tuân thủ danh sách an toàn; hành vi gây hại có luồng báo cáo/xử lý đã xác định trước khi phát hành.
 - **AC5:** Backend kiểm tra quyền sở hữu/thành viên và mọi bảng mới bật RLS; không có đường client sửa XP/cấp/chỉ số.
 - **AC6:** Widget/DB tests có assertion cho mời/tham gia/rời nhóm, từ chối truy cập trái phép, quyền riêng tư và trạng thái lỗi.
+- **AC7 (amendment):** RPC trả nickname hồ sơ chỉ cho caller là active member cùng guild; `get_guild_overview` thêm roster nickname-only, admin member list giữ membership ID opaque cho thao tác. Pending/non-member không đọc nickname; response không chứa email hoặc user ID. Xóa tài khoản phải xóa nickname khỏi các response server.
 
 ## Ngoài phạm vi
 - Chat, feed nội dung công khai, voice, theo dõi vị trí, thanh toán, nhóm mở tìm kiếm công khai hoặc quyền tự ghi tiến trình.
@@ -42,7 +43,7 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 - Mọi người dùng đủ điều kiện có thể lập nhóm; người lập là quản trị viên duy nhất. Mã một lần hết hạn sau 7 ngày tạo một yêu cầu; mã bị tiêu thụ khi gửi yêu cầu, quản trị viên duyệt/từ chối, và có thể thu hồi mã chưa dùng.
 - Một người có thể ở nhiều guild. Mỗi guild tối đa 12 thành viên active; mỗi guild có đúng một admin active. Admin có thành viên active khác phải xin/chờ người nhận đồng ý chuyển admin trước khi tự rời; theo amendment 2026-12-30, admin duy nhất có thể tự nguyện đóng guild và rời. Admin được loại thành viên với reason code audit. Riêng khi admin xóa tài khoản, server chuyển admin tự động cho thành viên active lâu nhất; nếu không còn thành viên khác thì đóng guild. Xóa tài khoản không bị chặn.
 - Amendment đã duyệt: lưu lời mời chuyển admin trong `guild_admin_transfer_requests`, tham chiếu hai membership opaque, lưu trạng thái và thời điểm; mỗi guild chỉ có một yêu cầu pending. Không lưu thêm user ID.
-- Mục tiêu chỉ lấy từ quest catalog an toàn đã duyệt, tối đa ba quest cho mỗi tháng UTC; không có XP/phần thưởng riêng. Overview chỉ trả alias theo membership và tổng completion theo quest/kỳ, không trả tiến độ cá nhân. Không chat/liên hệ riêng.
+- Mục tiêu chỉ lấy từ quest catalog an toàn đã duyệt, tối đa ba quest cho mỗi tháng UTC; không có XP/phần thưởng riêng. Member lists/transfer states dùng nickname cho membership active; overview chỉ thêm roster nickname-only cùng tổng completion theo quest/kỳ, không trả tiến độ cá nhân. Không chat/liên hệ riêng.
 - Mã mời token một lần, chỉ lưu hash, hết hạn sau 7 ngày; gửi yêu cầu tiêu thụ mã. Chỉ admin duyệt/từ chối; RPC kiểm tra capacity trong transaction khi duyệt.
 - Người dùng 16–17 tuổi được tham gia theo cùng quy tắc; server yêu cầu self-attestation 16+ hiện hành từ `001`, không thu ngày sinh và không gọi đây là xác minh tuổi độc lập.
 - Báo cáo tới nhóm vận hành, triage trong 1 ngày làm việc; quy trình có quyền khóa lời mời và xử lý thành viên. Khi rời nhóm, membership ngừng chia sẻ ngay, giữ audit tối thiểu 30 ngày; xóa tài khoản gỡ dữ liệu guild có thể nhận diện, chỉ giữ tổng hợp không thể nhận diện.
@@ -103,3 +104,9 @@ Trạng thái: Quyết định sản phẩm và contract schema/API/RLS đã duy
 - Chủ dự án duyệt trong phiên ngày 2026-12-30 cho phép xây và kiểm thử submit/receipt UI local trước khi hoàn tất `T5b-hosted`; không đồng nghĩa với nghiệm thu operator workflow hoặc cho phép phát hành.
 - UI chỉ gửi reason code qua RPC `submit_guild_report` đã duyệt, không nhận free text và không tải/dựng danh sách thành viên để chọn subject. Receipt/status chỉ đọc từ `get_my_guild_report_receipt` cho report ID vừa được server trả về.
 - `report_intake_enabled_at` vẫn do server cưỡng chế và mặc định tắt; UI không có thao tác bật intake. Khi intake đóng, UI phải nói rõ chưa có report nào được gửi. Không deploy hosted, đổi schema/API, cấu hình secret hay mở report intake theo amendment này.
+
+## Amendment đã duyệt — nickname trong guild
+- Chủ dự án duyệt ngày 2026-12-31 thay alias ngẫu nhiên bằng `profiles.nickname` trong mọi response RPC trước đây trả `alias`/`from_alias` cho chủ thể đang active: guild create/list, review đã accept, admin member list và transfer status. `get_guild_overview` trả thêm `members: [{nickname}]` cho roster các membership active, không chứa membership/user ID. Không trả nickname cho requester có request pending.
+- Chỉ active members cùng guild được nhận nickname. Không hiển thị email, tên pháp lý, auth/user ID hoặc membership ID như danh tính; vẫn dùng opaque membership IDs cho thao tác cần thiết. Không mở public discovery.
+- Disclosure ở luồng gửi yêu cầu join phải nói rõ nickname nhân vật có thể nhận diện sẽ hiển thị cho thành viên active nếu admin chấp nhận; member có thể dừng chia sẻ bằng cách rời guild. Không thay đổi quyền truy cập của pending requester.
+- Không đổi database schema trong amendment; cập nhật contract response API và implementation/tests server để lấy nickname từ profile. Xóa tài khoản tiếp tục scrub dữ liệu nhận diện và phải khiến nickname không còn xuất hiện trong mọi RPC guild.

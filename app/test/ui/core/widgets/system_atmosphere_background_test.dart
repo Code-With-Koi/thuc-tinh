@@ -7,8 +7,9 @@ import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
 import 'package:thuc_tinh/ui/core/widgets/system_atmosphere_background.dart';
 
 void main() {
-  testWidgets('paints with both themes without blocking child interactions',
-      (tester) async {
+  testWidgets('paints with both themes without blocking child interactions', (
+    tester,
+  ) async {
     var tapCount = 0;
 
     for (final theme in [AppTheme.light, AppTheme.dark]) {
@@ -29,8 +30,10 @@ void main() {
       );
       await tester.pump(const Duration(milliseconds: 16));
 
-      expect(find.byKey(const ValueKey('system-atmosphere-painter')),
-          findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('system-atmosphere-painter')),
+        findsOneWidget,
+      );
       expect(find.text('Mở nhiệm vụ'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Mở nhiệm vụ'));
@@ -40,8 +43,9 @@ void main() {
     expect(tapCount, 2);
   });
 
-  testWidgets('renders visible atmospheric details in both themes',
-      (tester) async {
+  testWidgets('renders visible atmospheric details in both themes', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 720);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
@@ -64,8 +68,9 @@ void main() {
       final alpha = await tester.runAsync(() async {
         final image = await boundary.toImage(pixelRatio: 1);
         try {
-          final pixels =
-              await image.toByteData(format: ui.ImageByteFormat.rawRgba);
+          final pixels = await image.toByteData(
+            format: ui.ImageByteFormat.rawRgba,
+          );
           final x = (image.width * 0.88).floor();
           final y = (image.height * 0.14).floor();
           return pixels!.getUint8((y * image.width + x) * 4 + 3);
@@ -78,8 +83,9 @@ void main() {
     }
   });
 
-  testWidgets('keeps a static fallback when reduced motion is enabled',
-      (tester) async {
+  testWidgets('keeps a static fallback when reduced motion is enabled', (
+    tester,
+  ) async {
     await tester.pumpWidget(
       MaterialApp(
         theme: AppTheme.dark,
@@ -97,8 +103,14 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     expect(find.text('Trạng thái tĩnh'), findsOneWidget);
-    expect(find.byKey(const ValueKey('system-atmosphere-painter')),
-        findsOneWidget);
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-painter')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-meteors')),
+      findsNothing,
+    );
     expect(tester.binding.transientCallbackCount, 0);
     expect(tester.takeException(), isNull);
   });
@@ -118,10 +130,18 @@ void main() {
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
     await tester.pump();
     expect(tester.binding.transientCallbackCount, 0);
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-meteors')),
+      findsNothing,
+    );
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
     await tester.pump();
     expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-meteors')),
+      findsOneWidget,
+    );
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });
@@ -141,8 +161,35 @@ void main() {
     await tester.pump(const Duration(seconds: 3));
 
     expect(tester.binding.transientCallbackCount, 0);
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-meteors')),
+      findsNothing,
+    );
     expect(tester.takeException(), isNull);
   });
+
+  test(
+    'schedules five non-overlapping meteor streaks in a 48-second cycle',
+    () {
+      expect(
+        SystemAtmosphereBackground.meteorCycleDuration,
+        const Duration(seconds: 48),
+      );
+      expect(SystemAtmosphereBackground.meteorStreakCount, 5);
+      expect(SystemAtmosphereBackground.meteorProgressesAt(0.01), {
+        0: closeTo(0.48, 0.001),
+      });
+      expect(SystemAtmosphereBackground.meteorProgressesAt(0.19), isEmpty);
+      expect(SystemAtmosphereBackground.meteorProgressesAt(0.21).keys, [1]);
+      expect(SystemAtmosphereBackground.meteorProgressesAt(0.99), isEmpty);
+      for (var sample = 0; sample <= 1000; sample++) {
+        expect(
+          SystemAtmosphereBackground.meteorProgressesAt(sample / 1000).length,
+          lessThanOrEqualTo(1),
+        );
+      }
+    },
+  );
 
   testWidgets('fits narrow screens with large text', (tester) async {
     tester.view.physicalSize = const Size(320, 720);
@@ -154,9 +201,8 @@ void main() {
       MaterialApp(
         theme: AppTheme.light,
         builder: (context, child) => MediaQuery(
-          data: MediaQuery.of(context).copyWith(
-            textScaler: const TextScaler.linear(1.8),
-          ),
+          data: MediaQuery.of(context)
+              .copyWith(textScaler: const TextScaler.linear(1.8)),
           child: child!,
         ),
         home: const Scaffold(

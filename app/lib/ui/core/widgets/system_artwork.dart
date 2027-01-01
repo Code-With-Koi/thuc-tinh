@@ -191,16 +191,6 @@ class _SystemArtworkPainter extends CustomPainter {
         ).createShader(rect),
     );
 
-    final gridPaint = Paint()
-      ..color = colors.primary.withAlpha(isDark ? 26 : 22)
-      ..strokeWidth = 1;
-    for (var x = 20.0; x < size.width; x += 28) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), gridPaint);
-    }
-    for (var y = 16.0; y < size.height; y += 24) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), gridPaint);
-    }
-
     final center = Offset(size.width * 0.83, size.height * 0.5);
     final radius = math.min(
       size.height * 0.36,
@@ -231,18 +221,6 @@ class _SystemArtworkPainter extends CustomPainter {
         _paintQuestTarget(canvas, center, radius);
       case SystemArtworkKind.archive:
         _paintArchive(canvas, center, radius);
-    }
-
-    final readoutPaint = Paint()
-      ..color = colors.tertiary.withAlpha(130)
-      ..strokeWidth = 1.5;
-    for (var index = 0; index < 3; index++) {
-      final y = size.height - 22 - index * 6.0;
-      canvas.drawLine(
-        Offset(size.width * 0.06, y),
-        Offset(size.width * (0.25 - index * 0.035), y),
-        readoutPaint,
-      );
     }
   }
 

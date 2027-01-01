@@ -10,3 +10,4 @@
 - [x] T10 mobile: sau OTP chỉ gọi `attest_age_16_plus()` khi người dùng đã tự xác nhận; phiên cũ kiểm tra status rồi yêu cầu xác nhận lại trước onboarding/route 16+; xử lý từ chối/lỗi bằng cách giữ gate, không thu DOB (AC1, AC3, AC6).
 - [x] T8a qa-safety/main session: pgTAP assertions về unauthenticated/direct-write/policy-version/cascade/profile/quest/story gates; widget tests về checkbox, OTP, phiên cũ, lỗi và retry; các AC2/AC4 liên quan đã có assertion thực (sau T9–T10; AC1–AC4, AC6).
 - [x] T8b main session: dùng tài khoản test chuyên dụng, xác nhận hộp thoại xóa; app trở về Login signed-out sau RPC và sau cold-start/AuthCheck vẫn ở Login (AC5).
+- [x] T11 mobile: chuyển điểm vào xóa tài khoản từ Status sang Settings, giữ dialog/RPC/đăng xuất hiện có; `settings_screen_test.dart` xác nhận dialog, gọi service và chuyển về Login (amendment 2026-12-31; AC5).

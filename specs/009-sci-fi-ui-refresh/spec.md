@@ -13,27 +13,27 @@ Làm giao diện Thức Tỉnh có cảm giác như một hệ thống RPG khoa 
 - Bảy màn hình MVP hiện có: `AuthCheckScreen`, `LoginScreen`, `OnboardingScreen`, `StatusScreen`, `QuestsScreen`, `StoriesScreen`, `SettingsScreen`.
 - Làm mới phân cấp thông tin, bề mặt, viền, nhãn trạng thái, progress readouts và bố cục của các component; bổ sung shared widgets trong `app/` khi thực sự tái sử dụng được.
 - Giữ nguyên theme sáng/tối semantic của `005` theo palette xanh dương đã duyệt; màu ngữ nghĩa lỗi/thành công vẫn độc lập với màu thương hiệu.
-- Kế thừa nền ambient từ `007` và hiệu ứng CTA hiện được `008` cho phép; không mở rộng các animation đó sang thành phần khác.
-- Chỉ trình bày dữ liệu/callback đang có; giữ nguyên nội dung, điều hướng, xác thực, nhiệm vụ, quy tắc XP/cấp/chỉ số và API.
+- Kế thừa nền ambient và vệt sao băng chỉ trong `007`, cùng hiệu ứng CTA được `008` cho phép; không mở rộng motion sang thành phần khác.
+- Chỉ trình bày dữ liệu/callback đang có, ngoại trừ nickname được RPC trả về theo amendment `010`/`011`; giữ nguyên xác thực, nhiệm vụ và quy tắc XP/cấp/chỉ số.
 
 ## Quy tắc
 1. Dùng Forui cho widget dùng chung toàn app và `phosphor_icons` làm họ icon; giữ điều khiển hệ điều hành/native ở nơi phù hợp, không dùng emoji làm icon.
 2. Ngôn ngữ hình ảnh đề xuất: bảng điều khiển HUD có thứ bậc rõ, đường phân tách/readout tinh gọn, card có vai trò khác nhau; không phủ kính/glow/gradient lên mọi bề mặt và không dùng hiệu ứng làm nền tảng thay cho cấu trúc.
-3. Giữ hệ kích thước 4/8 và radius token hiện có; chỉ dùng các dependency đã duyệt. Amendment cho phép artwork gốc đóng gói nội bộ trên `Status`, `Quests` và `Stories`; không thêm font, asset tải mạng hoặc package mới.
+3. Giữ hệ kích thước 4/8 và radius token hiện có; chỉ dùng dependency đã duyệt. Artwork gốc đóng gói nội bộ hiện có trên `Status`, `Quests` và `Stories`; không thêm font, asset tải mạng hoặc package WebView khi chưa có URL app-specific.
 4. Chữ và điều khiển đặt trên bề mặt đủ tương phản; chi tiết trang trí không tham gia hit testing/semantics và không mang thông tin thiết yếu.
 5. Hỗ trợ `MediaQuery` text scale, semantics, vùng chạm tối thiểu 48 logical pixels, safe area, bàn phím, cuộn và `Reduce Motion`.
 6. Các trạng thái loading/error/empty/success tiếp tục dùng nội dung có ích và hành động khôi phục phù hợp; không chỉ làm đẹp happy path.
-7. Không đổi schema, RPC/API, dữ liệu cá nhân hoặc ngoài `app/` trừ tài liệu spec/tasks do phiên chính quản lý. Amendment cho phép Forui/`phosphor_icons`, nâng baseline Flutter/Dart tương thích và ngoại lệ `flutter_localizations` SDK được chủ dự án duyệt; không cho phép dependency khác.
+7. Không đổi schema, RPC/API hoặc dữ liệu cá nhân ngoài amendment đã duyệt cho nickname trong `010`/`011`; không sửa ngoài `app/` trừ tài liệu spec/tasks do phiên chính quản lý. Không thêm dependency WebView cho tới khi URL app-specific sẵn sàng.
 
 ## Tiêu chí chấp nhận
 - **AC1:** Cả bảy màn hình có ngôn ngữ sci-fi nhất quán, trong đó Status là bảng tiến trình nhân vật, Nhiệm vụ là danh sách hành động rõ ưu tiên, Truyện là kho nội dung theo cấp; ba luồng AuthCheck/Login/Onboarding và Settings vẫn native và dễ hiểu.
 - **AC2:** Palette xanh dương semantic nhất quán ở theme sáng/tối; bề mặt, viền và chữ dễ phân biệt, không dùng màu hoặc animation làm dấu hiệu duy nhất.
-- **AC3:** Luồng và dữ liệu không đổi so với `001`–`008`; không suy diễn XP, cấp, chỉ số, trạng thái quest, nội dung khóa hoặc unlock ở client.
+- **AC3:** Luồng và dữ liệu không đổi so với `001`–`008`, ngoại trừ điểm vào xóa tài khoản ở Settings theo `001`, làm mới trạng thái quyền theo `004`, và nickname do server trả theo `010`/`011`; không suy diễn XP/cấp/chỉ số/quest/unlock ở client.
 - **AC4:** Loading, error, empty và success đại diện trên từng màn được thiết kế cùng ngôn ngữ, có thể khôi phục lỗi và không che nội dung/điều khiển.
 - **AC5:** Widget/layout tests không ghi nhận overflow/unbounded constraints ở 320 logical px, màn hình rộng và text scale lớn; semantics, focus, bàn phím, safe area và hit targets giữ đạt yêu cầu `005`.
 - **AC6:** Widget tests bao phủ theme sáng/tối, trạng thái, `Reduce Motion` và các component mới; analyzer/test liên quan chạy đạt.
 - **AC7:** Các màn hình được xem trực tiếp trên Android emulator/thiết bị ở cả hai theme; ghi rõ giới hạn nếu chưa có thể quay full-flow hoặc đo hiệu năng thiết bị thật.
-- **AC8:** Chỉ dùng dependency đã được duyệt và artwork gốc nội bộ trong ba màn gameplay; không thêm asset mạng, font, API/schema hoặc chức năng sản phẩm. Không đánh dấu task hoàn tất nếu chưa có kiểm chứng theo AC.
+- **AC8:** Chỉ dùng dependency đã được duyệt và artwork gốc nội bộ; Settings có các entry thông tin/chính sách/quyền-nghĩa vụ/FAQ ở trạng thái unavailable tới khi có URL app-specific, không mở portfolio root hoặc WebView. Motion sao băng chỉ theo amendment `007`; nickname chỉ theo `010`/`011`. Không thêm asset mạng/font hoặc chức năng ngoài các amendment và không đánh dấu task hoàn tất nếu thiếu kiểm chứng AC.
 
 ## Ngoài phạm vi
 - Bang hội, xếp hạng, nhiệm vụ tự tạo hoặc bất kỳ chức năng ngoài MVP nào; các hướng này có spec riêng `010`–`012`.
@@ -50,3 +50,9 @@ Làm giao diện Thức Tỉnh có cảm giác như một hệ thống RPG khoa 
 - Amendment này thay thế các giới hạn Material 3/Material Icons và cấm dependency/SDK change ở Rules 1, 3, 7 và AC8 trong đúng phạm vi nêu trên; không cho phép thay API/schema, nghiệp vụ hoặc thêm package khác.
 - Chủ dự án duyệt ngày 2026-12-28 bổ sung package `flutter_localizations` từ Flutter SDK để ghép Material/Widgets/Cupertino delegates với Forui cho locale tiếng Việt; không thêm package pub bên ngoài.
 - Chủ dự án duyệt ngày 2026-12-30 chuyển palette thương hiệu toàn app sang xanh dương theo `005`; minh họa vector gốc bằng Flutter `CustomPainter` chỉ áp dụng ở `Status`, `Quests` và `Stories`. Không dùng IP có sẵn, không tải mạng, không thêm font/dependency hoặc animation; dữ liệu, nghiệp vụ và hành vi vẫn theo server/contracts hiện hành.
+
+## Amendment đã duyệt — Status/Settings, nickname và motion ambient
+- Chủ dự án duyệt ngày 2026-12-31 làm giàu HUD/visual hierarchy của `Status` và `Settings`, viền card liên tục, spacing rõ, và bỏ nét trang trí dư; xóa tài khoản chuyển sang Settings theo `001`.
+- Các entry `Thông tin ứng dụng`, `Chính sách`, `Quyền và nghĩa vụ` và `FAQ` tạm unavailable tới khi website có URL app-specific; không nhúng root portfolio `https://huynhvanhuuan.id.vn` và không thêm WebView package trong lúc này.
+- UI guild/ranking trình bày `nickname` chỉ từ payload server theo `010`/`011`: giới hạn cho thành viên active cùng guild và người opt-in ranking; không hiển thị công khai, email hoặc user ID.
+- Chỉ motion sao băng trong `SystemAtmosphereBackground` được thêm theo `007` (tối đa 5 vệt bay lần lượt trong chu kỳ 48 giây); không thêm animation nào khác, và vẫn cần Reduce Motion/lifecycle/performance verification.

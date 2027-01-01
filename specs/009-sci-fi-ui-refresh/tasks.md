@@ -38,3 +38,8 @@
   - Đã xem cả ba bước `OnboardingScreen` ở cả hai theme trên emulator bằng tài khoản QA tổng hợp chỉ trong Supabase local; không thấy lỗi cắt chữ/overflow, và theme tối giữ tương phản rõ cho văn bản, lựa chọn cùng CTA. Chưa gửi tạo nhân vật, không ghi profile.
   - QA iOS tiếp nối 2026-12-31 trên iPhone 17 Pro: `Status`, `Quests`, `Stories` và `Settings` được xem ở light/dark. Không thấy clipping rõ; `Quests`/`Stories` tiếp tục cuộn bên dưới viewport, Settings giữ nguyên trạng thái thiếu quyền sức khỏe và nhắc việc tắt. Không ghi dữ liệu. T16 vẫn pending vì lượt này chưa bao phủ đủ bảy màn/luồng và chưa rà motion frame-by-frame hoặc đo hiệu năng.
   - T16 vẫn pending: cần bằng chứng trực quan đầy đủ cho cả bảy màn ở cả hai theme; `AuthCheckScreen` chỉ là màn chuyển tiếp ngắn. T6 audit safety đã hoàn tất với findings còn mở; T7/T12 vẫn pending.
+
+## Amendment Status/Settings và motion ambient — đã duyệt 2026-12-31
+- [x] T17 mobile: làm mới Status/Settings theo hierarchy xanh công nghệ, viền liên tục, spacing rõ; đặt xóa tài khoản trong Settings, thêm entry unavailable cho nội dung website, loại nét trang trí dư (AC1-AC5, AC8).
+- [x] T18 mobile: widget/layout tests cho light/dark, 320px, text scale, semantics, điều hướng xóa và trạng thái unavailable; `fvm flutter test` đạt 107/107. Giữ `T7`, `T12`, `T16` pending đến khi QA tương ứng đủ (AC4-AC7).
+- [ ] T19 main session: QA trực quan Status/Settings và motion sau khi triển khai; không đóng task QA rộng hơn nếu chưa đủ bằng chứng theo AC (AC5-AC8).

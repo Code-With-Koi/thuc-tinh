@@ -5,7 +5,7 @@ Phụ thuộc: `010 T7`, `011 T3` và `009 T9` (iOS build được chủ dự á
 ## Contract schema, API và RLS đã duyệt
 - `guild_ranking_preferences(guild_id, user_id, opted_in, active_from, updated_at)` có khóa `(guild_id,user_id)`; RLS bật, không cấp đọc/ghi trực tiếp cho client. Opt-in/out chỉ qua RPC và yêu cầu active membership.
 - RPC `set_guild_ranking_opt_in(p_guild_id, p_enabled)` không nhận user ID; bật lại cập nhật `active_from=now()` để bắt đầu score mới. Tắt ngay lập tức chặn chính user đọc bảng và loại user khỏi kết quả.
-- RPC `get_monthly_guild_ranking(p_guild_id)` chỉ trả kỳ UTC hiện tại, alias per-guild, tổng XP tháng và competition rank. Từ chối nếu caller không phải active member đang opted-in của guild đó.
+- RPC `get_monthly_guild_ranking(p_guild_id)` chỉ trả kỳ UTC hiện tại, nickname per-profile, tổng XP tháng và competition rank. Từ chối nếu caller không phải active member đang opted-in của guild đó.
 - Amendment được chủ dự án duyệt ngày 2026-12-30: RPC `get_my_guild_ranking_preference(p_guild_id)` chỉ cho active member đọc preference của chính mình, trả `guild_id`, `opted_in` và kỳ UTC server chọn; mặc định chưa có preference là opted-out. Không trả user ID, membership ID, epoch hoặc điểm; anon và non-member bị từ chối.
 - Score là `sum(user_quests.xp_awarded)` từ completion catalog (nguồn ghi XP server-owned) có `completed_at` trong tháng UTC và không sớm hơn giá trị muộn hơn giữa `joined_at` và `active_from`; chỉ membership active/opt-in hiện tại được xếp. Không tính quest cá nhân, XP client hoặc điểm từ kỳ/opt-in cũ; không dựa vào trạng thái `approved` hiện tại để xóa XP đã ghi hợp lệ.
 - `rank()` theo tổng XP giảm dần; bằng điểm thì cùng hạng kiểu 1,1,3. Không lưu snapshot/historical leaderboard; account deletion/member leave loại người khỏi query theo cascade/active membership.
@@ -24,5 +24,11 @@ Phụ thuộc: `010 T7`, `011 T3` và `009 T9` (iOS build được chủ dự á
 
 ## Đề xuất UI Nháp
 - Chỉ thiết kế luồng opt-in/disclosure, bảng nhóm, opt-out và empty/error states; phụ thuộc navigation và quyền membership của `010`.
-- Chỉ dùng nhãn kỳ/điểm/hạng phù hợp với tie-break và quest eligibility đã chốt; không tạo thứ hạng mẫu ở client. UI không bổ sung API/schema ngoài RPC trạng thái preference đã duyệt riêng ở trên.
+- Chỉ dùng nhãn kỳ/nickname/điểm/hạng phù hợp với tie-break và quest eligibility đã chốt; không tạo thứ hạng mẫu ở client. UI không tự ghép profile; chỉ dùng response đã duyệt bên dưới.
 - Áp dụng UI library theo amendment `009` đã duyệt; chủ dự án báo iOS build của `009 T9` thành công. QA runtime/visual-flow iOS đã được thực hiện cho trạng thái opted-out, opted-in và opt-out; không thêm API/schema ngoài RPC preference đã duyệt riêng. Full-motion review và fps release vẫn pending.
+
+## Amendment đã duyệt — nickname trong response ranking
+- `get_monthly_guild_ranking(p_guild_id)` thay response key `alias` bằng `nickname` lấy từ `profiles.nickname`; giữ kỳ UTC hiện tại, tổng XP, competition rank và mọi scoring/window checks.
+- RPC chỉ trả nickname cho opted-in active members; caller cũng phải là active member đã opt-in. Opt-out loại ngay khỏi kết quả và chặn quyền xem; không lộ user ID/email, không có global/public ranking.
+- Trước opt-in, disclosure phải nêu nickname hồ sơ cùng XP/thứ hạng tháng sẽ được hiển thị cho active members đang opt-in trong cùng guild; người dùng có thể opt-out để ẩn lại ngay.
+- Không đổi database schema; chỉ đổi API response semantics cùng model/UI. Cần pgTAP cho membership, opt-in/out, account deletion và privacy; giữ hosted release gate hiện tại.

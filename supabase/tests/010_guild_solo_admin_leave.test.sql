@@ -11,6 +11,11 @@ values
   ('00000000-0000-0000-0000-000000001011', 'authenticated', 'authenticated', '010-solo-admin@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('00000000-0000-0000-0000-000000001012', 'authenticated', 'authenticated', '010-solo-requester@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}');
 
+insert into public.profiles (user_id, nickname, class)
+values
+  ('00000000-0000-0000-0000-000000001011', 'Mây solo', 'scholar'),
+  ('00000000-0000-0000-0000-000000001012', 'Sao solo', 'warrior');
+
 create temporary table solo_admin_leave_state (
   guild_id uuid,
   membership_id uuid,

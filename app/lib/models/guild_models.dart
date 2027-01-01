@@ -43,16 +43,16 @@ List<GuildJson> _asGuildJsonList(Object? value) {
 class PendingAdminTransfer {
   const PendingAdminTransfer({
     required this.requestId,
-    required this.fromAlias,
+    required this.fromNickname,
   });
 
   final String requestId;
-  final String fromAlias;
+  final String fromNickname;
 
   factory PendingAdminTransfer.fromJson(GuildJson json) {
     return PendingAdminTransfer(
       requestId: _requiredString(json, 'request_id'),
-      fromAlias: _requiredString(json, 'from_alias'),
+      fromNickname: _requiredString(json, 'from_nickname'),
     );
   }
 }
@@ -61,7 +61,7 @@ class GuildMembership {
   const GuildMembership({
     required this.guildId,
     required this.membershipId,
-    required this.alias,
+    required this.nickname,
     required this.role,
     required this.status,
     required this.joinedAt,
@@ -70,7 +70,7 @@ class GuildMembership {
 
   final String guildId;
   final String membershipId;
-  final String alias;
+  final String nickname;
   final String role;
   final String status;
   final DateTime joinedAt;
@@ -83,7 +83,7 @@ class GuildMembership {
     return GuildMembership(
       guildId: _requiredString(json, 'guild_id'),
       membershipId: _requiredString(json, 'membership_id'),
-      alias: _requiredString(json, 'alias'),
+      nickname: _requiredString(json, 'nickname'),
       role: _requiredString(json, 'role'),
       status: _requiredString(json, 'status'),
       joinedAt: _requiredDateTime(json, 'joined_at'),
@@ -132,15 +132,15 @@ class GuildAdminRequest {
 }
 
 class GuildAdminMember {
-  const GuildAdminMember({required this.membershipId, required this.alias});
+  const GuildAdminMember({required this.membershipId, required this.nickname});
 
   final String membershipId;
-  final String alias;
+  final String nickname;
 
   factory GuildAdminMember.fromJson(GuildJson json) {
     return GuildAdminMember(
       membershipId: _requiredString(json, 'membership_id'),
-      alias: _requiredString(json, 'alias'),
+      nickname: _requiredString(json, 'nickname'),
     );
   }
 }
@@ -172,21 +172,37 @@ class GuildOverview {
     required this.guildId,
     required this.monthUtc,
     required this.goals,
+    this.members = const [],
   });
 
   final String guildId;
   final DateTime monthUtc;
   final List<GuildGoalProgress> goals;
+  final List<GuildRosterMember> members;
 
   factory GuildOverview.fromJson(GuildJson json) {
     final goals = json['goals'];
+    final members = json['members'];
     return GuildOverview(
       guildId: _requiredString(json, 'guild_id'),
       monthUtc: _requiredDateTime(json, 'month_utc'),
       goals: _asGuildJsonList(goals)
           .map(GuildGoalProgress.fromJson)
           .toList(growable: false),
+      members: _asGuildJsonList(members)
+          .map(GuildRosterMember.fromJson)
+          .toList(growable: false),
     );
+  }
+}
+
+class GuildRosterMember {
+  const GuildRosterMember({required this.nickname});
+
+  final String nickname;
+
+  factory GuildRosterMember.fromJson(GuildJson json) {
+    return GuildRosterMember(nickname: _requiredString(json, 'nickname'));
   }
 }
 
@@ -217,13 +233,13 @@ class GuildRankingPreference {
 class GuildRankingEntry {
   const GuildRankingEntry({
     required this.monthUtc,
-    required this.alias,
+    required this.nickname,
     required this.totalXp,
     required this.rank,
   });
 
   final DateTime monthUtc;
-  final String alias;
+  final String nickname;
   final int totalXp;
   final int rank;
 
@@ -240,7 +256,7 @@ class GuildRankingEntry {
     }
     return GuildRankingEntry(
       monthUtc: _requiredDateTime(json, 'month_utc'),
-      alias: _requiredString(json, 'alias'),
+      nickname: _requiredString(json, 'nickname'),
       totalXp: totalXp.toInt(),
       rank: rank.toInt(),
     );

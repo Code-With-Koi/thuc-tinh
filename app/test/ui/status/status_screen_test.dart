@@ -65,6 +65,8 @@ void main() {
     expect(find.text('Tài chính'), findsOneWidget);
     expect(find.text('5'), findsOneWidget);
     expect(find.text('Nhiệm vụ hôm nay'), findsOneWidget);
+    expect(find.text('Cài đặt'), findsOneWidget);
+    expect(find.text('Xóa tài khoản'), findsNothing);
     expect(
       tester.widget<AppPrimaryButton>(find.byType(AppPrimaryButton)).onPressed,
       isNotNull,

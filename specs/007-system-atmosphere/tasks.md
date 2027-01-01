@@ -20,3 +20,7 @@
 ## Amendment palette xanh — đã duyệt
 - [x] T10 main session: chủ dự án duyệt kế thừa palette xanh toàn app từ `005`; nền Hệ thống không đổi behavior (AC1, AC3-AC4)
 - [x] T11 mobile: kiểm tra nền Hệ thống với palette semantic mới ở light/dark và Reduce Motion qua regression tests; full suite `95/95` pass (AC1-AC5)
+
+## Amendment vệt sao băng ambient — đã duyệt 2026-12-31
+- [x] T12 mobile: vẽ 5 vệt sao băng chuyển động lần lượt trong chu kỳ 48 giây, giản lược nét HUD thừa, giữ nền tĩnh khi Reduce Motion và dừng theo lifecycle/TickerMode; tests scheduling/pause/Reduce Motion và full suite `107/107` pass (AC1-AC5).
+- [ ] T13 mobile/main session: đo lại 3 lượt profile presentation và release A/B 30 phút với thermal sampling liên tục trên vivo V23e; giữ T7 pending nếu bất kỳ ngưỡng AC6 nào thiếu/không đạt (AC6).

@@ -95,7 +95,7 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Ẩn khỏi bảng xếp hạng?'),
         content: const Text(
-          'Bí danh và điểm của bạn sẽ bị ẩn ngay. XP, cấp độ và chỉ số cá nhân không thay đổi. Nếu tham gia lại, điểm trước thời điểm bật lại sẽ không được tính.',
+          'Nickname và điểm của bạn sẽ bị ẩn ngay. XP, cấp độ và chỉ số cá nhân không thay đổi. Nếu tham gia lại, điểm trước thời điểm bật lại sẽ không được tính.',
         ),
         actions: [
           TextButton(
@@ -111,6 +111,31 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
     );
     if (confirmed == true && mounted) {
       await _updateParticipation(optedIn: false);
+    }
+  }
+
+  Future<void> _confirmOptIn() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Tham gia bảng tháng?'),
+        content: const Text(
+          'Nickname nhân vật, XP hợp lệ và thứ hạng tháng UTC sẽ hiển thị với các thành viên active đang opt-in trong cùng guild. Không hiển thị email, tên pháp lý, vị trí hoặc dữ liệu sức khỏe. Bạn có thể ẩn mình bất cứ lúc nào.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Để sau'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Đồng ý tham gia'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true && mounted) {
+      await _updateParticipation(optedIn: true);
     }
   }
 
@@ -182,21 +207,19 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
               ),
               const SizedBox(height: AppTokens.space2),
               const Text(
-                'Khi tham gia, thành viên đang bật bảng trong bang hội có thể thấy bí danh, XP từ nhiệm vụ catalog do máy chủ ghi nhận và thứ hạng của bạn trong tháng UTC hiện tại.',
+                'Khi tham gia, thành viên active đang bật bảng trong guild có thể thấy nickname nhân vật, XP từ nhiệm vụ catalog do máy chủ ghi nhận và thứ hạng của bạn trong tháng UTC hiện tại.',
               ),
               const SizedBox(height: AppTokens.space2),
               const Text(
-                'Không hiển thị tên thật, bước chân, dữ liệu sức khỏe, vị trí hay lịch sử nhiệm vụ. Tham gia không làm thay đổi XP, cấp độ hoặc chỉ số cá nhân; bạn có thể ẩn mình bất cứ lúc nào.',
+                'Không hiển thị email, tên pháp lý, bước chân, dữ liệu sức khỏe, vị trí hay lịch sử nhiệm vụ. Tham gia không làm thay đổi XP, cấp độ hoặc chỉ số cá nhân; bạn có thể ẩn mình bất cứ lúc nào.',
               ),
               const SizedBox(height: AppTokens.space2),
               const Text(
-                'Trong nhóm ít thành viên, người khác có thể suy đoán hoạt động của bạn từ bí danh và điểm tháng.',
+                'Trong nhóm ít thành viên, người khác có thể suy đoán hoạt động của bạn từ nickname và điểm tháng.',
               ),
               const SizedBox(height: AppTokens.space4),
               AppPrimaryButton(
-                onPressed: _isBusy
-                    ? null
-                    : () => _updateParticipation(optedIn: true),
+                onPressed: _isBusy ? null : _confirmOptIn,
                 isLoading: _isBusy,
                 child: const Text('Tham gia bảng tháng này'),
               ),
@@ -245,7 +268,7 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
       padding: const EdgeInsets.all(AppTokens.space3),
       child: Semantics(
         container: true,
-        label: 'Hạng ${entry.rank}, ${entry.alias}, ${entry.totalXp} XP',
+        label: 'Hạng ${entry.rank}, ${entry.nickname}, ${entry.totalXp} XP',
         child: ExcludeSemantics(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -259,7 +282,7 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
               ),
               const SizedBox(height: AppTokens.space1),
               Text(
-                entry.alias,
+                entry.nickname,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 style: textTheme.titleSmall,

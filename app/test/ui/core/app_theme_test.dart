@@ -20,6 +20,10 @@ class _FakeHealthService extends HealthService {
   Future<int?> getTodaySteps() async => null;
 
   @override
+  Future<HealthPermissionStatus> getPermissionStatus() async =>
+      HealthPermissionStatus.denied;
+
+  @override
   Future<bool> requestPermission() async => false;
 }
 
@@ -201,7 +205,8 @@ void main() {
       expect(find.text('Đang đồng bộ hồ sơ'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.text('Địa chỉ email'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -298,7 +303,8 @@ void main() {
           home: SettingsScreen(healthService: _FakeHealthService()),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.text('Giờ nhắc'), findsOneWidget);
       expect(find.byType(SwitchListTile), findsOneWidget);

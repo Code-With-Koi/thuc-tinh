@@ -92,7 +92,7 @@ class _GuildsScreenState extends State<GuildsScreen> {
         icon: const Icon(AppIcons.person),
         title: const Text('Tạo bang hội riêng tư?'),
         content: const Text(
-          'Bạn sẽ là quản trị viên. Chỉ mời người bạn tin tưởng; có thể rời nhóm sau khi chuyển quyền quản trị.',
+          'Bạn sẽ là quản trị viên. Nickname nhân vật của bạn sẽ hiển thị với thành viên active trong nhóm. Chỉ mời người bạn tin tưởng; có thể rời nhóm để dừng chia sẻ.',
         ),
         actions: [
           TextButton(
@@ -119,6 +119,27 @@ class _GuildsScreenState extends State<GuildsScreen> {
       builder: (_) => const _InviteCodeDialog(),
     );
     if (inviteCode == null || !mounted) return;
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        icon: const Icon(AppIcons.person),
+        title: const Text('Chia sẻ nickname nhân vật?'),
+        content: const Text(
+          'Nếu quản trị viên duyệt yêu cầu, nickname nhân vật của bạn sẽ hiển thị với các thành viên active trong nhóm. Email, tên pháp lý và dữ liệu sức khỏe không được chia sẻ. Bạn có thể rời nhóm để dừng chia sẻ.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: const Text('Để sau'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: const Text('Gửi yêu cầu'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
     await _perform(
       () => _service.requestGuildJoin(inviteCode),
       successMessage:
@@ -132,7 +153,7 @@ class _GuildsScreenState extends State<GuildsScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Nhận quyền quản trị?'),
         content: Text(
-          '${guild.pendingAdminTransfer?.fromAlias ?? 'Quản trị viên'} đề nghị chuyển quyền cho bạn. Bạn có thể từ chối bằng cách đóng cửa sổ này.',
+          '${guild.pendingAdminTransfer?.fromNickname ?? 'Quản trị viên'} đề nghị chuyển quyền cho bạn. Bạn có thể từ chối bằng cách đóng cửa sổ này.',
         ),
         actions: [
           TextButton(
@@ -248,7 +269,7 @@ class _GuildsScreenState extends State<GuildsScreen> {
                         children: [
                           const AppCard(
                             child: Text(
-                              'Tiến trình nhóm chỉ hiển thị dưới dạng tổng hợp, không có tên thật, vị trí, dữ liệu sức khỏe hay hoạt động từng người. Ở nhóm ít thành viên, số tổng hợp vẫn có thể khiến người khác đoán hoạt động cá nhân. Tham gia là tự nguyện; bạn có thể không gửi yêu cầu.',
+                              'Nickname nhân vật được chia sẻ với thành viên active trong nhóm. Tiến trình chỉ hiển thị dưới dạng tổng hợp; không có email, tên pháp lý, vị trí hay dữ liệu sức khỏe. Ở nhóm ít thành viên, số tổng hợp vẫn có thể khiến người khác đoán hoạt động cá nhân.',
                             ),
                           ),
                           const SizedBox(height: AppTokens.space5),
@@ -275,7 +296,7 @@ class _GuildsScreenState extends State<GuildsScreen> {
                               eyebrow: 'THÀNH VIÊN / RIÊNG TƯ',
                               title: 'Bang hội của bạn',
                               description:
-                                  'Vai trò và bí danh do Hệ thống cấp.',
+                                  'Vai trò và nickname nhân vật trong nhóm.',
                               trailing: IconButton(
                                 tooltip: 'Nhập mã mời',
                                 onPressed: _isBusy ? null : _joinWithInvite,
@@ -354,7 +375,7 @@ class _GuildMembershipCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      guild.alias,
+                      guild.nickname,
                       style: Theme.of(context).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -374,7 +395,7 @@ class _GuildMembershipCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
-                    '${guild.pendingAdminTransfer!.fromAlias} đề nghị chuyển quyền quản trị cho bạn.',
+                    '${guild.pendingAdminTransfer!.fromNickname} đề nghị chuyển quyền quản trị cho bạn.',
                   ),
                   const SizedBox(height: AppTokens.space2),
                   OutlinedButton(

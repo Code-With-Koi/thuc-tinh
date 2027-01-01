@@ -52,6 +52,12 @@ Tạo bầu không khí khoa học viễn tưởng nhất quán cho toàn bộ M
 - Nền Hệ thống tiếp tục lấy màu từ theme semantic, nay kế thừa palette xanh dương toàn app của `005`; không đổi motion, lifecycle hoặc hành vi nền.
 
 ## Amendment đã duyệt — baseline performance
-- Baseline đo là máy Android vật lý 60 Hz thuộc nhóm cấu hình thấp nhất còn hỗ trợ MVP. Trước khi đo, phải ghi model cụ thể, phiên bản Android, RAM và refresh rate; danh tính máy thực tế hiện vẫn là artifact cần bổ sung.
+- Baseline đo là máy Android vật lý 60 Hz thuộc nhóm cấu hình thấp nhất còn hỗ trợ MVP; thiết bị được chủ dự án duyệt là vivo V23e (V2116), Android 13, RAM 8 GB, 1080×2400/60 Hz. Mỗi lần đo vẫn phải ghi build, model, phiên bản Android, RAM và refresh rate thực tế.
 - Frame pacing được đo ba lượt trên profile build: frame dài hơn `16,7 ms` tối đa `1%`, không có chuỗi từ ba frame chậm liên tiếp. Pin/nhiệt được so sánh trên release build bằng A/B 30 phút motion bật và Reduce Motion, với điều kiện màn hình/độ sáng/mạng tương đương; pin hao thêm tối đa 2 điểm phần trăm, thermal status tối đa `LIGHT`.
 - Chỉ dùng frame evidence có timestamp/metrics hợp lệ. Emulator hiện tại và snapshot nhiệt ngắn không thể chứng minh tiêu chí pin/nhiệt trên thiết bị mục tiêu; iOS cần xác minh riêng.
+
+## Amendment đã duyệt — vệt sao băng ambient
+- Chủ dự án duyệt ngày 2026-12-31 tối đa 5 vệt sao băng mảnh trong chu kỳ nền hiện có 48 giây; mỗi vệt bay khoảng 1 giây, cách nhau xấp xỉ 9–10 giây và không chồng lấp nhau.
+- Vệt chỉ trang trí, không có semantics/hit target, không đi qua vùng chữ/điều khiển với độ tương phản gây nhiễu; khi Reduce Motion bật, trạng thái nền tĩnh không vẽ vệt chuyển động. Tôn trọng lifecycle foreground/background và `TickerMode` như animation hiện có.
+- Có thể giản lược nét thẳng HUD/background dư và nét góc lặp với viền card liên tục; không đổi nội dung, tương tác, nghiệp vụ hoặc contract unlock.
+- Giữ nguyên toàn bộ ngưỡng AC6. Sau triển khai phải đo lại frame pacing và A/B release trên thiết bị mục tiêu; baseline hiện có vượt ngưỡng presentation `1%`, nên không được suy ra motion mới đạt hiệu năng hoặc đóng T7.

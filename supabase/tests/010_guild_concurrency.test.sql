@@ -21,6 +21,11 @@ select
   '', now(), '{"provider":"email","providers":["email"]}', '{}'
 from generate_series(1, 13) as user_number;
 
+insert into public.profiles (user_id, nickname, class)
+select id, 'Race member ' || right(id::text, 4), 'warrior'
+from auth.users
+where email like '010-guild-concurrency-%@example.test';
+
 insert into public.user_age_attestations (user_id, policy_version)
 select id, 'age-16-v1'
 from auth.users
