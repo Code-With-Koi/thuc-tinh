@@ -56,3 +56,15 @@ Làm giao diện Thức Tỉnh có cảm giác như một hệ thống RPG khoa 
 - Các entry `Thông tin ứng dụng`, `Chính sách`, `Quyền và nghĩa vụ` và `FAQ` tạm unavailable tới khi website có URL app-specific; không nhúng root portfolio `https://huynhvanhuuan.id.vn` và không thêm WebView package trong lúc này.
 - UI guild/ranking trình bày `nickname` chỉ từ payload server theo `010`/`011`: giới hạn cho thành viên active cùng guild và người opt-in ranking; không hiển thị công khai, email hoặc user ID.
 - Chỉ motion sao băng trong `SystemAtmosphereBackground` được thêm theo `007` (tối đa 5 vệt bay lần lượt trong chu kỳ 48 giây); không thêm animation nào khác, và vẫn cần Reduce Motion/lifecycle/performance verification.
+
+## Amendment đã duyệt — nhận diện, icon và câu chữ mobile (2027-01-02)
+- Chủ dự án duyệt nâng chất lượng giao diện trên toàn bộ 13 màn hình Flutter hiện có, làm mới các glyph dùng trong app và thay biểu tượng Flutter mặc định trên Android/iOS bằng artwork nguyên bản của Thức Tỉnh.
+- Giữ palette xanh semantic, theme sáng/tối, Forui, họ icon `phosphor_icons`, tokens 4/8, cấu trúc native và luồng hiện có. Không thêm dependency, không dùng emoji/nhân vật/IP có sẵn, không thêm motion ngoài các ngoại lệ đã duyệt ở `007`/`008`.
+- Chọn glyph Phosphor theo ý nghĩa rõ ràng, dùng nhất quán về độ đậm/kích thước và giữ nhãn semantics; icon trang trí không truyền tải thông tin thay cho chữ hoặc màu trạng thái.
+- Biên tập câu chữ hiển thị thành tiếng Việt đơn giản, tự nhiên và nhất quán với giọng “Hệ thống”; không gọi sản phẩm hay tính năng là AI. Thuật ngữ kỹ thuật như `active`, `opt-in`, `nickname` và `UTC` phải được dịch/giải thích khi cần.
+- Disclosure bang hội/xếp hạng phải giữ nguyên ý nghĩa hợp đồng `010`/`011`: nói rõ biệt danh nhân vật được ai nhìn thấy, chỉ sau khi điều kiện tham gia/duyệt/opt-in tương ứng đạt, và cách người dùng dừng chia sẻ; không hàm ý email, tên thật, vị trí hoặc dữ liệu sức khỏe được chia sẻ.
+- Amendment mở rộng phạm vi trình bày của `009` từ bảy màn MVP sang 13 màn Flutter đang có tại thời điểm duyệt. Chỉ đổi cách trình bày và chuỗi giao diện; không đổi nội dung catalog nhiệm vụ/truyện, gameplay, dữ liệu, API/RPC, schema hoặc quyền server.
+- **AC9:** Tất cả màn Flutter đang có dùng nhận diện Hệ thống nhất quán; artwork launcher Android/iOS là nguyên bản, rõ ở kích thước nhỏ và không chứa chi tiết/IP bên ngoài.
+- **AC10:** Icon trong app dùng đúng họ Phosphor đã duyệt, glyph theo ngữ nghĩa, đồng bộ kiểu dáng và đủ tương phản/semantics ở theme sáng/tối; không có icon emoji hoặc icon không có nhãn thay thế khi mang ý nghĩa.
+- **AC11:** Chuỗi UI được rà soát theo tiêu chí tiếng Việt giản dị; không còn thuật ngữ nội bộ tiếng Anh chưa giải thích trong nội dung hướng tới người dùng, không dùng AI để mô tả sản phẩm; privacy disclosure vẫn chính xác theo `010`/`011`.
+- **AC12:** Widget/layout tests bảo đảm icon, tên dài, cỡ chữ lớn, kích thước 320 logical px và theme sáng/tối không gây overflow hoặc che hành động; test/analyzer/build liên quan đạt. QA trực quan Android phải ghi rõ trạng thái/theme đã xem và giới hạn còn lại.

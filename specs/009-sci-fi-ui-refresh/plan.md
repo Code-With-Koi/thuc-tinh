@@ -37,3 +37,11 @@ Phụ thuộc: `005`, `007`, `008` và hợp đồng hành vi `001`–`006`; kh�
 - Thêm bốn entry app info/policy/rights-and-obligations/FAQ tạm unavailable; không mở root portfolio, không dùng WebView/dependency cho tới khi URL app-specific tồn tại.
 - Guild/ranking dùng nickname hồ sơ từ response server theo `010`/`011` đã duyệt; UI không tự ghép profile hoặc hiển thị opaque IDs.
 - Chỉ thêm meteor motion trong shared background theo chu kỳ/cadence của `007`; không thêm chuyển động khác. Xác minh Reduce Motion, lifecycle, TickerMode và hiệu năng sau thay đổi.
+
+## Amendment đã duyệt — nhận diện, icon và câu chữ mobile (2027-01-02)
+1. Rà đủ 13 màn Flutter hiện có, icon glyph được dùng và chuỗi giao diện chứa thuật ngữ kỹ thuật; xác định trạng thái nào cần giữ nguyên và cách diễn đạt disclosure theo `010`/`011`.
+2. Tạo biểu tượng Thức Tỉnh nguyên bản theo palette xanh semantic: hình cổng mở và lối đi hướng lên, nét rõ khi thu nhỏ, dùng cùng một nguồn vẽ cho launcher Android/iOS và dấu hiệu thương hiệu trong app. Không dùng artwork/IP bên ngoài hoặc thêm package tạo icon.
+3. Rà `AppIcons` và các cách dùng glyph; chọn biểu tượng Phosphor sát nghĩa hơn, thống nhất kích thước/độ đậm theo vai trò, giữ native controls và ngữ nghĩa truy cập.
+4. Biên tập chuỗi UI tiếng Việt hướng tới người dùng: dùng câu ngắn, chủ thể rõ, động từ dễ hiểu; chuyển thuật ngữ `active`, `opt-in`, `nickname` sang cách diễn đạt tiếng Việt và giải thích `UTC` khi thật sự cần. Giữ đủ các điều kiện chia sẻ nickname và quyền dừng chia sẻ; không sửa catalog nhiệm vụ/truyện.
+5. Thêm regression tests cho launcher mark/glyph và nội dung disclosure; rà layout ở 320 logical px, text scale lớn, theme sáng/tối, semantics và nhãn icon.
+6. Chạy Flutter tests, analyzer và Android build; xem app cùng icon launcher trên Android emulator ở light/dark, ghi rõ màn/trạng thái đã kiểm tra và giới hạn còn lại. Không tuyên bố nghiệm thu trực quan khi chỉ có test/code review.

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
 import '../theme/app_tokens.dart';
+import 'app_brand_mark.dart';
 import 'app_card.dart';
 
 class AppLoadingView extends StatelessWidget {
@@ -26,6 +27,12 @@ class AppLoadingView extends StatelessWidget {
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
+                  AppBrandMark(
+                    size: 36,
+                    backgroundColor: colors.primaryContainer,
+                    markColor: colors.onPrimaryContainer,
+                  ),
+                  const SizedBox(height: AppTokens.space3),
                   Text(
                     'HỆ THỐNG / ĐANG XỬ LÝ',
                     textAlign: TextAlign.center,

@@ -45,3 +45,11 @@
 - [x] T18 mobile: widget/layout tests cho light/dark, 320px, text scale, semantics, điều hướng xóa và trạng thái unavailable; `fvm flutter test` đạt 107/107. Giữ `T7`, `T12`, `T16` pending đến khi QA tương ứng đủ (AC4-AC7).
 - [ ] T19 main session: QA trực quan Status/Settings và motion sau khi triển khai; không đóng task QA rộng hơn nếu chưa đủ bằng chứng theo AC (AC5-AC8).
   - Tối ưu motion tiếp nối 2027-01-01: CTA dùng painter nghe controller trực tiếp và cache hình học; nền chỉ chạy painter meteor trong khoảng bay một giây, cách nhau `9,6 giây`, giữ marker tĩnh cùng Reduce Motion/lifecycle/TickerMode. Focused painter tests đạt `14/14`, full Flutter suite `110/110`, analyzer không có error/warning (12 info-level), profile APK local build thành công; T19 vẫn pending vì chưa có visual/profile evidence hợp lệ sau thay đổi, V23e đang sạc từ `9%`.
+
+## Amendment nhận diện, icon và câu chữ — đã duyệt 2027-01-02
+- [x] T20 main session: cập nhật spec/plan/tasks cho 13 màn Flutter hiện có; giữ màu, luồng, dữ liệu và giới hạn dependency/motion (AC9-AC12).
+- [x] T21 mobile: thay artwork launcher Flutter bằng nhận diện gốc Thức Tỉnh trên Android/iOS và thống nhất glyph Phosphor đậm theo ngữ nghĩa trên các màn hiện có (AC9-AC10).
+- [x] T22 mobile: biên tập câu chữ UI bang hội/xếp hạng sang tiếng Việt đơn giản, rõ; giữ chính xác disclosure biệt danh và quyền riêng tư theo `010`/`011` (AC11).
+- [x] T23 mobile: thêm regression tests cho 20 kích thước artwork/glyph, câu chữ disclosure, theme, semantics và layout hẹp/cỡ chữ lớn (AC10-AC12).
+- [x] T24 main session: chạy test/analyzer/Android build, xác minh trực quan trên emulator ở hai theme và ghi rõ giới hạn QA còn lại (AC12).
+  - QA 2027-01-02: `fvm flutter test` đạt 130/130; analyzer không có error/warning, còn 12 info-level; debug APK build/install đạt. Xem launcher Android và `Status` ở light/dark trên emulator API 37; không thấy clipping ở trạng thái đã chụp. Chưa xem trực quan toàn bộ 13 màn, chưa quay/chà frame-by-frame hoặc đo release performance; iOS runtime chưa kiểm tra trên Windows. Không thay trạng thái pending của `009 T19`/QA motion.

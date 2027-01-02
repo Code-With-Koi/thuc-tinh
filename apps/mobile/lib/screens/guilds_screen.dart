@@ -90,9 +90,9 @@ class _GuildsScreenState extends State<GuildsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(AppIcons.person),
-        title: const Text('Tạo bang hội riêng tư?'),
+        title: const Text('Tạo bang hội riêng?'),
         content: const Text(
-          'Bạn sẽ là quản trị viên. Nickname nhân vật của bạn sẽ hiển thị với thành viên active trong nhóm. Chỉ mời người bạn tin tưởng; có thể rời nhóm để dừng chia sẻ.',
+          'Bạn sẽ quản lý bang hội. Biệt danh nhân vật của bạn sẽ hiển thị với người đang tham gia bang hội. Email, họ tên thật và dữ liệu sức khỏe sẽ không được chia sẻ. Chỉ mời người bạn tin tưởng; bạn có thể rời bang hội bất cứ lúc nào để ngừng chia sẻ.',
         ),
         actions: [
           TextButton(
@@ -123,9 +123,9 @@ class _GuildsScreenState extends State<GuildsScreen> {
       context: context,
       builder: (context) => AlertDialog(
         icon: const Icon(AppIcons.person),
-        title: const Text('Chia sẻ nickname nhân vật?'),
+        title: const Text('Chia sẻ biệt danh nhân vật?'),
         content: const Text(
-          'Nếu quản trị viên duyệt yêu cầu, nickname nhân vật của bạn sẽ hiển thị với các thành viên active trong nhóm. Email, tên pháp lý và dữ liệu sức khỏe không được chia sẻ. Bạn có thể rời nhóm để dừng chia sẻ.',
+          'Chỉ sau khi quản trị viên duyệt yêu cầu, biệt danh nhân vật của bạn mới hiển thị với người đang tham gia bang hội. Email, họ tên thật và dữ liệu sức khỏe sẽ không được chia sẻ. Bạn có thể rời bang hội bất cứ lúc nào để ngừng chia sẻ.',
         ),
         actions: [
           TextButton(
@@ -195,8 +195,9 @@ class _GuildsScreenState extends State<GuildsScreen> {
               const SizedBox(height: AppTokens.space3),
               SelectableText(
                 inviteCode,
-                style: Theme.of(context).textTheme.bodySmall
-                    ?.copyWith(fontFamily: 'monospace'),
+                style: Theme.of(
+                  context,
+                ).textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
               ),
               const SizedBox(height: AppTokens.space2),
               OutlinedButton.icon(
@@ -269,7 +270,7 @@ class _GuildsScreenState extends State<GuildsScreen> {
                         children: [
                           const AppCard(
                             child: Text(
-                              'Nickname nhân vật được chia sẻ với thành viên active trong nhóm. Tiến trình chỉ hiển thị dưới dạng tổng hợp; không có email, tên pháp lý, vị trí hay dữ liệu sức khỏe. Ở nhóm ít thành viên, số tổng hợp vẫn có thể khiến người khác đoán hoạt động cá nhân.',
+                              'Biệt danh nhân vật chỉ hiển thị với người đang tham gia bang hội. Tiến trình được xem ở dạng tổng hợp; email, họ tên thật, vị trí và dữ liệu sức khỏe sẽ không hiển thị. Trong nhóm ít người, các thành viên vẫn có thể đoán hoạt động cá nhân từ số liệu tổng hợp.',
                             ),
                           ),
                           const SizedBox(height: AppTokens.space5),
@@ -277,7 +278,8 @@ class _GuildsScreenState extends State<GuildsScreen> {
                             const AppSectionHeader(
                               eyebrow: 'BẮT ĐẦU / RIÊNG TƯ',
                               title: 'Chưa tham gia bang hội',
-                              description: 'Bạn có thể lập nhóm riêng hoặc gửi yêu cầu bằng mã mời một lần.',
+                              description:
+                                  'Bạn có thể lập nhóm riêng hoặc gửi yêu cầu bằng mã mời một lần.',
                             ),
                             const SizedBox(height: AppTokens.space3),
                             AppPrimaryButton(
@@ -296,7 +298,7 @@ class _GuildsScreenState extends State<GuildsScreen> {
                               eyebrow: 'THÀNH VIÊN / RIÊNG TƯ',
                               title: 'Bang hội của bạn',
                               description:
-                                  'Vai trò và nickname nhân vật trong nhóm.',
+                                  'Vai trò và biệt danh nhân vật trong bang hội.',
                               trailing: IconButton(
                                 tooltip: 'Nhập mã mời',
                                 onPressed: _isBusy ? null : _joinWithInvite,
@@ -376,8 +378,9 @@ class _GuildMembershipCard extends StatelessWidget {
                   children: [
                     Text(
                       guild.nickname,
-                      style: Theme.of(context).textTheme.titleMedium
-                          ?.copyWith(fontWeight: FontWeight.w700),
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                     const SizedBox(height: AppTokens.space1),
                     Text(guild.isAdmin ? 'Quản trị viên' : 'Thành viên'),
@@ -444,7 +447,7 @@ class _JoinRequestStatusCard extends StatelessWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Icon(AppIcons.schedule),
+          const Icon(AppIcons.schedule, size: AppTokens.iconInline),
           const SizedBox(width: AppTokens.space2),
           Expanded(
             child: Column(

@@ -94,9 +94,11 @@ abstract final class AppTheme {
       useMaterial3: true,
       colorScheme: colors,
       scaffoldBackgroundColor: colors.surface,
+      iconTheme: const IconThemeData(size: AppTokens.iconStandard),
       appBarTheme: AppBarTheme(
         backgroundColor: colors.surface,
         foregroundColor: colors.onSurface,
+        iconTheme: const IconThemeData(size: AppTokens.iconStandard),
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         shape: Border(bottom: BorderSide(color: colors.outlineVariant)),

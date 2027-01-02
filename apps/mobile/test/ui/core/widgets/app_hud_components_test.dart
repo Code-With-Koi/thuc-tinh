@@ -4,6 +4,7 @@ import 'package:forui/forui.dart';
 import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
 import 'package:thuc_tinh/ui/core/utils/app_icons.dart';
 import 'package:thuc_tinh/ui/core/utils/character_class_icons.dart';
+import 'package:thuc_tinh/ui/core/widgets/app_brand_mark.dart';
 import 'package:thuc_tinh/ui/core/widgets/app_card.dart';
 import 'package:thuc_tinh/ui/core/widgets/app_loading_view.dart';
 import 'package:thuc_tinh/ui/core/widgets/app_section_header.dart';
@@ -37,6 +38,7 @@ void main() {
           widget.properties.liveRegion == true,
     );
     expect(liveRegion, findsOneWidget);
+    expect(find.byType(AppBrandMark), findsOneWidget);
     expect(
       tester
           .getSemantics(liveRegion)
@@ -112,6 +114,7 @@ void main() {
 
             expect(find.byType(FCard), findsNWidgets(2));
             expect(find.byType(AppSystemTitle), findsOneWidget);
+            expect(find.byType(AppBrandMark), findsNWidgets(2));
             expect(find.text('Trạng thái nhân vật'), findsOneWidget);
             expect(find.text('Đang tải tiến trình nhân vật'), findsOneWidget);
             expect(

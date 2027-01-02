@@ -8,6 +8,10 @@ abstract final class AppTokens {
   static const double space5 = 24;
   static const double space6 = 32;
 
+  static const double iconInline = 20;
+  static const double iconStandard = 24;
+  static const double iconFeature = 32;
+
   static const double radiusInput = 12;
   static const double radiusCard = 16;
   static const double radiusFeature = 24;

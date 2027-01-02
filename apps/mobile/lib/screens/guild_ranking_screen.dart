@@ -95,7 +95,7 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Ẩn khỏi bảng xếp hạng?'),
         content: const Text(
-          'Nickname và điểm của bạn sẽ bị ẩn ngay. XP, cấp độ và chỉ số cá nhân không thay đổi. Nếu tham gia lại, điểm trước thời điểm bật lại sẽ không được tính.',
+          'Biệt danh và điểm của bạn sẽ được ẩn ngay. XP, cấp độ và chỉ số cá nhân không đổi. Nếu tham gia lại, điểm trước thời điểm bật lại sẽ không được tính.',
         ),
         actions: [
           TextButton(
@@ -120,7 +120,7 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Tham gia bảng tháng?'),
         content: const Text(
-          'Nickname nhân vật, XP hợp lệ và thứ hạng tháng UTC sẽ hiển thị với các thành viên active đang opt-in trong cùng guild. Không hiển thị email, tên pháp lý, vị trí hoặc dữ liệu sức khỏe. Bạn có thể ẩn mình bất cứ lúc nào.',
+          'Biệt danh nhân vật, XP hợp lệ từ nhiệm vụ và thứ hạng của bạn trong tháng (múi giờ quốc tế, UTC) sẽ hiển thị với các thành viên cùng bang hội đã bật bảng xếp hạng. Email, họ tên thật, vị trí và dữ liệu sức khỏe sẽ không hiển thị. Bạn có thể ẩn mình bất cứ lúc nào.',
         ),
         actions: [
           TextButton(
@@ -182,7 +182,7 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
       eyebrow: 'BANG HỘI / THAM GIA TỰ NGUYỆN',
       title: 'Bảng tháng',
       description:
-          'Tháng ${month.month.toString().padLeft(2, '0')}/${month.year} UTC',
+          'Tháng ${month.month.toString().padLeft(2, '0')}/${month.year} (múi giờ quốc tế, UTC)',
       trailing: Icon(
         AppIcons.guild,
         color: Theme.of(context).colorScheme.primary,
@@ -207,15 +207,15 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
               ),
               const SizedBox(height: AppTokens.space2),
               const Text(
-                'Khi tham gia, thành viên active đang bật bảng trong guild có thể thấy nickname nhân vật, XP từ nhiệm vụ catalog do máy chủ ghi nhận và thứ hạng của bạn trong tháng UTC hiện tại.',
+                'Sau khi bạn tham gia, các thành viên cùng bang hội đã bật bảng xếp hạng sẽ thấy biệt danh nhân vật, XP hợp lệ do Hệ thống tính từ nhiệm vụ trong ứng dụng và thứ hạng của bạn trong tháng (múi giờ quốc tế, UTC).',
               ),
               const SizedBox(height: AppTokens.space2),
               const Text(
-                'Không hiển thị email, tên pháp lý, bước chân, dữ liệu sức khỏe, vị trí hay lịch sử nhiệm vụ. Tham gia không làm thay đổi XP, cấp độ hoặc chỉ số cá nhân; bạn có thể ẩn mình bất cứ lúc nào.',
+                'Email, họ tên thật, số bước chân, dữ liệu sức khỏe, vị trí và lịch sử nhiệm vụ sẽ không hiển thị. Tham gia bảng không làm thay đổi XP, cấp độ hay chỉ số của bạn. Bạn có thể ẩn mình bất cứ lúc nào.',
               ),
               const SizedBox(height: AppTokens.space2),
               const Text(
-                'Trong nhóm ít thành viên, người khác có thể suy đoán hoạt động của bạn từ nickname và điểm tháng.',
+                'Nếu trong nhóm có ít người, các thành viên có thể đoán hoạt động của bạn dựa vào biệt danh và điểm tháng.',
               ),
               const SizedBox(height: AppTokens.space4),
               AppPrimaryButton(
@@ -238,7 +238,7 @@ class _GuildRankingScreenState extends State<GuildRankingScreen> {
         const SizedBox(height: AppTokens.space3),
         const AppCard(
           child: Text(
-            'Bảng chỉ gồm thành viên đang tự nguyện tham gia. Điểm do máy chủ tính từ XP hợp lệ trong tháng; việc ẩn mình không ảnh hưởng tiến trình cá nhân.',
+            'Bảng chỉ hiển thị thành viên đã tự nguyện tham gia. Hệ thống tính điểm từ XP hợp lệ trong tháng. Ẩn mình khỏi bảng không làm thay đổi XP, cấp độ hay chỉ số cá nhân.',
           ),
         ),
         const SizedBox(height: AppTokens.space3),

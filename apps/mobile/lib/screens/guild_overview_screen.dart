@@ -352,7 +352,7 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
           ),
           const SizedBox(height: AppTokens.space2),
           const Text(
-            'Nickname nhân vật, XP hợp lệ và thứ hạng tháng UTC chỉ hiện cho thành viên đã opt-in trong nhóm.',
+            'Biệt danh nhân vật, XP hợp lệ và thứ hạng tháng chỉ hiển thị với thành viên cùng bang hội đã bật bảng xếp hạng. Tháng được tính theo múi giờ quốc tế (UTC).',
           ),
           const SizedBox(height: AppTokens.space3),
           AppPrimaryButton(
@@ -384,16 +384,16 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
               'HỒ SƠ / ${widget.membership.isAdmin ? 'QUẢN TRỊ' : 'THÀNH VIÊN'}',
           title: widget.membership.nickname,
           description:
-              'Tổng hợp tháng ${month.month.toString().padLeft(2, '0')}/${month.year} UTC',
+              'Tổng hợp tháng ${month.month.toString().padLeft(2, '0')}/${month.year} (múi giờ quốc tế, UTC)',
           trailing: Icon(
             widget.membership.isAdmin ? AppIcons.shield : AppIcons.person,
           ),
         ),
         const SizedBox(height: AppTokens.space3),
         const AppSectionHeader(
-          eyebrow: 'THÀNH VIÊN / ACTIVE',
+          eyebrow: 'BANG HỘI / THÀNH VIÊN',
           title: 'Người chơi',
-          description: 'Nickname nhân vật hiển thị với thành viên đang hoạt động trong nhóm.',
+          description: 'Biệt danh nhân vật chỉ hiển thị với người đang tham gia bang hội.',
         ),
         const SizedBox(height: AppTokens.space2),
         AppCard(
@@ -518,7 +518,7 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
         const AppSectionHeader(
           eyebrow: 'QUẢN TRỊ / THÀNH VIÊN',
           title: 'Thành viên',
-          description: 'Nickname nhân vật của thành viên đang hoạt động.',
+          description: 'Biệt danh nhân vật của thành viên đang tham gia.',
         ),
         const SizedBox(height: AppTokens.space3),
         if (otherMembers.isEmpty)

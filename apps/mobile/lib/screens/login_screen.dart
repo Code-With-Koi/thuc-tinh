@@ -4,6 +4,7 @@ import '../services/auth_and_profile_service.dart';
 import '../ui/core/extensions/build_context_extensions.dart';
 import '../ui/core/theme/app_tokens.dart';
 import '../ui/core/utils/app_icons.dart';
+import '../ui/core/widgets/app_brand_mark.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_page_content.dart';
 import '../ui/core/widgets/app_primary_button.dart';
@@ -185,10 +186,10 @@ class _LoginScreenState extends State<LoginScreen> {
                     child: AppCard(
                       hudFrame: true,
                       padding: const EdgeInsets.all(AppTokens.space3),
-                      child: Icon(
-                        AppIcons.shield,
-                        size: 42,
-                        color: colors.primary,
+                      child: AppBrandMark(
+                        size: 44,
+                        backgroundColor: colors.primaryContainer,
+                        markColor: colors.onPrimaryContainer,
                       ),
                     ),
                   ),

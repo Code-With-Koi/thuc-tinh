@@ -148,8 +148,10 @@ class _StoriesScreenState extends State<StoriesScreen> {
                 story.body?.isNotEmpty == true
                     ? story.body!
                     : 'Nội dung chương này chưa được cập nhật.',
-                style: Theme.of(sheetContext).textTheme.bodyLarge
-                    ?.copyWith(color: colors.onSurface, height: 1.6),
+                style: Theme.of(sheetContext).textTheme.bodyLarge?.copyWith(
+                  color: colors.onSurface,
+                  height: 1.6,
+                ),
               ),
             ],
           ),
@@ -192,7 +194,8 @@ class _StoriesScreenState extends State<StoriesScreen> {
                             child: AppStateView(
                               icon: AppIcons.story,
                               title: 'Chưa có chương truyện',
-                              message: 'Nội dung sẽ xuất hiện khi nhân vật mở khóa chương đầu tiên.',
+                              message:
+                                  'Nội dung sẽ xuất hiện khi nhân vật mở khóa chương đầu tiên.',
                               actionLabel: 'Cập nhật',
                               onAction: _loadStories,
                             ),
@@ -285,7 +288,7 @@ class _StoriesScreenState extends State<StoriesScreen> {
                                 trailing: story.unlocked
                                     ? Icon(
                                         AppIcons.arrowRight,
-                                        size: 16,
+                                        size: AppTokens.iconInline,
                                         color: colors.primary,
                                       )
                                     : null,

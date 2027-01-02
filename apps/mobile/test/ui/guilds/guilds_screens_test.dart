@@ -23,7 +23,7 @@ void main() {
     expect(find.text('Chưa tham gia bang hội'), findsOneWidget);
     expect(find.text('Tạo bang hội'), findsOneWidget);
     expect(find.text('Nhập mã mời'), findsOneWidget);
-    expect(find.textContaining('nhóm ít thành viên'), findsOneWidget);
+    expect(find.textContaining('nhóm ít người'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -88,7 +88,17 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'a' * 64);
     await tester.tap(find.text('Gửi yêu cầu'));
     await tester.pumpAndSettle();
-    expect(find.text('Chia sẻ nickname nhân vật?'), findsOneWidget);
+    expect(find.text('Chia sẻ biệt danh nhân vật?'), findsOneWidget);
+    expect(
+      find.textContaining('Chỉ sau khi quản trị viên duyệt yêu cầu'),
+      findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        RegExp(r'\b(active|nickname)\b', caseSensitive: false),
+      ),
+      findsNothing,
+    );
     expect(service.joinRequestsSent, 0);
     await tester.tap(find.text('Gửi yêu cầu').last);
     await tester.pumpAndSettle();
@@ -157,7 +167,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('ranking explains opt-in before showing server ranking data', (
+  testWidgets('ranking explains sharing in simple Vietnamese before entries', (
     tester,
   ) async {
     final service = _FakeGuildService()
@@ -188,8 +198,8 @@ void main() {
 
     expect(find.text('Bạn chưa tham gia bảng tháng này.'), findsOneWidget);
     expect(find.textContaining('bước chân'), findsOneWidget);
-    expect(find.textContaining('suy đoán'), findsOneWidget);
-    expect(find.text('Tháng 12/2026 UTC'), findsOneWidget);
+    expect(find.textContaining('đoán hoạt động'), findsOneWidget);
+    expect(find.text('Tháng 12/2026 (múi giờ quốc tế, UTC)'), findsOneWidget);
     expect(find.text('Mây QA'), findsNothing);
     expect(service.rankingListCalls, 0);
 
@@ -197,9 +207,15 @@ void main() {
     await tester.pumpAndSettle();
     expect(
       find.text(
-        'Nickname nhân vật, XP hợp lệ và thứ hạng tháng UTC sẽ hiển thị với các thành viên active đang opt-in trong cùng guild. Không hiển thị email, tên pháp lý, vị trí hoặc dữ liệu sức khỏe. Bạn có thể ẩn mình bất cứ lúc nào.',
+        'Biệt danh nhân vật, XP hợp lệ từ nhiệm vụ và thứ hạng của bạn trong tháng (múi giờ quốc tế, UTC) sẽ hiển thị với các thành viên cùng bang hội đã bật bảng xếp hạng. Email, họ tên thật, vị trí và dữ liệu sức khỏe sẽ không hiển thị. Bạn có thể ẩn mình bất cứ lúc nào.',
       ),
       findsOneWidget,
+    );
+    expect(
+      find.textContaining(
+        RegExp(r'\b(active|opt-in|nickname|guild)\b', caseSensitive: false),
+      ),
+      findsNothing,
     );
     expect(service.optInCalls, 0);
     await tester.tap(find.text('Đồng ý tham gia'));
@@ -708,6 +724,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final transferButton = find.text('Đề nghị chuyển quyền');
+    await tester.ensureVisible(transferButton);
+    await tester.pumpAndSettle();
     await tester.tap(transferButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Gửi đề nghị'));
@@ -757,7 +775,7 @@ void main() {
   });
 
   testWidgets(
-    'guild entry and overview fit compact/wide, both themes, large text',
+    'guild entry, overview, and ranking fit compact/wide with large text',
     (tester) async {
       final semantics = tester.ensureSemantics();
       tester.view.devicePixelRatio = 1;
@@ -767,6 +785,29 @@ void main() {
         tester.view.physicalSize = Size(width, 760);
         for (final theme in [AppTheme.light, AppTheme.dark]) {
           for (final scale in [1.0, 1.8]) {
+            await tester.pumpWidget(
+              _app(
+                GuildsScreen(service: _FakeGuildService()),
+                theme: theme,
+                textScale: scale,
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(find.text('Chưa tham gia bang hội'), findsOneWidget);
+            expect(tester.takeException(), isNull);
+
+            if (width == 320 && scale == 1.8) {
+              final createButton = find.text('Tạo bang hội');
+              await tester.ensureVisible(createButton);
+              await tester.pumpAndSettle();
+              await tester.tap(createButton);
+              await tester.pumpAndSettle();
+              expect(find.text('Tạo bang hội riêng?'), findsOneWidget);
+              expect(tester.takeException(), isNull);
+              await tester.tap(find.text('Để sau'));
+              await tester.pumpAndSettle();
+            }
+
             await tester.pumpWidget(
               _app(
                 GuildOverviewScreen(
@@ -780,6 +821,20 @@ void main() {
             await tester.pumpAndSettle();
             expect(find.textContaining('Tổng hợp tháng'), findsOneWidget);
             expect(find.text('Bang hội'), findsOneWidget);
+            expect(tester.takeException(), isNull);
+
+            await tester.pumpWidget(
+              _app(
+                GuildRankingScreen(
+                  membership: _membership(),
+                  service: _FakeGuildService(),
+                ),
+                theme: theme,
+                textScale: scale,
+              ),
+            );
+            await tester.pumpAndSettle();
+            expect(find.text('Bảng tháng'), findsOneWidget);
             expect(tester.takeException(), isNull);
 
             await tester.pumpWidget(

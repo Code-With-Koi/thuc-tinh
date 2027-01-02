@@ -109,7 +109,7 @@ class _StatusScreenState extends State<StatusScreen> {
             : null,
         actions: [
           IconButton(
-            icon: const Icon(AppIcons.signOut),
+            icon: const Icon(AppIcons.logout),
             tooltip: 'Đăng xuất',
             onPressed: _handleSignOut,
           ),

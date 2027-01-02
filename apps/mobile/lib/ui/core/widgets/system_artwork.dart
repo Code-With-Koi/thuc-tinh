@@ -46,7 +46,7 @@ class SystemArtwork extends StatelessWidget {
             ),
             child: Icon(
               icon,
-              size: compact ? 26 : 32,
+              size: compact ? AppTokens.iconStandard : AppTokens.iconFeature,
               color: colors.onPrimaryContainer,
             ),
           ),
@@ -133,9 +133,9 @@ class SystemArtwork extends StatelessWidget {
                             style:
                                 (compact
                                         ? Theme.of(context).textTheme.titleLarge
-                                        : Theme.of(context)
-                                              .textTheme
-                                              .headlineSmall)
+                                        : Theme.of(
+                                            context,
+                                          ).textTheme.headlineSmall)
                                     ?.copyWith(
                                       color: colors.onSurface,
                                       fontWeight: FontWeight.w700,

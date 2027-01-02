@@ -166,8 +166,9 @@ class _QuestsScreenState extends State<QuestsScreen> {
       await _loadDailyQuests();
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context)
-          .showSnackBar(SnackBar(content: Text('Lỗi: ${e.toString()}')));
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Lỗi: ${e.toString()}')));
     } finally {
       if (mounted && isSubmitting) {
         setState(() => _completingQuestId = null);
@@ -314,7 +315,7 @@ class _QuestsScreenState extends State<QuestsScreen> {
                                             children: [
                                               Icon(
                                                 AppIcons.schedule,
-                                                size: 18,
+                                                size: AppTokens.iconInline,
                                                 color: colors.onSurfaceVariant,
                                               ),
                                               const SizedBox(
