@@ -34,6 +34,13 @@ void main() {
         find.byKey(const ValueKey('system-atmosphere-painter')),
         findsOneWidget,
       );
+      final staticBoundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('system-atmosphere-repaint-boundary')),
+      );
+      final motionBoundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('system-atmosphere-motion-repaint-boundary')),
+      );
+      expect(motionBoundary.size.width, lessThan(staticBoundary.size.width));
       expect(find.text('Mở nhiệm vụ'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Mở nhiệm vụ'));
@@ -41,6 +48,63 @@ void main() {
     }
 
     expect(tapCount, 2);
+  });
+
+  testWidgets('keeps the static atmosphere painter clean during animation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(
+          body: SystemAtmosphereBackground(child: SizedBox.expand()),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    final initialPainter = tester
+        .widget<CustomPaint>(
+          find.byKey(const ValueKey('system-atmosphere-painter')),
+        )
+        .painter!;
+
+    await tester.pump(const Duration(milliseconds: 16));
+    final updatedPainter = tester
+        .widget<CustomPaint>(
+          find.byKey(const ValueKey('system-atmosphere-painter')),
+        )
+        .painter!;
+
+    expect(updatedPainter.shouldRepaint(initialPainter), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('stops ticking between scheduled meteor streaks', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(
+          body: SystemAtmosphereBackground(child: SizedBox.expand()),
+        ),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 1100));
+
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-meteors')),
+      findsOneWidget,
+    );
+    expect(tester.binding.transientCallbackCount, 0);
+
+    await tester.pump(const Duration(milliseconds: 8500));
+
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-meteors')),
+      findsOneWidget,
+    );
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('renders visible atmospheric details in both themes', (
@@ -108,8 +172,12 @@ void main() {
       findsOneWidget,
     );
     expect(
+      find.byKey(const ValueKey('system-atmosphere-orbit-marker')),
+      findsOneWidget,
+    );
+    expect(
       find.byKey(const ValueKey('system-atmosphere-meteors')),
-      findsNothing,
+      findsOneWidget,
     );
     expect(tester.binding.transientCallbackCount, 0);
     expect(tester.takeException(), isNull);
@@ -132,7 +200,7 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
     expect(
       find.byKey(const ValueKey('system-atmosphere-meteors')),
-      findsNothing,
+      findsOneWidget,
     );
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -163,7 +231,7 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
     expect(
       find.byKey(const ValueKey('system-atmosphere-meteors')),
-      findsNothing,
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });

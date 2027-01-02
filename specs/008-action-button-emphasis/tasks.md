@@ -8,3 +8,4 @@
 ## Amendment palette xanh — đã duyệt
 - [x] T6 main session: chủ dự án duyệt đổi màu vệt CTA sang semantic primary xanh, giữ nguyên ba vị trí và behavior (AC1-AC4)
 - [x] T7 mobile: CTA kế thừa primary xanh semantic; widget tests light/dark, Reduce Motion, contrast/semantics và full suite `95/95` pass (AC2-AC5)
+- QA/performance follow-up 2027-01-01: giữ nguyên nhịp viền `4 giây`, phạm vi CTA và hành vi Reduce Motion/lifecycle; painter nghe controller trực tiếp và cache `PathMetric` theo kích thước. Focused CTA/nền suite đạt `14/14`, full Flutter suite `110/110`, analyzer không có error/warning (12 info-level); chưa dùng kết quả SurfaceFlinger ở `9%` pin làm performance verdict, chờ phép đo `007` sau khi sạc.

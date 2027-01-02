@@ -111,15 +111,20 @@ QuestModel _quizQuest() {
   );
 }
 
-Widget _app(QuestService service, {bool largeText = false}) {
+Widget _app(
+  QuestService service, {
+  double textScale = 1.0,
+  bool darkTheme = false,
+}) {
+  final theme = darkTheme ? AppTheme.dark : AppTheme.light;
   return MaterialApp(
-    theme: AppTheme.light,
+    theme: theme,
     builder: (context, child) => FBasicTheme(
-      data: AppTheme.foruiLight,
-      child: largeText
+      data: darkTheme ? AppTheme.foruiDark : AppTheme.foruiLight,
+      child: textScale != 1.0
           ? MediaQuery(
               data: MediaQuery.of(context)
-                  .copyWith(textScaler: const TextScaler.linear(1.5)),
+                  .copyWith(textScaler: TextScaler.linear(textScale)),
               child: child!,
             )
           : child!,
@@ -148,6 +153,31 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Giải câu đố logic'), findsOneWidget);
     expect(find.byKey(const ValueKey('system-artwork-quest')), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('large-text quest hero keeps copy separate from HUD artwork', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    final service = _FakeQuestService([_quizQuest()]);
+
+    await tester.pumpWidget(_app(service, textScale: 1.8, darkTheme: true));
+    await tester.pumpAndSettle();
+
+    final description = find.text('Hoàn thành theo nhịp phù hợp với bạn.');
+    final artworkRegion = find.byKey(
+      const ValueKey('system-artwork-quest-visual-region'),
+    );
+    expect(description, findsOneWidget);
+    expect(artworkRegion, findsOneWidget);
+    expect(
+      tester.getRect(description).overlaps(tester.getRect(artworkRegion)),
+      isFalse,
+    );
     expect(tester.takeException(), isNull);
   });
 
@@ -253,7 +283,7 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       final service = _FakeQuestService([_quizQuest()]);
 
-      await tester.pumpWidget(_app(service, largeText: true));
+      await tester.pumpWidget(_app(service, textScale: 1.5));
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Trả lời câu hỏi'));
       await tester.tap(find.text('Trả lời câu hỏi'));

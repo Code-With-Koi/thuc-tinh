@@ -58,18 +58,51 @@ class SystemArtwork extends StatelessWidget {
           constraints: BoxConstraints(minHeight: compact ? 148 : 164),
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            color: colors.surface,
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                colors.surfaceContainerHighest,
+                colors.primaryContainer.withAlpha(
+                  colors.brightness == Brightness.dark ? 210 : 150,
+                ),
+              ],
+            ),
             borderRadius: BorderRadius.circular(AppTokens.radiusCard),
           ),
           child: Stack(
             children: [
-              Positioned.fill(
-                child: ExcludeSemantics(
-                  child: CustomPaint(
-                    painter: _SystemArtworkPainter(kind: kind, colors: colors),
+              if (kind == SystemArtworkKind.quest)
+                Positioned(
+                  top: 0,
+                  right: 0,
+                  bottom: 0,
+                  child: SizedBox(
+                    key: const ValueKey('system-artwork-quest-visual-region'),
+                    width: AppTokens.space4 + symbolSize + AppTokens.space3,
+                    child: ExcludeSemantics(
+                      child: CustomPaint(
+                        painter: _SystemArtworkPainter(
+                          kind: kind,
+                          colors: colors,
+                          compact: compact,
+                        ),
+                      ),
+                    ),
+                  ),
+                )
+              else
+                Positioned.fill(
+                  child: ExcludeSemantics(
+                    child: CustomPaint(
+                      painter: _SystemArtworkPainter(
+                        kind: kind,
+                        colors: colors,
+                        compact: compact,
+                      ),
+                    ),
                   ),
                 ),
-              ),
               Padding(
                 padding: const EdgeInsets.all(AppTokens.space4),
                 child: Row(
@@ -167,35 +200,33 @@ class SystemArtwork extends StatelessWidget {
 }
 
 class _SystemArtworkPainter extends CustomPainter {
-  const _SystemArtworkPainter({required this.kind, required this.colors});
+  const _SystemArtworkPainter({
+    required this.kind,
+    required this.colors,
+    required this.compact,
+  });
 
   final SystemArtworkKind kind;
   final ColorScheme colors;
+  final bool compact;
 
   @override
   void paint(Canvas canvas, Size size) {
     if (size.isEmpty) return;
 
-    final rect = Offset.zero & size;
-    final isDark = colors.brightness == Brightness.dark;
-    canvas.drawRect(
-      rect,
-      Paint()
-        ..shader = LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            colors.surfaceContainerHighest,
-            colors.primaryContainer.withAlpha(isDark ? 210 : 150),
-          ],
-        ).createShader(rect),
-    );
-
-    final center = Offset(size.width * 0.83, size.height * 0.5);
-    final radius = math.min(
-      size.height * 0.36,
-      size.width * (kind == SystemArtworkKind.archive ? 0.14 : 0.18),
-    );
+    final symbolSize = compact ? 52.0 : 64.0;
+    final center = kind == SystemArtworkKind.quest
+        ? Offset(
+            size.width - AppTokens.space4 - symbolSize / 2,
+            size.height * 0.5,
+          )
+        : Offset(size.width * 0.83, size.height * 0.5);
+    final radius = kind == SystemArtworkKind.quest
+        ? math.min(size.height * 0.36, symbolSize * 0.5)
+        : math.min(
+            size.height * 0.36,
+            size.width * (kind == SystemArtworkKind.archive ? 0.14 : 0.18),
+          );
     final orbitPaint = Paint()
       ..color = colors.tertiary.withAlpha(100)
       ..style = PaintingStyle.stroke
