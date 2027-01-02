@@ -43,6 +43,63 @@ void main() {
     expect(tapCount, 2);
   });
 
+  testWidgets('keeps the static atmosphere painter clean during animation', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(
+          body: SystemAtmosphereBackground(child: SizedBox.expand()),
+        ),
+      ),
+    );
+    await tester.pump(const Duration(milliseconds: 16));
+    final initialPainter = tester
+        .widget<CustomPaint>(
+          find.byKey(const ValueKey('system-atmosphere-painter')),
+        )
+        .painter!;
+
+    await tester.pump(const Duration(milliseconds: 16));
+    final updatedPainter = tester
+        .widget<CustomPaint>(
+          find.byKey(const ValueKey('system-atmosphere-painter')),
+        )
+        .painter!;
+
+    expect(updatedPainter.shouldRepaint(initialPainter), isFalse);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('stops ticking between scheduled meteor streaks', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: AppTheme.dark,
+        home: const Scaffold(
+          body: SystemAtmosphereBackground(child: SizedBox.expand()),
+        ),
+      ),
+    );
+
+    await tester.pump(const Duration(milliseconds: 1100));
+
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-meteors')),
+      findsNothing,
+    );
+    expect(tester.binding.transientCallbackCount, 0);
+
+    await tester.pump(const Duration(milliseconds: 8500));
+
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-meteors')),
+      findsOneWidget,
+    );
+    expect(tester.binding.transientCallbackCount, greaterThan(0));
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('renders visible atmospheric details in both themes', (
     tester,
   ) async {
@@ -105,6 +162,10 @@ void main() {
     expect(find.text('Trạng thái tĩnh'), findsOneWidget);
     expect(
       find.byKey(const ValueKey('system-atmosphere-painter')),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(const ValueKey('system-atmosphere-orbit-marker')),
       findsOneWidget,
     );
     expect(

@@ -1,3 +1,5 @@
+import 'dart:ui' show PathMetric;
+
 import 'package:material_ui/material_ui.dart';
 import 'package:forui/forui.dart';
 
@@ -107,10 +109,10 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton>
       child: Flexible(
         child: Center(
           child: widget.isLoading
-              ? SizedBox(
+              ? const SizedBox(
                   width: 20,
                   height: 20,
-                  child: const FCircularProgress(
+                  child: FCircularProgress(
                     size: FCircularProgressSizeVariant.sm,
                   ),
                 )
@@ -129,9 +131,8 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton>
                 Positioned.fill(
                   child: IgnorePointer(
                     child: ExcludeSemantics(
-                      child: AnimatedBuilder(
-                        animation: _controller,
-                        builder: (context, child) => CustomPaint(
+                      child: RepaintBoundary(
+                        child: CustomPaint(
                           key: const ValueKey(
                             'app-primary-button-emphasis-border',
                           ),
@@ -140,9 +141,10 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton>
                                 ? colors.onPrimary
                                 : colors.primary,
                             accentColor: colors.tertiary,
-                            phase: _shouldAnimate ? _controller.value : 0,
+                            animation: _controller,
                             isAnimating: _shouldAnimate,
                           ),
+                          willChange: _shouldAnimate,
                         ),
                       ),
                     ),
@@ -156,38 +158,48 @@ class _AppPrimaryButtonState extends State<AppPrimaryButton>
 }
 
 class _AppPrimaryButtonBorderPainter extends CustomPainter {
-  const _AppPrimaryButtonBorderPainter({
+  _AppPrimaryButtonBorderPainter({
     required this.trackColor,
     required this.accentColor,
-    required this.phase,
+    required this.animation,
     required this.isAnimating,
-  });
+  }) : super(repaint: isAnimating ? animation : null);
 
   final Color trackColor;
   final Color accentColor;
-  final double phase;
+  final Animation<double> animation;
   final bool isAnimating;
+  Size? _cachedSize;
+  Path? _cachedPath;
+  PathMetric? _cachedMetric;
 
   @override
   void paint(Canvas canvas, Size size) {
     const strokeWidth = 2.5;
-    final rect = (Offset.zero & size).deflate(strokeWidth / 2);
-    final path = Path()
-      ..addRRect(
-        RRect.fromRectAndRadius(
-          rect,
-          const Radius.circular(AppTokens.radiusInput - strokeWidth / 2),
-        ),
-      );
+    if (_cachedSize != size || _cachedPath == null || _cachedMetric == null) {
+      final rect = (Offset.zero & size).deflate(strokeWidth / 2);
+      final path = Path()
+        ..addRRect(
+          RRect.fromRectAndRadius(
+            rect,
+            const Radius.circular(AppTokens.radiusInput - strokeWidth / 2),
+          ),
+        );
+      _cachedSize = size;
+      _cachedPath = path;
+      _cachedMetric = path.computeMetrics().single;
+    }
+
     final trackPaint = Paint()
       ..color = trackColor
       ..style = PaintingStyle.stroke
       ..strokeWidth = isAnimating ? 1.5 : strokeWidth;
+    final path = _cachedPath!;
+    final metric = _cachedMetric!;
     canvas.drawPath(path, trackPaint);
 
-    final metric = path.computeMetrics().single;
     final segmentLength = metric.length * 0.2;
-    final start = isAnimating ? phase * metric.length : 0.0;
+    final start = isAnimating ? animation.value * metric.length : 0.0;
     final end = start + segmentLength;
     final accentPaint = Paint()
       ..color = accentColor
@@ -209,6 +221,6 @@ class _AppPrimaryButtonBorderPainter extends CustomPainter {
   bool shouldRepaint(covariant _AppPrimaryButtonBorderPainter oldDelegate) =>
       oldDelegate.trackColor != trackColor ||
       oldDelegate.accentColor != accentColor ||
-      oldDelegate.phase != phase ||
+      oldDelegate.animation != animation ||
       oldDelegate.isAnimating != isAnimating;
 }

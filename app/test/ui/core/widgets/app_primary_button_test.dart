@@ -61,10 +61,12 @@ void main() {
 
       for (final theme in [AppTheme.light, AppTheme.dark]) {
         await _pumpButton(tester, theme: theme, onPressed: () => tapCount++);
+        await tester.pump(const Duration(milliseconds: 250));
         final initialPainter = _borderPainter(tester);
         await tester.pump(const Duration(seconds: 1));
 
-        expect(_borderPainter(tester).shouldRepaint(initialPainter), isTrue);
+        expect(identical(_borderPainter(tester), initialPainter), isTrue);
+        expect(tester.binding.transientCallbackCount, greaterThan(0));
         expect(
           tester.getSize(find.byType(FButton)).height,
           greaterThanOrEqualTo(48),
