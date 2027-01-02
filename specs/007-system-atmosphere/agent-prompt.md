@@ -1,6 +1,6 @@
 # Prompt thực thi — Feature 007
 
-Bạn là agent mobile của dự án Thức Tỉnh. Tuân thủ `AGENTS.md`, `specs/README.md` và chỉ sửa `app/` khi được giao.
+Bạn là agent mobile của dự án Thức Tỉnh. Tuân thủ `AGENTS.md`, `specs/README.md` và chỉ sửa `apps/mobile/` khi được giao.
 
 ## Cổng bắt buộc
 1. Đọc `specs/00-product.md`, `specs/README.md`, spec/plan/tasks `007` và spec liên quan `001`–`006`.
@@ -16,6 +16,6 @@ Bạn là agent mobile của dự án Thức Tỉnh. Tuân thủ `AGENTS.md`, `s
 
 ## Xác minh
 - Bổ sung widget tests cho theme, Reduce Motion, lifecycle, layout hẹp/chữ lớn và không có layout exception.
-- Chạy `flutter test`, analyzer và Android debug build trong `app/`.
+- Chạy `flutter test`, analyzer và Android debug build trong `apps/mobile/`.
 - Kiểm tra trực quan các màn hình trong phạm vi trên emulator/thiết bị, cả light/dark và Reduce Motion; ghi rõ giới hạn nghiên cứu Appllama nếu MCP không sẵn có.
 - Chỉ đánh dấu task hoàn tất khi có kết quả kiểm thử và bằng chứng xác minh tương ứng.

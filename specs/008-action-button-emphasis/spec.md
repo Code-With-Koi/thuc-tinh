@@ -28,7 +28,7 @@ Làm rõ CTA chính bằng một vệt xanh primary chuyển động nhẹ quanh
 - **AC4:** Theme sáng/tối, cỡ chữ lớn và màn hình rộng 320 logical px vẫn hiển thị đúng; chữ đạt tương phản tối thiểu 4.5:1, viền/trạng thái cần nhận biết đạt 3:1.
 - **AC5:** Widget tests xác nhận phạm vi bật/tắt, theme, Reduce Motion, trạng thái loading/disabled, semantics, kích thước và không có layout exception.
 - **AC6:** Chạy app trên Android emulator/thiết bị để xem chuyển động thật, cả hai theme; kiểm tra CTA không gây nhấp nháy, rối mắt hay cảm giác thúc ép.
-- **AC7:** Không thay API/schema/nghiệp vụ, không thêm dependency và không sửa ngoài `app/` ngoại trừ spec/tasks/mục lục do phiên chính quản lý.
+- **AC7:** Không thay API/schema/nghiệp vụ, không thêm dependency và không sửa ngoài `apps/mobile/` ngoại trừ spec/tasks/mục lục do phiên chính quản lý.
 
 ## Ngoài phạm vi
 - Thay đổi thiết kế hoặc thứ bậc các nút ngoài ba CTA đã nêu.

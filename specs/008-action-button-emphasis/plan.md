@@ -12,7 +12,7 @@ Phụ thuộc: `005` và `007` đã duyệt; bản này chỉ đề xuất ngo�
 ## Kiểm thử và xác minh
 - Widget tests cho ba CTA được bật; retry và các nút ngoài phạm vi không animation.
 - Kiểm tra Reduce Motion, lifecycle/TickerMode, disabled/loading, light/dark, semantics, 320 logical px và text scale lớn.
-- Chạy test liên quan, `flutter analyze` cho file đổi và Android debug build trong `app/`.
+- Chạy test liên quan, `flutter analyze` cho file đổi và Android debug build trong `apps/mobile/`.
 - Xác minh trực quan chuyển động trên emulator ở hai theme; kiểm tra nhịp chậm, độ tương phản, focus/press feedback và không layout shift. Ghi rõ nếu không thể quay/đo hiệu năng thiết bị thật.
 
 ## Điều kiện nghiệm thu

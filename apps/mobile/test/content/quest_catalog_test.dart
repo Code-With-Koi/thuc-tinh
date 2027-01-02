@@ -8,7 +8,7 @@ void main() {
 
   setUpAll(() {
     final catalog = jsonDecode(
-      File('../content/quests.json').readAsStringSync(),
+      File('../../content/quests.json').readAsStringSync(),
     ) as List<dynamic>;
     quests = catalog
         .map((quest) => Map<String, dynamic>.from(quest as Map))

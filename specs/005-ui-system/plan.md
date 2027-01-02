@@ -3,10 +3,10 @@ Trạng thái: Đã duyệt
 Phụ thuộc: `001`–`004` đã duyệt; giữ hành vi theo spec tương ứng.
 
 ## Kiến trúc tài nguyên
-- `app/lib/ui/core/theme/`: palette semantic, tokens hình dạng/khoảng cách và `ThemeData` sáng/tối.
-- `app/lib/ui/core/widgets/`: thành phần dùng chung như card, nút, tiêu đề mục, badge chỉ số/thưởng và hiển thị loading/empty/error.
-- `app/lib/ui/core/extensions/`: extension `BuildContext` chỉ cho thao tác theme/layout được dùng lặp lại thực tế.
-- `app/lib/ui/core/utils/`: breakpoint và helper layout thuần, không chứa nghiệp vụ.
+- `apps/mobile/lib/ui/core/theme/`: palette semantic, tokens hình dạng/khoảng cách và `ThemeData` sáng/tối.
+- `apps/mobile/lib/ui/core/widgets/`: thành phần dùng chung như card, nút, tiêu đề mục, badge chỉ số/thưởng và hiển thị loading/empty/error.
+- `apps/mobile/lib/ui/core/extensions/`: extension `BuildContext` chỉ cho thao tác theme/layout được dùng lặp lại thực tế.
+- `apps/mobile/lib/ui/core/utils/`: breakpoint và helper layout thuần, không chứa nghiệp vụ.
 - Giữ models/services hiện tại; màn hình truyền dữ liệu và callback vào widgets, không gọi service từ widgets dùng chung.
 - Riêng nhắc việc theo AC4 của `004`, thêm `timezone: ^0.9.4` và `flutter_timezone: ^5.1.1` (đã được người chủ dự án cho phép), nâng min Dart SDK lên `3.4.0`, khởi tạo notification plugin song song sau `runApp` để lỗi plugin không chặn khởi động, và lập lịch theo giờ địa phương; không thêm package khác.
 
@@ -21,7 +21,7 @@ Phụ thuộc: `001`–`004` đã duyệt; giữ hành vi theo spec tương ứn
 
 ## Kiểm thử và xác minh
 - Thêm widget tests cho tokens/themes và widgets dùng chung; thêm layout tests cho nội dung dài, theme sáng/tối và cỡ chữ lớn.
-- Chạy `flutter test` và `flutter analyze` trong `app/`; xử lý các lỗi do thay đổi gây ra, không bỏ qua hoặc làm yếu test.
+- Chạy `flutter test` và `flutter analyze` trong `apps/mobile/`; xử lý các lỗi do thay đổi gây ra, không bỏ qua hoặc làm yếu test.
 - Chạy app trên emulator/thiết bị, kiểm tra safe area, bàn phím, back/navigation, trạng thái rỗng/lỗi và theme; lưu bằng chứng theo quy trình dự án.
 - Không đổi API/schema từ phần UI dùng chung; ngoại lệ API nickname chỉ theo amendment `010`/`011` đã duyệt. Chỉ thêm `timezone`/`flutter_timezone` cùng nâng min Dart SDK theo phê duyệt AC4; WebView và dependency liên quan hoãn tới khi URL app-specific tồn tại.
 

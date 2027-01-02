@@ -5,7 +5,7 @@ Quyết định sản phẩm và contract schema/API/RLS đã duyệt: nhiều g
 
 ## Trước khi làm
 - Đọc `AGENTS.md`, `specs/README.md`, spec `001`–`006` liên quan đến profile, quest safety, RLS và xóa tài khoản, rồi toàn bộ tài liệu `010`.
-- Giữ nguyên mọi thay đổi chưa commit; chỉ làm trong `supabase/` hoặc `app/` theo task được giao.
+- Giữ nguyên mọi thay đổi chưa commit; chỉ làm trong `supabase/` hoặc `apps/mobile/` theo task được giao.
 
 ## Ranh giới
 - Mặc định nhóm riêng tư, opt-in; không thêm chat, vị trí, danh bạ, public discovery hoặc thanh toán nếu chưa được duyệt.

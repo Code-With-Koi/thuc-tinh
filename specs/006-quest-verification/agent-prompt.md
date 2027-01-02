@@ -1,6 +1,6 @@
 # Prompt thực thi — Feature 006
 
-Bạn là agent thực thi feature 006 cho dự án Thức Tỉnh. Tuân thủ `AGENTS.md` và chỉ sửa thư mục của agent được giao (`app/`, `supabase/` hoặc `content/`).
+Bạn là agent thực thi feature 006 cho dự án Thức Tỉnh. Tuân thủ `AGENTS.md` và chỉ sửa thư mục của agent được giao (`apps/mobile/`, `supabase/` hoặc `content/`).
 
 ## Cổng bắt buộc
 1. Đọc `specs/00-product.md`, `specs/README.md`, spec/plan/tasks 006 và spec/plan/tasks 002, 004.
@@ -18,7 +18,7 @@ Bạn là agent thực thi feature 006 cho dự án Thức Tỉnh. Tuân thủ `
 ## Phân công theo agent
 - Content: chỉ sửa/rà `content/`; giữ đồng bộ metadata quest và quiz với spec.
 - Backend: chỉ sửa `supabase/`; RLS, đáp án và completion phải khớp hợp đồng đã duyệt.
-- Mobile: chỉ sửa `app/`; gửi `p_completion_mode`/`p_answer_id`, không gửi XP hoặc proof tùy ý.
+- Mobile: chỉ sửa `apps/mobile/`; gửi `p_completion_mode`/`p_answer_id`, không gửi XP hoặc proof tùy ý.
 - QA-safety: chỉ rà/kiểm thử theo phạm vi `test/`, báo lỗi; không sửa code sản phẩm.
 
 ## Xác minh bắt buộc

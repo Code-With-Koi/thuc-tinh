@@ -1,6 +1,6 @@
 # Project exclude paths
-/app/.dart_tool/
-/app/build/
+/apps/mobile/.dart_tool/
+/apps/mobile/build/
 /supabase/.temp/
 /supabase/.branches/
 .DS_Store

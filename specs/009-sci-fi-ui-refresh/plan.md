@@ -5,14 +5,14 @@ Phụ thuộc: `005`, `007`, `008` và hợp đồng hành vi `001`–`006`; kh�
 ## Hướng triển khai
 - Đối chiếu component/theme với AC `005`; dùng palette xanh semantic đã duyệt, Forui/Phosphor và tokens hiện có.
 - Xác định ngôn ngữ thị giác cụ thể cho HUD, card, trạng thái tiến trình và nhãn kỹ thuật; dùng các surface/color semantic sẵn có, tránh lạm dụng glass/gradient/glow.
-- Tạo hoặc mở rộng shared widgets trong `app/lib/ui/core/` chỉ khi nhiều màn hình cùng cần; widget nhận dữ liệu/callback, không gọi service.
+- Tạo hoặc mở rộng shared widgets trong `apps/mobile/lib/ui/core/` chỉ khi nhiều màn hình cùng cần; widget nhận dữ liệu/callback, không gọi service.
 - Áp dụng theo nhóm: AuthCheck/Login/Onboarding; Status; Quests; Stories; Settings. Giữ điều hướng/service/dữ liệu ngoại trừ vị trí xóa theo `001`, permission refresh theo `004`, và nickname từ RPC theo contract `010`/`011`.
 - Kiểm tra riêng layout rộng/hẹp, chữ dài, bàn phím, trạng thái loading/error/empty, hai theme và Reduce Motion.
 
 ## Kiểm thử và xác minh
 - Widget tests cho component mới, light/dark, semantics, trạng thái và Reduce Motion.
 - Layout tests ở 320 logical px, text scale lớn và breakpoint màn hình rộng; sửa lỗi constraints theo workflow Flutter.
-- Chạy Flutter tests, analyzer file liên quan và Android debug build trong `app/`.
+- Chạy Flutter tests, analyzer file liên quan và Android debug build trong `apps/mobile/`.
 - Xem toàn bộ màn hình trên Android emulator/thiết bị ở hai theme; ghi lại phần chưa kiểm tra motion/performance trên thiết bị mục tiêu.
 - Appllama MCP hiện không khả dụng; không tuyên bố đã nghiên cứu ứng dụng tham khảo. Không dùng tài liệu tham khảo ngoài mobile làm căn cứ thiết kế.
 

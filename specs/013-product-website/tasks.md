@@ -1,0 +1,14 @@
+# Tasks 013 — Website giới thiệu Thức Tỉnh
+Trạng thái: T4–T6 website đã triển khai và kiểm tra route/build; legal review, E2E/accessibility visual, WebView, domain/hosting và release vẫn pending. `npm ci --dry-run` đạt; clean install thật bị Windows `EPERM` khi xóa SWC binary.
+
+- [ ] T1 main session/chủ dự án: AC, locale/route, stack và người duyệt legal/English đã được xác nhận; chốt CTA/store links, support contact, domain/hosting và disclosure access-log/retention trước release (AC1–AC11).
+- [x] T2a main session/web: stack website được duyệt; tương thích xác nhận và pin Node `24.13.0`, npm `11.6.2`, Next.js `16.5.3`, React `19.3.1`, Tailwind `4.3.5`, Framer Motion `15.1.0`, TypeScript `6.0.3`, ESLint `9.39.5` (theo peer range plugin Next) cùng build-only WASM dependencies; scope `web → apps/website/` được cập nhật theo amendment 014 (AC1, AC10).
+- [ ] T2b mobile + main session: chọn/duyệt package WebView Flutter và hợp đồng origin/path/navigation trước khi tích hợp app (AC4, AC10–AC11).
+- [ ] T3 content + chủ dự án: bản Việt/Anh cho about, terms, privacy, rights/obligations và FAQ đã được soạn tại `apps/website/src/lib/content.ts`; chủ dự án rà soát nội dung và đối chiếu legal/privacy với implementation trước public (AC2–AC3, AC6, AC9).
+- [x] T4 web: khởi tạo workspace `apps/website/` riêng với scripts, lockfile và CI; không kết nối Supabase/app hoặc thêm tracking/data collection (AC1, AC10).
+- [x] T5 web: triển khai semantic CSS tokens sáng/tối mirror palette `005`, responsive layout và artwork HUD gốc; unit test kiểm tra các cặp text color WCAG AA (AC5–AC8).
+- [x] T6 web + content: triển khai landing và năm route thông tin ở hai locale, footer/FAQ/navigation, metadata/alternate language, redirect route tiếng Việt cũ và 404; CTA nội bộ do store links chưa xác nhận; direct route/refresh smoke test đạt (AC2–AC3, AC6).
+- [ ] T7 web: route/content/token unit tests (6/6), lint, typecheck, production build, smoke test 12 route/redirect/404 và `npm ci --dry-run` đã đạt; clean install thật bị Windows `EPERM` khi unlink SWC; E2E responsive/theme/reduced-motion/keyboard, browser visual review và accessibility audit vẫn pending (AC3, AC5, AC7–AC8, AC10).
+- [ ] T8 mobile: thêm entry Terms riêng và ánh xạ Settings tới URL tiếng Việt mặc định; tích hợp WebView theo package đã duyệt, allowlist HTTPS origin/path, loading/error/retry/back và chặn credential/data leakage; thêm tests (AC4, AC10–AC11).
+- [ ] T9 qa-safety + main session: audit nội dung 16+, privacy/legal claims, imagery/IP, external links và hành vi WebView; chỉ báo findings, không sửa code sản phẩm (AC4, AC6, AC9–AC11).
+- [ ] T10 web + mobile + chủ dự án: deploy lên domain HTTPS được duyệt; nghiệm thu route trực tiếp, links từ app và WebView Android/iOS, theme/light-dark, offline/error và thiết bị; đánh dấu task chỉ khi có bằng chứng và mọi AC đạt (AC3–AC11).

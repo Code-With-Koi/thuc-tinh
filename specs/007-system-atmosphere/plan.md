@@ -3,7 +3,7 @@ Trạng thái: Đã duyệt
 Phụ thuộc: `005` đã duyệt; giữ hành vi theo `001`–`006`.
 
 ## Hướng triển khai
-- Xây dựng một widget nền dùng lại trong `app/lib/ui/core/` với các lớp vẽ HUD và không gian bằng Flutter hiện có; không thêm package, asset mạng hoặc engine 3D.
+- Xây dựng một widget nền dùng lại trong `apps/mobile/lib/ui/core/` với các lớp vẽ HUD và không gian bằng Flutter hiện có; không thêm package, asset mạng hoặc engine 3D.
 - Màu, độ sáng và bề mặt lấy từ `ThemeData`/tokens hiện hữu; nội dung màn hình đặt phía trước, không đặt chữ quan trọng lên vùng nền nhiều chi tiết.
 - Áp dụng nền cho bảy màn hình được liệt kê trong spec; giữ loading/error/empty và safe area của từng màn hình.
 - Chuyển động phải có chế độ tĩnh theo Reduce Motion và lifecycle; không chạy animation nền liên tục khi app/màn hình không hiển thị.
@@ -23,7 +23,7 @@ Phụ thuộc: `005` đã duyệt; giữ hành vi theo `001`–`006`.
 ## Kiểm thử và xác minh
 - Widget tests cho widget nền: theme sáng/tối, Reduce Motion, inactive lifecycle, kích thước hẹp/cỡ chữ lớn và không gây layout exception.
 - Widget tests cho các màn hình đại diện và dialog: nền không che trạng thái loading/error/empty; unlock không được suy diễn khi payload không có.
-- Chạy `flutter test` và analyzer trong `app/`; build Android debug.
+- Chạy `flutter test` và analyzer trong `apps/mobile/`; build Android debug.
 - Kiểm tra trực quan trên emulator/thiết bị cho cả 7 màn hình, theme sáng/tối, Reduce Motion, back/navigation và trạng thái dữ liệu.
 - Ghi lại model chính xác, phiên bản Android, RAM và refresh rate của máy Android vật lý trước khi chạy phép đo; baseline đã được chủ dự án duyệt là vivo V23e (V2116), Android 13, RAM 8 GB, 1080×2400/60 Hz. Nếu cấu hình đo khác baseline, ghi rõ và không gộp kết quả.
 - Frame pacing: dùng profile build và nguồn có frame timestamp/metrics đáng tin cậy; chạy ba lượt với cùng kịch bản trên màn hình trong phạm vi. Ở 60 Hz, mỗi lượt phải có tối đa `1%` frame dài hơn `16,7 ms` và không được có ba frame chậm liên tiếp. Lưu artifact/log từng lượt; widget tests, emulator hoặc block `gfxinfo` bất nhất không phải bằng chứng pass.

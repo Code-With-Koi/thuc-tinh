@@ -11,7 +11,7 @@ Tạo một ngôn ngữ giao diện Flutter nhất quán, native, dễ bảo tr�
 
 ## Phạm vi
 - Các màn hình hiện có: `AuthCheckScreen`, `LoginScreen`, `OnboardingScreen`, `StatusScreen`, `QuestsScreen`, `StoriesScreen`, `SettingsScreen`.
-- Tài nguyên Flutter chỉ trong `app/`: theme/tokens, widgets, extensions và tiện ích layout.
+- Tài nguyên Flutter chỉ trong `apps/mobile/`: theme/tokens, widgets, extensions và tiện ích layout.
 - Giữ nguyên hợp đồng Supabase, schema và nghiệp vụ, ngoại trừ các amendment được duyệt riêng trong `001`, `004`, `010` và `011`; chỉ thêm dependency theo phê duyệt cụ thể.
 - Min Dart SDK nâng lên `3.4.0` để đáp ứng yêu cầu của `flutter_timezone` trên AGP 9, theo phê duyệt của người chủ dự án.
 - `StoriesScreen` giữ nguyên hành vi và nội dung theo spec/plan `003` đã duyệt; tasks hoàn tất không thay thế yêu cầu duyệt tài liệu.
@@ -29,13 +29,13 @@ Tạo một ngôn ngữ giao diện Flutter nhất quán, native, dễ bảo tr�
 
 ## Tiêu chí chấp nhận
 - **AC1:** Toàn bộ màn hình trong phạm vi lấy màu/chữ/hình dạng từ theme/tokens dùng chung và hiển thị đúng ở theme sáng lẫn tối.
-- **AC2:** Có cấu trúc tái sử dụng cho widgets, extensions và tiện ích layout trong `app/lib/ui/core/`; widget dùng chung không phụ thuộc trực tiếp vào service hoặc repository.
+- **AC2:** Có cấu trúc tái sử dụng cho widgets, extensions và tiện ích layout trong `apps/mobile/lib/ui/core/`; widget dùng chung không phụ thuộc trực tiếp vào service hoặc repository.
 - **AC3:** Luồng OTP/tuổi, khảo sát, status, nhiệm vụ, truyện và cài đặt giữ nghiệp vụ theo spec tương ứng; điểm vào xóa tài khoản theo `001` được đặt trong Settings, còn dialog/RPC/kết quả xóa không đổi.
 - **AC4:** Không có overflow/unbounded constraint ở kích thước điện thoại hẹp (320 logical px), điện thoại phổ biến, màn hình rộng và cỡ chữ hệ thống lớn; nội dung cuộn vẫn tới được.
 - **AC5:** Điều khiển có nhãn/semantics, vùng chạm đạt tối thiểu 48 logical pixels, text có độ tương phản tối thiểu 4.5:1 và trạng thái không chỉ phân biệt bằng màu.
 - **AC6:** Widget tests kiểm tra theme sáng/tối, trạng thái dùng chung và layout đại diện; `flutter analyze` không có lỗi mới, test liên quan chạy đạt.
 - **AC7:** Các màn hình và luồng được mở trên Android emulator hoặc thiết bị được hỗ trợ để kiểm tra trực quan; không tuyên bố UI hoàn tất chỉ dựa trên đọc mã.
-- **AC8:** Không thay đổi schema/API hoặc thêm dependency nếu không có amendment riêng được duyệt; các response nickname chỉ theo contract `010`/`011` đã duyệt. Không ghi secrets và không sửa ngoài `app/` (ngoại trừ tài liệu spec/tasks do phiên chính quản lý); WebView và dependency liên quan bị trì hoãn tới khi có URL app-specific.
+- **AC8:** Không thay đổi schema/API hoặc thêm dependency nếu không có amendment riêng được duyệt; các response nickname chỉ theo contract `010`/`011` đã duyệt. Không ghi secrets và không sửa ngoài `apps/mobile/` (ngoại trừ tài liệu spec/tasks do phiên chính quản lý); WebView và dependency liên quan bị trì hoãn tới khi có URL app-specific.
 - **AC9:** `SettingsScreen` cho chọn giờ nhắc; lựa chọn được lưu và lập lịch tối đa một thông báo mỗi ngày vào giờ địa phương. Tắt nhắc hủy lịch, khởi động lại app không làm mất giờ đã chọn.
 
 ## Ngoài phạm vi

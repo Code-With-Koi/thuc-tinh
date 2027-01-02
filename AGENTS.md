@@ -1,6 +1,6 @@
 # Thức Tỉnh
 App biến việc đời thực thành nhiệm vụ RPG do "Hệ thống" giao. Người dùng từ 16 tuổi.
-Stack: Flutter (app/), Supabase (supabase/). Ngôn ngữ giao diện: tiếng Việt.
+Stack: Flutter (`apps/mobile/`), Next.js (`apps/website/`), Supabase (`supabase/`). Ngôn ngữ giao diện: tiếng Việt.
 
 ## Bootstrap dự án
 - Vòng lặp cốt lõi: cá nhân hóa nhiệm vụ đời thực; hoàn thành nhiệm vụ giúp tăng tiến nhân vật và mở truyện.
@@ -28,8 +28,9 @@ Stack: Flutter (app/), Supabase (supabase/). Ngôn ngữ giao diện: tiếng Vi
 ## Phạm vi sửa
 | Agent | Thư mục |
 |---|---|
-| mobile | app/ |
+| mobile | apps/mobile/ |
 | backend | supabase/ |
+| web | apps/website/ |
 | content | content/ |
 | qa-safety | test/ (chỉ báo lỗi, không sửa code sản phẩm) |
 

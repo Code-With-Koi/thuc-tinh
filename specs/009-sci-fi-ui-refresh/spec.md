@@ -11,7 +11,7 @@ Làm giao diện Thức Tỉnh có cảm giác như một hệ thống RPG khoa 
 
 ## Phạm vi
 - Bảy màn hình MVP hiện có: `AuthCheckScreen`, `LoginScreen`, `OnboardingScreen`, `StatusScreen`, `QuestsScreen`, `StoriesScreen`, `SettingsScreen`.
-- Làm mới phân cấp thông tin, bề mặt, viền, nhãn trạng thái, progress readouts và bố cục của các component; bổ sung shared widgets trong `app/` khi thực sự tái sử dụng được.
+- Làm mới phân cấp thông tin, bề mặt, viền, nhãn trạng thái, progress readouts và bố cục của các component; bổ sung shared widgets trong `apps/mobile/` khi thực sự tái sử dụng được.
 - Giữ nguyên theme sáng/tối semantic của `005` theo palette xanh dương đã duyệt; màu ngữ nghĩa lỗi/thành công vẫn độc lập với màu thương hiệu.
 - Kế thừa nền ambient và vệt sao băng chỉ trong `007`, cùng hiệu ứng CTA được `008` cho phép; không mở rộng motion sang thành phần khác.
 - Chỉ trình bày dữ liệu/callback đang có, ngoại trừ nickname được RPC trả về theo amendment `010`/`011`; giữ nguyên xác thực, nhiệm vụ và quy tắc XP/cấp/chỉ số.
@@ -23,7 +23,7 @@ Làm giao diện Thức Tỉnh có cảm giác như một hệ thống RPG khoa 
 4. Chữ và điều khiển đặt trên bề mặt đủ tương phản; chi tiết trang trí không tham gia hit testing/semantics và không mang thông tin thiết yếu.
 5. Hỗ trợ `MediaQuery` text scale, semantics, vùng chạm tối thiểu 48 logical pixels, safe area, bàn phím, cuộn và `Reduce Motion`.
 6. Các trạng thái loading/error/empty/success tiếp tục dùng nội dung có ích và hành động khôi phục phù hợp; không chỉ làm đẹp happy path.
-7. Không đổi schema, RPC/API hoặc dữ liệu cá nhân ngoài amendment đã duyệt cho nickname trong `010`/`011`; không sửa ngoài `app/` trừ tài liệu spec/tasks do phiên chính quản lý. Không thêm dependency WebView cho tới khi URL app-specific sẵn sàng.
+7. Không đổi schema, RPC/API hoặc dữ liệu cá nhân ngoài amendment đã duyệt cho nickname trong `010`/`011`; không sửa ngoài `apps/mobile/` trừ tài liệu spec/tasks do phiên chính quản lý. Không thêm dependency WebView cho tới khi URL app-specific sẵn sàng.
 
 ## Tiêu chí chấp nhận
 - **AC1:** Cả bảy màn hình có ngôn ngữ sci-fi nhất quán, trong đó Status là bảng tiến trình nhân vật, Nhiệm vụ là danh sách hành động rõ ưu tiên, Truyện là kho nội dung theo cấp; ba luồng AuthCheck/Login/Onboarding và Settings vẫn native và dễ hiểu.

@@ -22,7 +22,7 @@ Phụ thuộc: `002`, `004`.
 ## Triển khai và xác minh
 - `content/`: đổi metadata sáu quest sensor và bổ sung 15 câu hỏi bốn lựa chọn cùng đáp án đúng.
 - `supabase/`: migration mới cho nội dung quiz, phân loại quest, API RPC và quyền bảng.
-- `app/`: parse quiz data; hiển thị lựa chọn và gửi mode/answer; loading, lỗi và ngăn submit lặp.
+- `apps/mobile/`: parse quiz data; hiển thị lựa chọn và gửi mode/answer; loading, lỗi và ngăn submit lặp.
 - Backend integration tests: owner, day, duplicate, cap, mode mismatch, q14 disabled, direct writes và quiz missing/wrong/correct.
 - Widget tests: state loading/error, quyền được cấp/từ chối, lựa chọn quiz, submit và lỗi; chạy analyzer/test và kiểm tra emulator.
 
