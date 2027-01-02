@@ -8,6 +8,7 @@ class SystemAtmosphereBackground extends StatefulWidget {
 
   static const meteorCycleDuration = Duration(seconds: 48);
   static const meteorStreakCount = 5;
+  static const _meteorMotionWidthFraction = 0.25;
 
   static Map<int, double> meteorProgressesAt(double cyclePhase) {
     final normalizedPhase = cyclePhase.clamp(0.0, 1.0);
@@ -131,58 +132,57 @@ class _SystemAtmosphereBackgroundState extends State<SystemAtmosphereBackground>
       children: [
         IgnorePointer(
           child: ExcludeSemantics(
-            child: Stack(
-              fit: StackFit.expand,
-              children: [
-                RepaintBoundary(
-                  key: const ValueKey('system-atmosphere-repaint-boundary'),
-                  child: Stack(
-                    fit: StackFit.expand,
-                    children: [
-                      CustomPaint(
-                        key: const ValueKey('system-atmosphere-painter'),
-                        painter: _SystemAtmospherePainter(
-                          colorScheme: colorScheme,
+            child: LayoutBuilder(
+              builder: (context, constraints) => Stack(
+                fit: StackFit.expand,
+                children: [
+                  RepaintBoundary(
+                    key: const ValueKey('system-atmosphere-repaint-boundary'),
+                    child: Stack(
+                      fit: StackFit.expand,
+                      children: [
+                        CustomPaint(
+                          key: const ValueKey('system-atmosphere-painter'),
+                          painter: _SystemAtmospherePainter(
+                            colorScheme: colorScheme,
+                          ),
                         ),
-                      ),
-                      CustomPaint(
-                        key: const ValueKey('system-atmosphere-orbit-marker'),
-                        painter: _SystemOrbitMarkerPainter(
-                          color: colorScheme.primary,
-                          isDark: colorScheme.brightness == Brightness.dark,
+                        CustomPaint(
+                          key: const ValueKey('system-atmosphere-orbit-marker'),
+                          painter: _SystemOrbitMarkerPainter(
+                            color: colorScheme.primary,
+                            isDark: colorScheme.brightness == Brightness.dark,
+                          ),
                         ),
+                      ],
+                    ),
+                  ),
+                  Positioned(
+                    top: 0,
+                    right: 0,
+                    bottom: 0,
+                    width:
+                        constraints.maxWidth *
+                        SystemAtmosphereBackground._meteorMotionWidthFraction,
+                    child: RepaintBoundary(
+                      key: const ValueKey(
+                        'system-atmosphere-motion-repaint-boundary',
                       ),
-                    ],
-                  ),
-                ),
-                RepaintBoundary(
-                  key: const ValueKey(
-                    'system-atmosphere-motion-repaint-boundary',
-                  ),
-                  child: ValueListenableBuilder<bool>(
-                    valueListenable: _meteorVisible,
-                    builder: (context, isVisible, child) {
-                      if (!isVisible ||
-                          _reduceMotion ||
-                          !_appIsActive ||
-                          !_tickerEnabled) {
-                        return const SizedBox.expand();
-                      }
-
-                      return CustomPaint(
+                      child: CustomPaint(
                         key: const ValueKey('system-atmosphere-meteors'),
                         painter: _SystemMeteorPainter(
                           color: colorScheme.primary,
                           isDark: colorScheme.brightness == Brightness.dark,
                           controller: _controller,
                           meteorIndex: _meteorIndex,
+                          meteorVisible: _meteorVisible,
                         ),
                         willChange: true,
-                      );
-                    },
+                      ),
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -373,26 +373,39 @@ class _SystemMeteorPainter extends CustomPainter {
     required this.isDark,
     required this.controller,
     required this.meteorIndex,
-  }) : super(repaint: Listenable.merge([controller, meteorIndex]));
+    required this.meteorVisible,
+  }) : super(
+         repaint: Listenable.merge([controller, meteorIndex, meteorVisible]),
+       );
 
   final Color color;
   final bool isDark;
   final Animation<double> controller;
   final ValueNotifier<int> meteorIndex;
+  final ValueNotifier<bool> meteorVisible;
 
   static const _lanes = [0.08, 0.16, 0.25, 0.84, 0.92];
 
   @override
   void paint(Canvas canvas, Size size) {
-    if (size.isEmpty) return;
+    if (size.isEmpty || !meteorVisible.value) return;
 
     final progress = controller.value;
     if (progress >= 1) return;
 
-    final trailLength = math.min(52.0, size.width * 0.12);
+    const motionWidthFraction =
+        SystemAtmosphereBackground._meteorMotionWidthFraction;
+    const screenLeft = 1 - motionWidthFraction;
+    final trailLength = math.min(52.0, size.width * 0.12 / motionWidthFraction);
     final lane = _lanes[meteorIndex.value];
-    final start = Offset(size.width * 1.04, size.height * (lane - 0.02));
-    final end = Offset(size.width * 0.78, size.height * (lane + 0.02));
+    final start = Offset(
+      size.width * (1.04 - screenLeft) / motionWidthFraction,
+      size.height * (lane - 0.02),
+    );
+    final end = Offset(
+      size.width * (0.78 - screenLeft) / motionWidthFraction,
+      size.height * (lane + 0.02),
+    );
     final head = Offset.lerp(start, end, progress)!;
     final tail = head + Offset(trailLength, -trailLength * 0.32);
     final fade = math.sin(progress * math.pi);
@@ -418,5 +431,6 @@ class _SystemMeteorPainter extends CustomPainter {
       oldDelegate.color != color ||
       oldDelegate.isDark != isDark ||
       oldDelegate.controller != controller ||
-      oldDelegate.meteorIndex != meteorIndex;
+      oldDelegate.meteorIndex != meteorIndex ||
+      oldDelegate.meteorVisible != meteorVisible;
 }

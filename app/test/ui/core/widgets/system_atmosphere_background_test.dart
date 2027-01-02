@@ -34,6 +34,13 @@ void main() {
         find.byKey(const ValueKey('system-atmosphere-painter')),
         findsOneWidget,
       );
+      final staticBoundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('system-atmosphere-repaint-boundary')),
+      );
+      final motionBoundary = tester.renderObject<RenderRepaintBoundary>(
+        find.byKey(const ValueKey('system-atmosphere-motion-repaint-boundary')),
+      );
+      expect(motionBoundary.size.width, lessThan(staticBoundary.size.width));
       expect(find.text('Mở nhiệm vụ'), findsOneWidget);
       expect(tester.takeException(), isNull);
       await tester.tap(find.text('Mở nhiệm vụ'));
@@ -86,7 +93,7 @@ void main() {
 
     expect(
       find.byKey(const ValueKey('system-atmosphere-meteors')),
-      findsNothing,
+      findsOneWidget,
     );
     expect(tester.binding.transientCallbackCount, 0);
 
@@ -170,7 +177,7 @@ void main() {
     );
     expect(
       find.byKey(const ValueKey('system-atmosphere-meteors')),
-      findsNothing,
+      findsOneWidget,
     );
     expect(tester.binding.transientCallbackCount, 0);
     expect(tester.takeException(), isNull);
@@ -193,7 +200,7 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
     expect(
       find.byKey(const ValueKey('system-atmosphere-meteors')),
-      findsNothing,
+      findsOneWidget,
     );
 
     tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
@@ -224,7 +231,7 @@ void main() {
     expect(tester.binding.transientCallbackCount, 0);
     expect(
       find.byKey(const ValueKey('system-atmosphere-meteors')),
-      findsNothing,
+      findsOneWidget,
     );
     expect(tester.takeException(), isNull);
   });
