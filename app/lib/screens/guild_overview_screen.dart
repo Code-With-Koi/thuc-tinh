@@ -138,7 +138,7 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
       builder: (context) => AlertDialog(
         title: const Text('Đề nghị chuyển quyền?'),
         content: Text(
-          'Quyền quản trị sẽ chỉ chuyển sau khi ${member.alias} chấp nhận. Bạn vẫn là quản trị viên cho tới lúc đó.',
+          'Quyền quản trị sẽ chỉ chuyển sau khi ${member.nickname} chấp nhận. Bạn vẫn là quản trị viên cho tới lúc đó.',
         ),
         actions: [
           TextButton(
@@ -177,7 +177,7 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
         ),
         title: const Text('Loại thành viên?'),
         content: Text(
-          '${member.alias} sẽ rời nhóm ngay. Tiến trình cá nhân không bị ảnh hưởng.',
+          '${member.nickname} sẽ rời nhóm ngay. Tiến trình cá nhân không bị ảnh hưởng.',
         ),
         actions: [
           TextButton(
@@ -207,13 +207,13 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
   }
 
   Future<void> _acceptTransfer() async {
-    final fromAlias = widget.membership.pendingAdminTransfer?.fromAlias;
+    final fromNickname = widget.membership.pendingAdminTransfer?.fromNickname;
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
         title: const Text('Nhận quyền quản trị?'),
         content: Text(
-          '${fromAlias ?? 'Quản trị viên'} đề nghị chuyển quyền cho bạn. Bạn có thể để quyết định này lại sau.',
+          '${fromNickname ?? 'Quản trị viên'} đề nghị chuyển quyền cho bạn. Bạn có thể để quyết định này lại sau.',
         ),
         actions: [
           TextButton(
@@ -352,7 +352,7 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
           ),
           const SizedBox(height: AppTokens.space2),
           const Text(
-            'Chỉ bí danh, XP hợp lệ và thứ hạng tháng UTC của thành viên đã tham gia mới xuất hiện.',
+            'Nickname nhân vật, XP hợp lệ và thứ hạng tháng UTC chỉ hiện cho thành viên đã opt-in trong nhóm.',
           ),
           const SizedBox(height: AppTokens.space3),
           AppPrimaryButton(
@@ -381,8 +381,8 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
       children: [
         AppSectionHeader(
           eyebrow:
-              'BÍ DANH / ${widget.membership.isAdmin ? 'QUẢN TRỊ' : 'THÀNH VIÊN'}',
-          title: widget.membership.alias,
+              'HỒ SƠ / ${widget.membership.isAdmin ? 'QUẢN TRỊ' : 'THÀNH VIÊN'}',
+          title: widget.membership.nickname,
           description:
               'Tổng hợp tháng ${month.month.toString().padLeft(2, '0')}/${month.year} UTC',
           trailing: Icon(
@@ -390,6 +390,28 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
           ),
         ),
         const SizedBox(height: AppTokens.space3),
+        const AppSectionHeader(
+          eyebrow: 'THÀNH VIÊN / ACTIVE',
+          title: 'Người chơi',
+          description: 'Nickname nhân vật hiển thị với thành viên đang hoạt động trong nhóm.',
+        ),
+        const SizedBox(height: AppTokens.space2),
+        AppCard(
+          padding: EdgeInsets.zero,
+          child: Column(
+            children: [
+              for (var index = 0; index < overview.members.length; index++) ...[
+                ListTile(
+                  leading: const Icon(AppIcons.person),
+                  title: Text(overview.members[index].nickname),
+                ),
+                if (index < overview.members.length - 1)
+                  const Divider(height: 1),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: AppTokens.space4),
         if (overview.goals.isEmpty)
           const AppCard(
             child: Text(
@@ -433,7 +455,7 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
   }
 
   Widget _buildPendingTransfer() {
-    final fromAlias = widget.membership.pendingAdminTransfer?.fromAlias;
+    final fromNickname = widget.membership.pendingAdminTransfer?.fromNickname;
     return AppCard(
       hudFrame: true,
       child: Column(
@@ -444,7 +466,7 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
             style: Theme.of(context).textTheme.titleSmall,
           ),
           const SizedBox(height: AppTokens.space2),
-          Text('${fromAlias ?? 'Quản trị viên'} đang chờ bạn quyết định.'),
+          Text('${fromNickname ?? 'Quản trị viên'} đang chờ bạn quyết định.'),
           const SizedBox(height: AppTokens.space3),
           AppPrimaryButton(
             onPressed: _isBusy ? null : _acceptTransfer,
@@ -495,8 +517,8 @@ class _GuildOverviewScreenState extends State<GuildOverviewScreen> {
       children: [
         const AppSectionHeader(
           eyebrow: 'QUẢN TRỊ / THÀNH VIÊN',
-          title: 'Thành viên có bí danh',
-          description: 'Chỉ quản trị viên xem được để xử lý quyền nhóm.',
+          title: 'Thành viên',
+          description: 'Nickname nhân vật của thành viên đang hoạt động.',
         ),
         const SizedBox(height: AppTokens.space3),
         if (otherMembers.isEmpty)
@@ -668,7 +690,7 @@ class _AdminMemberCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text(member.alias, style: Theme.of(context).textTheme.titleSmall),
+          Text(member.nickname, style: Theme.of(context).textTheme.titleSmall),
           const SizedBox(height: AppTokens.space2),
           Wrap(
             spacing: AppTokens.space2,

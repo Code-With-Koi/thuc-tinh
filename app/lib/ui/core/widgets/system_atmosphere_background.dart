@@ -5,6 +5,25 @@ import 'package:material_ui/material_ui.dart';
 class SystemAtmosphereBackground extends StatefulWidget {
   const SystemAtmosphereBackground({super.key, required this.child});
 
+  static const meteorCycleDuration = Duration(seconds: 48);
+  static const meteorStreakCount = 5;
+
+  static Map<int, double> meteorProgressesAt(double cyclePhase) {
+    final normalizedPhase = cyclePhase.clamp(0.0, 1.0);
+    const flightFraction = 1 / 48;
+    final progressByIndex = <int, double>{};
+
+    for (var index = 0; index < meteorStreakCount; index++) {
+      final startPhase = index / meteorStreakCount;
+      final elapsed = normalizedPhase - startPhase;
+      if (elapsed >= 0 && elapsed < flightFraction) {
+        progressByIndex[index] = elapsed / flightFraction;
+      }
+    }
+
+    return progressByIndex;
+  }
+
   final Widget child;
 
   @override
@@ -24,11 +43,12 @@ class _SystemAtmosphereBackgroundState extends State<SystemAtmosphereBackground>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
-    _appIsActive = WidgetsBinding.instance.lifecycleState == null ||
+    _appIsActive =
+        WidgetsBinding.instance.lifecycleState == null ||
         WidgetsBinding.instance.lifecycleState == AppLifecycleState.resumed;
     _controller = AnimationController(
       vsync: this,
-      duration: const Duration(seconds: 48),
+      duration: SystemAtmosphereBackground.meteorCycleDuration,
     );
   }
 
@@ -49,7 +69,8 @@ class _SystemAtmosphereBackgroundState extends State<SystemAtmosphereBackground>
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
-    _appIsActive = state == AppLifecycleState.resumed;
+    if (!mounted) return;
+    setState(() => _appIsActive = state == AppLifecycleState.resumed);
     _syncAnimation();
   }
 
@@ -81,13 +102,28 @@ class _SystemAtmosphereBackgroundState extends State<SystemAtmosphereBackground>
               key: const ValueKey('system-atmosphere-repaint-boundary'),
               child: AnimatedBuilder(
                 animation: _controller,
-                builder: (context, child) => CustomPaint(
-                  key: const ValueKey('system-atmosphere-painter'),
-                  painter: _SystemAtmospherePainter(
-                    colorScheme: colorScheme,
-                    phase: _reduceMotion ? 0 : _controller.value,
-                  ),
-                  willChange: !_reduceMotion,
+                builder: (context, child) => Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    CustomPaint(
+                      key: const ValueKey('system-atmosphere-painter'),
+                      painter: _SystemAtmospherePainter(
+                        colorScheme: colorScheme,
+                        phase: _reduceMotion ? 0 : _controller.value,
+                      ),
+                      willChange: !_reduceMotion,
+                    ),
+                    if (!_reduceMotion && _appIsActive && _tickerEnabled)
+                      CustomPaint(
+                        key: const ValueKey('system-atmosphere-meteors'),
+                        painter: _SystemMeteorPainter(
+                          color: colorScheme.primary,
+                          isDark: colorScheme.brightness == Brightness.dark,
+                          phase: _controller.value,
+                        ),
+                        willChange: true,
+                      ),
+                  ],
                 ),
               ),
             ),
@@ -116,8 +152,10 @@ class _SystemAtmospherePainter extends CustomPainter {
     final accent = colorScheme.primary;
     final orbitCenter = Offset(size.width * 0.88, size.height * 0.14);
     final ambientRadius = math.max(size.width, size.height) * 0.52;
-    final ambientRect =
-        Rect.fromCircle(center: orbitCenter, radius: ambientRadius);
+    final ambientRect = Rect.fromCircle(
+      center: orbitCenter,
+      radius: ambientRadius,
+    );
     canvas.drawCircle(
       orbitCenter,
       ambientRadius,
@@ -138,13 +176,12 @@ class _SystemAtmospherePainter extends CustomPainter {
       lowerCenter,
       lowerRadius,
       Paint()
-        ..shader = RadialGradient(
-          colors: [
-            accent.withAlpha(isDark ? 18 : 20),
-            Colors.transparent,
-          ],
-        ).createShader(
-            Rect.fromCircle(center: lowerCenter, radius: lowerRadius)),
+        ..shader =
+            RadialGradient(
+              colors: [accent.withAlpha(isDark ? 18 : 20), Colors.transparent],
+            ).createShader(
+              Rect.fromCircle(center: lowerCenter, radius: lowerRadius),
+            ),
     );
 
     final guidePaint = Paint()
@@ -158,10 +195,14 @@ class _SystemAtmospherePainter extends CustomPainter {
 
     final orbitRadius = math.min(size.width, size.height) * 0.31;
     final orbitRect = Rect.fromCircle(center: orbitCenter, radius: orbitRadius);
-    final planetRadius =
-        math.max(9.0, math.min(size.width, size.height) * 0.045);
-    final planetRect =
-        Rect.fromCircle(center: orbitCenter, radius: planetRadius);
+    final planetRadius = math.max(
+      9.0,
+      math.min(size.width, size.height) * 0.045,
+    );
+    final planetRect = Rect.fromCircle(
+      center: orbitCenter,
+      radius: planetRadius,
+    );
     canvas.drawCircle(
       orbitCenter,
       planetRadius,
@@ -181,7 +222,12 @@ class _SystemAtmospherePainter extends CustomPainter {
       Paint()..color = accent.withAlpha(isDark ? 74 : 64),
     );
     canvas.drawArc(
-        orbitRect, math.pi * 0.15, math.pi * 0.58, false, guidePaint);
+      orbitRect,
+      math.pi * 0.15,
+      math.pi * 0.58,
+      false,
+      guidePaint,
+    );
     canvas.drawArc(
       orbitRect.inflate(12),
       math.pi * 1.15,
@@ -223,25 +269,6 @@ class _SystemAtmospherePainter extends CustomPainter {
       Paint()..color = accent.withAlpha(isDark ? 100 : 84),
     );
 
-    final markerLinePaint = Paint()
-      ..color = accent.withAlpha(isDark ? 30 : 30)
-      ..strokeWidth = 1.2;
-    canvas.drawLine(
-      Offset(size.width * 0.055, size.height * 0.27),
-      Offset(size.width * 0.055, size.height * 0.37),
-      markerLinePaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.055, size.height * 0.27),
-      Offset(size.width * 0.09, size.height * 0.27),
-      markerLinePaint,
-    );
-    canvas.drawLine(
-      Offset(size.width * 0.945, size.height * 0.69),
-      Offset(size.width * 0.945, size.height * 0.78),
-      markerLinePaint,
-    );
-
     const stars = [
       Offset(0.18, 0.16),
       Offset(0.39, 0.12),
@@ -266,4 +293,57 @@ class _SystemAtmospherePainter extends CustomPainter {
   @override
   bool shouldRepaint(covariant _SystemAtmospherePainter oldDelegate) =>
       oldDelegate.phase != phase || oldDelegate.colorScheme != colorScheme;
+}
+
+class _SystemMeteorPainter extends CustomPainter {
+  const _SystemMeteorPainter({
+    required this.color,
+    required this.isDark,
+    required this.phase,
+  });
+
+  final Color color;
+  final bool isDark;
+  final double phase;
+
+  static const _lanes = [0.08, 0.16, 0.25, 0.84, 0.92];
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (size.isEmpty) return;
+
+    final trailLength = math.min(52.0, size.width * 0.12);
+    for (final entry in SystemAtmosphereBackground.meteorProgressesAt(
+      phase,
+    ).entries) {
+      final progress = entry.value;
+      final lane = _lanes[entry.key];
+      final start = Offset(size.width * 1.04, size.height * (lane - 0.02));
+      final end = Offset(size.width * 0.78, size.height * (lane + 0.02));
+      final head = Offset.lerp(start, end, progress)!;
+      final tail = head + Offset(trailLength, -trailLength * 0.32);
+      final fade = math.sin(progress * math.pi);
+      final baseAlpha = isDark ? 72 : 48;
+
+      canvas.drawLine(
+        tail,
+        head,
+        Paint()
+          ..color = color.withAlpha((baseAlpha * fade).round())
+          ..strokeWidth = 1.0
+          ..strokeCap = StrokeCap.round,
+      );
+      canvas.drawCircle(
+        head,
+        1.3,
+        Paint()..color = color.withAlpha(((baseAlpha + 42) * fade).round()),
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _SystemMeteorPainter oldDelegate) =>
+      oldDelegate.color != color ||
+      oldDelegate.isDark != isDark ||
+      oldDelegate.phase != phase;
 }

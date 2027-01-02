@@ -63,8 +63,11 @@ Phụ thuộc: Không (Bước khởi tạo).
 3. **Màn hình Status / Profile (`/status`):**
    - Hiển thị Tên nhân vật, Icon & Tên chức nghiệp, Cấp 1, Thanh XP (0/100).
    - Thẻ chỉ số: STR, INT, FIN.
-   - Nút "Xóa tài khoản" ở cuối màn hình (kèm dialog xác nhận cảnh báo xóa vĩnh viễn).
+   - Điều hướng tới `SettingsScreen`; thao tác "Xóa tài khoản" đặt ở cuối phần tài khoản trong Settings, kèm dialog cảnh báo xóa vĩnh viễn và giữ nguyên RPC.
 
 ## Hạn chế đã biết
 - Xóa tài khoản trong Supabase yêu cầu quyền admin (`service_role`) để xóa bản ghi trong `auth.users`. Cần định nghĩa Postgres Function bảo mật với `SECURITY DEFINER` hoặc Supabase Edge Function để xử lý xóa `auth.users` an toàn từ `auth.uid()`.
 - Self-attestation không xác minh danh tính/tuổi độc lập; không thu ngày sinh. Đây là giới hạn đã duyệt của chính sách sản phẩm.
+
+## Amendment đã duyệt — vị trí xóa tài khoản
+- Điểm vào UI chuyển sang `Settings`; hành vi confirmation, gọi `delete_user_account()` và điều hướng signed-out không đổi. Không thay schema hoặc RPC.

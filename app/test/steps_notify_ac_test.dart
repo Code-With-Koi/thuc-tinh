@@ -20,11 +20,17 @@ const _notificationChannel = MethodChannel(
 
 class _ConfiguredHealth extends Health {
   int configureCalls = 0;
+  HealthConnectSdkStatus healthConnectStatus =
+      HealthConnectSdkStatus.sdkAvailable;
 
   @override
   Future<void> configure() async {
     configureCalls++;
   }
+
+  @override
+  Future<HealthConnectSdkStatus?> getHealthConnectSdkStatus() async =>
+      healthConnectStatus;
 }
 
 class _DeniedHealthService extends HealthService {
@@ -36,6 +42,10 @@ class _DeniedHealthService extends HealthService {
     permissionRequests++;
     return false;
   }
+
+  @override
+  Future<HealthPermissionStatus> getPermissionStatus() async =>
+      HealthPermissionStatus.denied;
 
   @override
   Future<int?> getTodaySteps() async {
@@ -97,7 +107,8 @@ void main() {
             home: SettingsScreen(healthService: healthService),
           ),
         );
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
         expect(
           find.text('Chưa cấp quyền truy cập dữ liệu sức khỏe.'),
@@ -113,10 +124,15 @@ void main() {
         expect(find.byType(SwitchListTile), findsOneWidget);
 
         await tester.tap(find.text('Cấp quyền và đồng bộ'));
-        await tester.pumpAndSettle();
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 100));
 
         expect(healthService.permissionRequests, 1);
-        expect(healthService.stepReads, 1);
+        expect(healthService.stepReads, 0);
+        expect(
+          find.text('Chưa cấp quyền truy cập dữ liệu sức khỏe.'),
+          findsOneWidget,
+        );
         expect(find.text('Giờ nhắc'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },

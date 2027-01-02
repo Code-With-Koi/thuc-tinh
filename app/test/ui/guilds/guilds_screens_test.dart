@@ -8,7 +8,6 @@ import 'package:thuc_tinh/models/guild_models.dart';
 import 'package:thuc_tinh/screens/guild_report_screen.dart';
 import 'package:thuc_tinh/screens/guild_overview_screen.dart';
 import 'package:thuc_tinh/screens/guild_ranking_screen.dart';
-import 'package:thuc_tinh/screens/guild_report_screen.dart';
 import 'package:thuc_tinh/screens/guilds_screen.dart';
 import 'package:thuc_tinh/services/guild_service.dart';
 import 'package:thuc_tinh/ui/core/theme/app_theme.dart';
@@ -57,7 +56,7 @@ void main() {
     await tester.pumpAndSettle();
 
     expect(service.createGuildCalls, 1);
-    expect(find.text('Hành giả của tôi'), findsOneWidget);
+    expect(find.text('Mây QA'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -89,6 +88,10 @@ void main() {
     await tester.enterText(find.byType(TextFormField), 'a' * 64);
     await tester.tap(find.text('Gửi yêu cầu'));
     await tester.pumpAndSettle();
+    expect(find.text('Chia sẻ nickname nhân vật?'), findsOneWidget);
+    expect(service.joinRequestsSent, 0);
+    await tester.tap(find.text('Gửi yêu cầu').last);
+    await tester.pumpAndSettle();
 
     expect(service.joinRequestsSent, 1);
     expect(find.textContaining('Đã gửi yêu cầu'), findsOneWidget);
@@ -112,9 +115,11 @@ void main() {
     );
     expect(find.text('Báo cáo vấn đề'), findsOneWidget);
     expect(find.text('Gửi báo cáo'), findsNothing);
-    expect(find.text('Hành giả khác'), findsNothing);
+    expect(find.text('Sao QA'), findsNothing);
     expect(service.adminMemberCalls, 0);
 
+    await tester.drag(find.byType(ListView), const Offset(0, -200));
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Mở bảng xếp hạng'));
     await tester.pumpAndSettle();
     expect(find.text('Xếp hạng'), findsOneWidget);
@@ -132,6 +137,26 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('overview displays the server roster with nicknames only', (
+    tester,
+  ) async {
+    final service = _FakeGuildService()
+      ..overviewMembers = const [
+        GuildRosterMember(nickname: 'Mây QA'),
+        GuildRosterMember(nickname: 'Sao QA'),
+      ];
+    await tester.pumpWidget(
+      _app(GuildOverviewScreen(membership: _membership(), service: service)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Người chơi'), findsOneWidget);
+    expect(find.text('Mây QA'), findsNWidgets(2));
+    expect(find.text('Sao QA'), findsOneWidget);
+    expect(find.textContaining('opaque-'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('ranking explains opt-in before showing server ranking data', (
     tester,
   ) async {
@@ -139,19 +164,19 @@ void main() {
       ..rankingEntries = [
         GuildRankingEntry(
           monthUtc: DateTime.utc(2026, 12),
-          alias: 'Hành giả A',
+          nickname: 'Mây QA',
           totalXp: 80,
           rank: 1,
         ),
         GuildRankingEntry(
           monthUtc: DateTime.utc(2026, 12),
-          alias: 'Hành giả B',
+          nickname: 'Sao QA',
           totalXp: 80,
           rank: 1,
         ),
         GuildRankingEntry(
           monthUtc: DateTime.utc(2026, 12),
-          alias: 'Hành giả C',
+          nickname: 'Trăng QA',
           totalXp: 25,
           rank: 3,
         ),
@@ -165,16 +190,25 @@ void main() {
     expect(find.textContaining('bước chân'), findsOneWidget);
     expect(find.textContaining('suy đoán'), findsOneWidget);
     expect(find.text('Tháng 12/2026 UTC'), findsOneWidget);
-    expect(find.text('Hành giả A'), findsNothing);
+    expect(find.text('Mây QA'), findsNothing);
     expect(service.rankingListCalls, 0);
 
     await tester.tap(find.text('Tham gia bảng tháng này'));
     await tester.pumpAndSettle();
+    expect(
+      find.text(
+        'Nickname nhân vật, XP hợp lệ và thứ hạng tháng UTC sẽ hiển thị với các thành viên active đang opt-in trong cùng guild. Không hiển thị email, tên pháp lý, vị trí hoặc dữ liệu sức khỏe. Bạn có thể ẩn mình bất cứ lúc nào.',
+      ),
+      findsOneWidget,
+    );
+    expect(service.optInCalls, 0);
+    await tester.tap(find.text('Đồng ý tham gia'));
+    await tester.pumpAndSettle();
 
     expect(service.optInCalls, 1);
     expect(service.rankingListCalls, 1);
-    expect(find.text('Hành giả A'), findsOneWidget);
-    expect(find.text('Hành giả B'), findsOneWidget);
+    expect(find.text('Mây QA'), findsOneWidget);
+    expect(find.text('Sao QA'), findsOneWidget);
     expect(find.text('Hạng 1'), findsNWidgets(2));
     expect(find.text('Hạng 3'), findsOneWidget);
     expect(find.text('Ẩn tôi khỏi bảng'), findsOneWidget);
@@ -237,7 +271,7 @@ void main() {
     await tester.pump();
 
     final boardHiddenBeforeServerResponse = find
-        .text('Hành giả A')
+        .text('Mây QA')
         .evaluate()
         .isEmpty;
     final disclosureShownBeforeServerResponse = find
@@ -252,7 +286,7 @@ void main() {
     expect(disclosureShownBeforeServerResponse, isTrue);
     expect(service.rankingPreference.optedIn, isFalse);
     expect(find.text('Bạn chưa tham gia bảng tháng này.'), findsOneWidget);
-    expect(find.text('Hành giả A'), findsNothing);
+    expect(find.text('Mây QA'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 
@@ -420,16 +454,16 @@ void main() {
 
       expect(service.submittedReportGuildId, 'opaque-guild-id');
       expect(service.submittedReportReasonCode, 'privacy_concern');
-      expect(service.reportReceiptReads, 1);
-      expect(find.text('Trạng thái: Đã tiếp nhận'), findsOneWidget);
+      expect(service.reportReceiptReads, 0);
+      expect(find.text('Đã tiếp nhận'), findsOneWidget);
       expect(find.text('opaque-report-id'), findsNothing);
 
-      await tester.tap(find.text('Làm mới trạng thái'));
+      await tester.tap(find.text('Cập nhật trạng thái'));
       await tester.pumpAndSettle();
 
       expect(service.requestedReceiptId, 'opaque-report-id');
-      expect(service.reportReceiptReads, 2);
-      expect(find.text('Trạng thái: Đang xem xét'), findsOneWidget);
+      expect(service.reportReceiptReads, 1);
+      expect(find.text('Đang được xem xét'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -444,11 +478,11 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      _app(GuildReportScreen(membership: _membership(), service: service)),
+      _app(GuildReportScreen(guildId: 'opaque-guild-id', service: service)),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('An toàn'));
+    await tester.tap(find.text('Lo ngại về an toàn'));
     await tester.pump();
     await tester.tap(find.text('Gửi báo cáo'));
     await tester.pumpAndSettle();
@@ -474,55 +508,59 @@ void main() {
     addTearDown(tester.view.resetDevicePixelRatio);
     addTearDown(tester.view.resetPhysicalSize);
     await tester.pumpWidget(
-      _app(GuildReportScreen(membership: _membership(), service: service)),
+      _app(GuildReportScreen(guildId: 'opaque-guild-id', service: service)),
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('An toàn'));
+    await tester.tap(find.text('Lo ngại về an toàn'));
     await tester.pump();
     await tester.tap(find.text('Gửi báo cáo'));
     await tester.pumpAndSettle();
 
     expect(service.submittedReportGuildId, 'opaque-guild-id');
-    expect(service.reportReceiptReads, 1);
-    expect(
-      find.text(
-        'Báo cáo đã gửi nhưng chưa tải được biên nhận. Hãy làm mới trạng thái.',
-      ),
-      findsOneWidget,
-    );
+    expect(service.reportReceiptReads, 0);
+    expect(find.text('Đã tiếp nhận'), findsOneWidget);
     expect(find.text('Gửi báo cáo'), findsNothing);
 
+    await tester.tap(find.text('Cập nhật trạng thái'));
+    await tester.pumpAndSettle();
+    expect(service.reportReceiptReads, 1);
+    expect(
+      find.text('Hệ thống chưa thể hoàn tất thao tác. Hãy thử lại sau.'),
+      findsOneWidget,
+    );
+
     service.receiptFailure = null;
-    await tester.tap(find.text('Làm mới trạng thái'));
+    await tester.tap(find.text('Cập nhật trạng thái'));
     await tester.pumpAndSettle();
 
     expect(service.reportReceiptReads, 2);
-    expect(find.text('Trạng thái: Đang xem xét'), findsOneWidget);
+    expect(find.text('Đang được xem xét'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('admin controls show aliases, never opaque request identifiers', (
-    tester,
-  ) async {
-    final service = _FakeGuildService();
-    await tester.pumpWidget(
-      _app(
-        GuildOverviewScreen(
-          membership: _membership(role: 'admin'),
-          service: service,
+  testWidgets(
+    'admin controls show nicknames, never opaque request identifiers',
+    (tester) async {
+      final service = _FakeGuildService();
+      await tester.pumpWidget(
+        _app(
+          GuildOverviewScreen(
+            membership: _membership(role: 'admin'),
+            service: service,
+          ),
         ),
-      ),
-    );
-    await tester.pumpAndSettle();
+      );
+      await tester.pumpAndSettle();
 
-    expect(find.text('Yêu cầu 1'), findsOneWidget);
-    expect(find.text('Hành giả khác'), findsOneWidget);
-    expect(find.text('opaque-request-id'), findsNothing);
-    expect(find.text('opaque-membership-id'), findsNothing);
-    expect(find.text('Đóng bang hội và rời'), findsNothing);
-    expect(tester.takeException(), isNull);
-  });
+      expect(find.text('Yêu cầu 1'), findsOneWidget);
+      expect(find.text('Sao QA'), findsOneWidget);
+      expect(find.text('opaque-request-id'), findsNothing);
+      expect(find.text('opaque-membership-id'), findsNothing);
+      expect(find.text('Đóng bang hội và rời'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('sole admin can close and leave after explicit confirmation', (
     tester,
@@ -531,7 +569,7 @@ void main() {
       ..adminMembers = const [
         GuildAdminMember(
           membershipId: 'opaque-membership-id',
-          alias: 'Hành giả của tôi',
+          nickname: 'Mây QA',
         ),
       ];
     await tester.pumpWidget(
@@ -629,7 +667,7 @@ void main() {
           membership: _membership(
             pendingAdminTransfer: const PendingAdminTransfer(
               requestId: 'opaque-transfer-id',
-              fromAlias: 'Hành giả quản trị',
+              fromNickname: 'Sao QA',
             ),
           ),
           service: service,
@@ -638,7 +676,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Chấp nhận chuyển quyền'));
+    final acceptTransferButton = find.text('Chấp nhận chuyển quyền');
+    await tester.ensureVisible(acceptTransferButton);
+    await tester.pumpAndSettle();
+    await tester.tap(acceptTransferButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Chấp nhận'));
     await tester.pumpAndSettle();
@@ -697,6 +738,8 @@ void main() {
     await tester.pumpAndSettle();
 
     final removeButton = find.text('Loại thành viên');
+    await tester.drag(find.byType(ListView), const Offset(0, -500));
+    await tester.pumpAndSettle();
     await tester.tap(removeButton);
     await tester.pumpAndSettle();
     await tester.tap(find.text('Quyền riêng tư'));
@@ -774,7 +817,7 @@ void main() {
         await tester.pumpWidget(
           _app(
             GuildReportScreen(
-              membership: _membership(),
+              guildId: 'opaque-guild-id',
               service: _FakeGuildService(),
             ),
             theme: theme,
@@ -816,7 +859,7 @@ GuildMembership _membership({
   return GuildMembership(
     guildId: 'opaque-guild-id',
     membershipId: 'opaque-membership-id',
-    alias: 'Hành giả của tôi',
+    nickname: 'Mây QA',
     role: role,
     status: 'active',
     joinedAt: DateTime.utc(2026, 12, 1),
@@ -830,18 +873,32 @@ class _FakeGuildService implements GuildService {
   int createGuildCalls = 0;
   int submitReportCalls = 0;
   int receiptLookups = 0;
+  int reportReceiptReads = 0;
   int leaveGuildCalls = 0;
   String? reviewedRequestId;
   String? submittedGuildId;
   String? submittedReasonCode;
+  String? submittedReportGuildId;
+  String? submittedReportReasonCode;
+  String? requestedReceiptId;
+  String? leftGuildId;
+  String? acceptedTransferGuildId;
+  String? removedGuildId;
+  String? removedMembershipId;
+  String? removalReasonCode;
+  String? transferGuildId;
+  String? transferTargetMembershipId;
   bool? reviewAccepted;
   bool reportIntakeDisabled = false;
+  Object? reportFailure;
+  Object? receiptFailure;
   int rankingPreferenceCalls = 0;
   int rankingListCalls = 0;
   int optInCalls = 0;
   int optOutCalls = 0;
   Completer<void>? rankingUpdateCompleter;
   List<GuildMembership> guilds = const [];
+  List<GuildRosterMember> overviewMembers = const [];
   GuildRankingPreference rankingPreference = GuildRankingPreference(
     guildId: 'opaque-guild-id',
     optedIn: false,
@@ -850,19 +907,16 @@ class _FakeGuildService implements GuildService {
   List<GuildRankingEntry> rankingEntries = [
     GuildRankingEntry(
       monthUtc: DateTime.utc(2026, 12),
-      alias: 'Hành giả A',
+      nickname: 'Mây QA',
       totalXp: 80,
       rank: 1,
     ),
   ];
   List<GuildAdminMember> adminMembers = const [
-    GuildAdminMember(
-      membershipId: 'opaque-membership-id',
-      alias: 'Hành giả của tôi',
-    ),
+    GuildAdminMember(membershipId: 'opaque-membership-id', nickname: 'Mây QA'),
     GuildAdminMember(
       membershipId: 'opaque-other-membership-id',
-      alias: 'Hành giả khác',
+      nickname: 'Sao QA',
     ),
   ];
   Object? listFailure;
@@ -881,8 +935,16 @@ class _FakeGuildService implements GuildService {
     String guildId,
     String reasonCode,
   ) async {
+    submitReportCalls++;
+    submittedGuildId = guildId;
+    submittedReasonCode = reasonCode;
     submittedReportGuildId = guildId;
     submittedReportReasonCode = reasonCode;
+    if (reportIntakeDisabled) {
+      throw const PostgrestException(
+        message: 'Guild report intake is disabled',
+      );
+    }
     if (reportFailure != null) throw reportFailure!;
     return GuildReportReceipt(
       reportId: 'opaque-report-id',
@@ -893,12 +955,13 @@ class _FakeGuildService implements GuildService {
 
   @override
   Future<GuildReportReceipt> getMyGuildReportReceipt(String reportId) async {
+    receiptLookups++;
     reportReceiptReads++;
     requestedReceiptId = reportId;
     if (receiptFailure != null) throw receiptFailure!;
     return GuildReportReceipt(
       reportId: 'opaque-report-id',
-      status: reportReceiptReads == 1 ? 'received' : 'triaging',
+      status: 'triaging',
       createdAt: DateTime.utc(2026, 12, 30, 12),
       triagedAt: DateTime.utc(2026, 12, 30, 13),
     );
@@ -925,6 +988,7 @@ class _FakeGuildService implements GuildService {
           completionCount: 4,
         ),
       ],
+      members: overviewMembers,
     );
   }
 
@@ -969,37 +1033,6 @@ class _FakeGuildService implements GuildService {
   }
 
   @override
-  Future<GuildReportReceipt> submitGuildReport(
-    String guildId,
-    String reasonCode,
-  ) async {
-    submitReportCalls++;
-    submittedGuildId = guildId;
-    submittedReasonCode = reasonCode;
-    if (reportIntakeDisabled) {
-      throw const PostgrestException(
-        message: 'Guild report intake is disabled',
-      );
-    }
-    return GuildReportReceipt(
-      reportId: 'opaque-report-id',
-      status: 'received',
-      createdAt: DateTime.utc(2026, 12, 30, 3),
-    );
-  }
-
-  @override
-  Future<GuildReportReceipt> getMyGuildReportReceipt(String reportId) async {
-    receiptLookups++;
-    return GuildReportReceipt(
-      reportId: reportId,
-      status: 'triaging',
-      createdAt: DateTime.utc(2026, 12, 30, 3),
-      triagedAt: DateTime.utc(2026, 12, 30, 3, 10),
-    );
-  }
-
-  @override
   Future<List<GuildAdminMember>> listAdminMembers(String guildId) async {
     adminMemberCalls++;
     return adminMembers;
@@ -1027,6 +1060,7 @@ class _FakeGuildService implements GuildService {
   @override
   Future<void> leaveGuild(String guildId) async {
     leaveGuildCalls++;
+    leftGuildId = guildId;
   }
 
   @override

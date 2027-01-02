@@ -13,6 +13,13 @@ values
   ('00000000-0000-0000-0000-000000002003', 'authenticated', 'authenticated', '010-goal-leaver@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('00000000-0000-0000-0000-000000002004', 'authenticated', 'authenticated', '010-goal-outsider@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}');
 
+insert into public.profiles (user_id, nickname, class)
+values
+  ('00000000-0000-0000-0000-000000002001', 'Mây goal', 'scholar'),
+  ('00000000-0000-0000-0000-000000002002', 'Sao goal', 'warrior'),
+  ('00000000-0000-0000-0000-000000002003', 'Mưa goal', 'merchant'),
+  ('00000000-0000-0000-0000-000000002004', 'Trăng goal', 'scholar');
+
 create temporary table guild_goal_state (
   guild_id uuid,
   admin_membership_id uuid,
@@ -181,13 +188,18 @@ select extensions.is(
   'completion before goal creation does not count'
 );
 select extensions.ok(
-  not (
-    (public.get_guild_overview((select guild_id from guild_goal_state))::jsonb) ? 'user_id'
-    or (public.get_guild_overview((select guild_id from guild_goal_state))::jsonb) ? 'membership_id'
-    or (public.get_guild_overview((select guild_id from guild_goal_state))::jsonb) ? 'members'
-    or (public.get_guild_overview((select guild_id from guild_goal_state))::jsonb) ? 'alias'
-  ),
-  'overview contains aggregate counts only, without member rows or aliases'
+  (select overview ? 'members'
+      and not (overview ?| array['user_id', 'membership_id', 'email', 'alias'])
+      and not exists (
+        select 1
+        from jsonb_array_elements(overview->'members') member
+        where not (member ? 'nickname')
+           or (member ?| array['user_id', 'membership_id', 'email', 'alias'])
+      )
+   from (select public.get_guild_overview(
+           (select guild_id from guild_goal_state)
+         )::jsonb as overview) result),
+  'overview keeps goal progress aggregate and only returns nickname-only active roster rows'
 );
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000002004';

@@ -8,9 +8,9 @@ import '../ui/core/utils/app_icons.dart';
 import '../ui/core/widgets/app_card.dart';
 import '../ui/core/widgets/app_loading_view.dart';
 import '../ui/core/widgets/app_page_content.dart';
-import '../ui/core/widgets/app_section_header.dart';
 import '../ui/core/widgets/app_state_view.dart';
 import '../ui/core/widgets/app_system_title.dart';
+import '../ui/core/widgets/system_artwork.dart';
 import '../ui/core/widgets/system_atmosphere_background.dart';
 
 class StoriesScreen extends StatefulWidget {
@@ -213,17 +213,17 @@ class _StoriesScreenState extends State<StoriesScreen> {
                                 AppTokens.space4,
                                 AppTokens.space2,
                               ),
-                              child: AppSectionHeader(
-                                eyebrow: 'LƯU TRỮ / TIẾN TRÌNH',
-                                title: 'Các phân đoạn đã ghi nhận',
-                                description: 'Nội dung mở theo cấp nhân vật.',
-                                trailing: Text(
-                                  '${_stories.where((story) => story.unlocked).length}/${_stories.length}',
-                                  style: Theme.of(context).textTheme.labelLarge
-                                      ?.copyWith(
-                                        color: colors.primary,
-                                        fontWeight: FontWeight.w700,
-                                      ),
+                              child: AppCard(
+                                padding: EdgeInsets.zero,
+                                hudFrame: true,
+                                child: SystemArtwork(
+                                  kind: SystemArtworkKind.archive,
+                                  icon: AppIcons.story,
+                                  eyebrow: 'Lưu trữ / Tiến trình',
+                                  title: 'Các phân đoạn đã ghi nhận',
+                                  detail: 'Nội dung mở theo cấp nhân vật.',
+                                  readout:
+                                      '${_stories.where((story) => story.unlocked).length}/${_stories.length} phân đoạn',
                                 ),
                               ),
                             );

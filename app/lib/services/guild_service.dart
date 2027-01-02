@@ -28,11 +28,6 @@ abstract interface class GuildService {
     String membershipId,
     String reasonCode,
   );
-  Future<GuildReportReceipt> submitGuildReport(
-    String guildId,
-    String reasonCode,
-  );
-  Future<GuildReportReceipt> getMyGuildReportReceipt(String reportId);
 }
 
 class SupabaseGuildService implements GuildService {
@@ -236,31 +231,6 @@ class SupabaseGuildService implements GuildService {
       },
     );
     if (removed != true) throw StateError('Member removal was not completed.');
-  }
-
-  @override
-  Future<GuildReportReceipt> submitGuildReport(
-    String guildId,
-    String reasonCode,
-  ) async {
-    final response = await _client.rpc(
-      'submit_guild_report',
-      params: {
-        'p_guild_id': guildId,
-        'p_reason_code': reasonCode,
-        'p_subject_membership_id': null,
-      },
-    );
-    return GuildReportReceipt.fromJson(_jsonMap(response));
-  }
-
-  @override
-  Future<GuildReportReceipt> getMyGuildReportReceipt(String reportId) async {
-    final response = await _client.rpc(
-      'get_my_guild_report_receipt',
-      params: {'p_report_id': reportId},
-    );
-    return GuildReportReceipt.fromJson(_jsonMap(response));
   }
 }
 

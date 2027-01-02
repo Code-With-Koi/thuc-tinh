@@ -14,6 +14,14 @@ values
   ('00000000-0000-0000-0000-000000001004', 'authenticated', 'authenticated', '010-rpc-solo@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('00000000-0000-0000-0000-000000001005', 'authenticated', 'authenticated', '010-rpc-unattested@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}');
 
+insert into public.profiles (user_id, nickname, class)
+values
+  ('00000000-0000-0000-0000-000000001001', 'Mây RPC', 'scholar'),
+  ('00000000-0000-0000-0000-000000001002', 'Sao RPC', 'warrior'),
+  ('00000000-0000-0000-0000-000000001003', 'Mưa RPC', 'merchant'),
+  ('00000000-0000-0000-0000-000000001004', 'Trăng RPC', 'scholar'),
+  ('00000000-0000-0000-0000-000000001005', 'Sương RPC', 'warrior');
+
 create temporary table guild_rpc_state (
   guild_id uuid,
   admin_membership_id uuid,

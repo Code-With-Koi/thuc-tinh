@@ -1,7 +1,7 @@
 begin;
 
 create extension if not exists pgtap with schema extensions;
-select extensions.plan(52);
+select extensions.plan(53);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -15,6 +15,16 @@ values
   ('00000000-0000-0000-0000-000000003005', 'authenticated', 'authenticated', '011-rank-delete@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('00000000-0000-0000-0000-000000003006', 'authenticated', 'authenticated', '011-rank-leaver@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}'),
   ('00000000-0000-0000-0000-000000003007', 'authenticated', 'authenticated', '011-rank-unattested@example.test', '', now(), '{"provider":"email","providers":["email"]}', '{}');
+
+insert into public.profiles (user_id, nickname, class)
+values
+  ('00000000-0000-0000-0000-000000003001', 'Mây QA', 'scholar'),
+  ('00000000-0000-0000-0000-000000003002', 'Sao QA', 'warrior'),
+  ('00000000-0000-0000-0000-000000003003', 'Mưa QA', 'merchant'),
+  ('00000000-0000-0000-0000-000000003004', 'Trăng QA', 'scholar'),
+  ('00000000-0000-0000-0000-000000003005', 'Cánh QA', 'warrior'),
+  ('00000000-0000-0000-0000-000000003006', 'Hạt QA', 'merchant'),
+  ('00000000-0000-0000-0000-000000003007', 'Chưa duyệt', 'scholar');
 
 insert into public.user_age_attestations (user_id, policy_version)
 select id, 'age-16-v1' from auth.users
@@ -31,17 +41,21 @@ create temporary table ranking_test_state (
   guild_one uuid not null,
   guild_two uuid not null,
   month_start timestamptz not null,
+  member_joined_at timestamptz not null,
   prior_epoch timestamptz,
   reenabled_epoch timestamptz,
   response jsonb
 );
 grant all on ranking_test_state to authenticated;
 
-insert into ranking_test_state (guild_one, guild_two, month_start)
+insert into ranking_test_state (
+  guild_one, guild_two, month_start, member_joined_at
+)
 values (
   '50000000-0000-0000-0000-000000003001',
   '50000000-0000-0000-0000-000000003002',
-  date_trunc('month', clock_timestamp() at time zone 'UTC')::timestamp at time zone 'UTC'
+  date_trunc('month', now() at time zone 'UTC')::timestamp at time zone 'UTC',
+  now()
 );
 
 insert into public.guilds (id) values
@@ -149,37 +163,36 @@ set joined_at = state.month_start
 from ranking_test_state state
 where membership.guild_id in (state.guild_one, state.guild_two);
 update public.guild_memberships
-set joined_at = (
-  select month_start + interval '2 days' from ranking_test_state
-)
+set joined_at = state.member_joined_at
+from ranking_test_state state
 where id = '60000000-0000-0000-0000-000000003002';
 
 insert into public.user_quests (user_id, quest_id, day, completed_at, xp_awarded)
-select '00000000-0000-0000-0000-000000003001'::uuid, 'q1', current_date, month_start + interval '3 days', 10
+select '00000000-0000-0000-0000-000000003001'::uuid, 'q1', current_date, clock_timestamp(), 10
 from ranking_test_state
 union all
-select '00000000-0000-0000-0000-000000003001'::uuid, 'q2', current_date, month_start + interval '3 days', 10
+select '00000000-0000-0000-0000-000000003001'::uuid, 'q2', current_date, clock_timestamp(), 10
 from ranking_test_state
 union all
 select '00000000-0000-0000-0000-000000003001'::uuid, 'q3', current_date - 1, month_start - interval '1 second', 50
 from ranking_test_state
 union all
-select '00000000-0000-0000-0000-000000003002'::uuid, 'q4', current_date, month_start + interval '3 days', 20
+select '00000000-0000-0000-0000-000000003002'::uuid, 'q4', current_date, clock_timestamp(), 20
 from ranking_test_state
 union all
-select '00000000-0000-0000-0000-000000003002'::uuid, 'q5', current_date - 1, month_start + interval '1 day', 30
+select '00000000-0000-0000-0000-000000003002'::uuid, 'q5', current_date - 1, member_joined_at - interval '1 second', 30
 from ranking_test_state
 union all
 select '00000000-0000-0000-0000-000000003002'::uuid, 'q6', current_date - 2, month_start + interval '1 month', 40
 from ranking_test_state
 union all
-select '00000000-0000-0000-0000-000000003003'::uuid, 'q7', current_date, month_start + interval '3 days', 100
+select '00000000-0000-0000-0000-000000003003'::uuid, 'q7', current_date, clock_timestamp(), 100
 from ranking_test_state
 union all
-select '00000000-0000-0000-0000-000000003005'::uuid, 'q8', current_date, month_start + interval '3 days', 1
+select '00000000-0000-0000-0000-000000003005'::uuid, 'q8', current_date, clock_timestamp(), 1
 from ranking_test_state
 union all
-select '00000000-0000-0000-0000-000000003006'::uuid, 'q9', current_date, month_start + interval '3 days', 5
+select '00000000-0000-0000-0000-000000003006'::uuid, 'q9', current_date, clock_timestamp(), 5
 from ranking_test_state;
 
 update public.quests set approved = false where id = 'q1';
@@ -255,56 +268,56 @@ select extensions.is(
 select extensions.is(
   (select (item->>'total_xp')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias A'),
+   where item->>'nickname' = 'Mây QA'),
   20::bigint,
   'XP from catalog quests remains counted if the quest is later unapproved'
 );
 select extensions.is(
   (select (item->>'rank')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias A'),
+   where item->>'nickname' = 'Mây QA'),
   1::bigint,
   'the highest score has competition rank one'
 );
 select extensions.is(
   (select (item->>'total_xp')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias B'),
+   where item->>'nickname' = 'Sao QA'),
   20::bigint,
   'XP before membership and outside the current UTC month is excluded'
 );
 select extensions.is(
   (select (item->>'rank')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias B'),
+   where item->>'nickname' = 'Sao QA'),
   1::bigint,
   'equal scores share competition rank one'
 );
 select extensions.is(
   (select (item->>'total_xp')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias F'),
+   where item->>'nickname' = 'Hạt QA'),
   5::bigint,
   'XP from an active opted-in member is included'
 );
 select extensions.is(
   (select (item->>'rank')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias F'),
+   where item->>'nickname' = 'Hạt QA'),
   3::bigint,
   'competition ranking skips the next place after a tie'
 );
 select extensions.ok(
   not exists (
     select 1 from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-    where item->>'alias' = 'Alias C'
+    where item->>'nickname' = 'Mưa QA'
   ),
   'an opted-out member is omitted from the ranking'
 );
 select extensions.is(
   (select (item->>'rank')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias E'),
+   where item->>'nickname' = 'Cánh QA'),
   4::bigint,
   'a low-scoring opted-in member is included after the rank gap'
 );
@@ -312,7 +325,7 @@ select extensions.ok(
   not exists (
     select 1
     from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-    where item::jsonb ?| array['user_id', 'membership_id', 'guild_id', 'email']
+    where item::jsonb ?| array['alias', 'user_id', 'membership_id', 'guild_id', 'email']
   ),
   'ranking payloads expose no user, membership, guild, or email identifiers'
 );
@@ -322,6 +335,13 @@ select extensions.is(
    limit 1),
   date_trunc('month', clock_timestamp() at time zone 'UTC')::date::text,
   'the ranking reports the server-selected current UTC month'
+);
+select extensions.is(
+  (select item->>'nickname'
+   from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
+   where item->>'nickname' = 'Mây QA'),
+  'Mây QA',
+  'ranking returns the profile nickname rather than an alias'
 );
 
 set local request.jwt.claim.sub = '00000000-0000-0000-0000-000000003002';
@@ -376,7 +396,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003001","r
 select extensions.ok(
   not exists (
     select 1 from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-    where item->>'alias' = 'Alias E'
+    where item->>'nickname' = 'Cánh QA'
   ),
   'account deletion removes its member from the ranking'
 );
@@ -408,7 +428,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003001","r
 select extensions.ok(
   not exists (
     select 1 from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-    where item->>'alias' = 'Alias F'
+    where item->>'nickname' = 'Hạt QA'
   ),
   'a former member disappears from the ranking immediately'
 );
@@ -435,7 +455,7 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003001","r
 select extensions.ok(
   not exists (
     select 1 from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-    where item->>'alias' = 'Alias B'
+    where item->>'nickname' = 'Sao QA'
   ),
   'opt-out immediately hides a participant from other viewers'
 );
@@ -461,14 +481,14 @@ set local request.jwt.claims = '{"sub":"00000000-0000-0000-0000-000000003001","r
 select extensions.is(
   (select (item->>'total_xp')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias B'),
+   where item->>'nickname' = 'Sao QA'),
   0::bigint,
   're-opt-in does not count XP earned before the new epoch'
 );
 select extensions.is(
   (select (item->>'rank')::bigint
    from public.get_monthly_guild_ranking('50000000-0000-0000-0000-000000003001') as row_data(item)
-   where item->>'alias' = 'Alias B'),
+   where item->>'nickname' = 'Sao QA'),
   2::bigint,
   'a re-opted-in participant is ranked using only the new epoch score'
 );

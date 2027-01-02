@@ -6,26 +6,30 @@ void main() {
     final membership = GuildMembership.fromJson({
       'guild_id': 'opaque-guild-id',
       'membership_id': 'opaque-membership-id',
-      'alias': 'Hành giả 6a9c1ef23210',
+      'nickname': 'Mây QA',
       'role': 'member',
       'status': 'active',
       'joined_at': '2026-12-28T13:00:00Z',
       'pending_admin_transfer': {
         'request_id': 'opaque-transfer-id',
-        'from_alias': 'Hành giả f2e68f3c7b10',
+        'from_nickname': 'Sao QA',
       },
     });
 
     expect(membership.isAdmin, isFalse);
-    expect(membership.alias, 'Hành giả 6a9c1ef23210');
+    expect(membership.nickname, 'Mây QA');
     expect(membership.joinedAt, DateTime.utc(2026, 12, 28, 13));
-    expect(membership.pendingAdminTransfer?.fromAlias, 'Hành giả f2e68f3c7b10');
+    expect(membership.pendingAdminTransfer?.fromNickname, 'Sao QA');
   });
 
   test('parses only server aggregate goal data', () {
     final overview = GuildOverview.fromJson({
       'guild_id': 'opaque-guild-id',
       'month_utc': '2026-12-01',
+      'members': [
+        {'nickname': 'Mây QA'},
+        {'nickname': 'Sao QA'},
+      ],
       'goals': [
         {
           'quest_id': 'approved-quest',
@@ -38,6 +42,10 @@ void main() {
     expect(overview.monthUtc, DateTime.utc(2026, 12));
     expect(overview.goals.single.title, 'Đi bộ nhẹ nhàng');
     expect(overview.goals.single.completionCount, 4);
+    expect(overview.members.map((member) => member.nickname), [
+      'Mây QA',
+      'Sao QA',
+    ]);
   });
 
   test('parses caller-only ranking preference status', () {
@@ -52,19 +60,22 @@ void main() {
     expect(preference.monthUtc, DateTime.utc(2026, 12));
   });
 
-  test('parses server ranking alias, XP, UTC period and competition rank', () {
-    final entry = GuildRankingEntry.fromJson({
-      'month_utc': '2026-12-01',
-      'alias': 'Hành giả 6a9c1ef23210',
-      'total_xp': 120,
-      'rank': 2,
-    });
+  test(
+    'parses server ranking nickname, XP, UTC period and competition rank',
+    () {
+      final entry = GuildRankingEntry.fromJson({
+        'month_utc': '2026-12-01',
+        'nickname': 'Mây QA',
+        'total_xp': 120,
+        'rank': 2,
+      });
 
-    expect(entry.monthUtc, DateTime.utc(2026, 12));
-    expect(entry.alias, 'Hành giả 6a9c1ef23210');
-    expect(entry.totalXp, 120);
-    expect(entry.rank, 2);
-  });
+      expect(entry.monthUtc, DateTime.utc(2026, 12));
+      expect(entry.nickname, 'Mây QA');
+      expect(entry.totalXp, 120);
+      expect(entry.rank, 2);
+    },
+  );
 
   test('rejects malformed ranking status and score payloads', () {
     expect(
@@ -78,7 +89,7 @@ void main() {
     expect(
       () => GuildRankingEntry.fromJson({
         'month_utc': '2026-12-01',
-        'alias': 'Hành giả',
+        'nickname': 'Mây QA',
         'total_xp': -1,
         'rank': 0,
       }),

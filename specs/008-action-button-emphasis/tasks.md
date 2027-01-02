@@ -4,3 +4,7 @@
 - [x] T3 mobile: 5 widget tests cho Reduce Motion, lifecycle/TickerMode, loading/disabled, semantics, hai theme và layout hẹp/cỡ chữ lớn; không có layout exception (AC2-AC5)
 - [x] T4 qa-safety/main session: cài APK mới bằng `adb install -r`, giữ phiên đăng nhập; xác minh trực quan CTA Status ở dark/light, thấy vệt amber đổi vị trí giữa các khung hình và CTA vẫn điều hướng được. Chưa xem trực tiếp Login/Onboarding, chưa quay full-motion hoặc đo frame pacing/pin/nhiệt thiết bị thật (AC4, AC6)
 - [x] T5 mobile: 45 Flutter tests pass, analyzer file liên quan sạch, Android debug APK build thành công; không đổi nghiệp vụ/API/schema/dependency (AC1-AC7)
+
+## Amendment palette xanh — đã duyệt
+- [x] T6 main session: chủ dự án duyệt đổi màu vệt CTA sang semantic primary xanh, giữ nguyên ba vị trí và behavior (AC1-AC4)
+- [x] T7 mobile: CTA kế thừa primary xanh semantic; widget tests light/dark, Reduce Motion, contrast/semantics và full suite `95/95` pass (AC2-AC5)

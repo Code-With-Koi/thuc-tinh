@@ -4,24 +4,26 @@ import 'package:forui/forui.dart';
 import 'app_tokens.dart';
 
 abstract final class AppTheme {
-  static const Color _amber = Color(0xFFD97706);
-
   static final ThemeData light = _createTheme(
     const ColorScheme.light(
-      primary: Color(0xFF8A4700),
+      primary: Color(0xFF174EA6),
       onPrimary: Colors.white,
-      primaryContainer: Color(0xFFFFDCC0),
-      onPrimaryContainer: Color(0xFF2D1600),
-      secondary: Color(0xFF62584D),
+      primaryContainer: Color(0xFFDCEBFF),
+      onPrimaryContainer: Color(0xFF092954),
+      secondary: Color(0xFF31597E),
       onSecondary: Colors.white,
-      secondaryContainer: Color(0xFFFFDCC0),
-      onSecondaryContainer: Color(0xFF291800),
-      surface: Color(0xFFFFFBF7),
-      onSurface: Color(0xFF211A14),
-      surfaceContainerHighest: Color(0xFFF2ECE5),
-      onSurfaceVariant: Color(0xFF51463B),
-      outline: Color(0xFF817568),
-      outlineVariant: Color(0xFF97816A),
+      secondaryContainer: Color(0xFFE0ECF8),
+      onSecondaryContainer: Color(0xFF142D48),
+      tertiary: Color(0xFF0E7490),
+      onTertiary: Colors.white,
+      tertiaryContainer: Color(0xFFD1F0F6),
+      onTertiaryContainer: Color(0xFF00343E),
+      surface: Color(0xFFF4F7FC),
+      onSurface: Color(0xFF172334),
+      surfaceContainerHighest: Colors.white,
+      onSurfaceVariant: Color(0xFF4F6075),
+      outline: Color(0xFF61758C),
+      outlineVariant: Color(0xFF768AA1),
       error: Color(0xFFBA1A1A),
       onError: Colors.white,
     ),
@@ -29,20 +31,24 @@ abstract final class AppTheme {
 
   static final ThemeData dark = _createTheme(
     const ColorScheme.dark(
-      primary: Color(0xFFFFB45C),
-      onPrimary: Color(0xFF321A00),
-      primaryContainer: Color(0xFF633100),
-      onPrimaryContainer: Color(0xFFFFDCC0),
-      secondary: Color(0xFFD0C4B8),
-      onSecondary: Color(0xFF402C18),
-      secondaryContainer: Color(0xFF59432D),
-      onSecondaryContainer: Color(0xFFFFDCC0),
-      surface: Color(0xFF111720),
-      onSurface: Color(0xFFEAE1D8),
-      surfaceContainerHighest: Color(0xFF252D38),
-      onSurfaceVariant: Color(0xFFD0C4B8),
-      outline: Color(0xFF9B8F83),
-      outlineVariant: Color(0xFF8A7966),
+      primary: Color(0xFF8FC7FF),
+      onPrimary: Color(0xFF08213D),
+      primaryContainer: Color(0xFF1D3D62),
+      onPrimaryContainer: Color(0xFFDCEEFF),
+      secondary: Color(0xFFA9C6E2),
+      onSecondary: Color(0xFF102238),
+      secondaryContainer: Color(0xFF223B57),
+      onSecondaryContainer: Color(0xFFE0EEFA),
+      tertiary: Color(0xFF59D6E8),
+      onTertiary: Color(0xFF052734),
+      tertiaryContainer: Color(0xFF0F4B5B),
+      onTertiaryContainer: Color(0xFFC9F7FD),
+      surface: Color(0xFF071421),
+      onSurface: Color(0xFFE6F0FF),
+      surfaceContainerHighest: Color(0xFF102238),
+      onSurfaceVariant: Color(0xFFB2C4DA),
+      outline: Color(0xFF8DA6BF),
+      outlineVariant: Color(0xFF5F7894),
       error: Color(0xFFFFB4AB),
       onError: Color(0xFF690005),
     ),
@@ -165,6 +171,6 @@ abstract final class AppTheme {
         backgroundColor: colors.inverseSurface,
         contentTextStyle: TextStyle(color: colors.onInverseSurface),
       ),
-    ).copyWith(colorScheme: colors.copyWith(tertiary: _amber));
+    );
   }
 }

@@ -37,7 +37,7 @@ Giúp người dùng mới đăng ký/đăng nhập bằng Email OTP, xác minh 
 5. **Màn hình Status (Thông số nhân vật):**
    - Hiển thị: Tên nhân vật, Chức nghiệp (Icon + Tên), Cấp độ (Level 1), Thanh XP (0/100 XP), 3 chỉ số (`STR`, `INT`, `FIN`).
 6. **Xóa tài khoản:**
-   - Nút "Xóa tài khoản" nằm trong Màn hình Status / Cài đặt cá nhân.
+   - Nút "Xóa tài khoản" nằm trong Cài đặt cá nhân.
    - Khi xóa tài khoản: Thực hiện xóa sạch tài khoản khỏi Supabase Auth (`auth.users`) và xóa dữ liệu hồ sơ cá nhân liên quan trong bảng `public.profiles`.
 
 ## Tiêu chí chấp nhận
@@ -55,4 +55,7 @@ Giúp người dùng mới đăng ký/đăng nhập bằng Email OTP, xác minh 
 
 ## Câu hỏi còn mở
 - Không có.
+
+## Amendment đã duyệt — vị trí xóa tài khoản
+- Chủ dự án duyệt ngày 2026-12-31 chuyển điểm vào thao tác xóa tài khoản từ `Status` sang `Settings`; dialog xác nhận, RPC `delete_user_account()` và kết quả đăng xuất/xóa dữ liệu không đổi.
 

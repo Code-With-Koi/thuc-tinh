@@ -25,9 +25,23 @@ Phụ thuộc: `005` đã duyệt; giữ hành vi theo `001`–`006`.
 - Widget tests cho các màn hình đại diện và dialog: nền không che trạng thái loading/error/empty; unlock không được suy diễn khi payload không có.
 - Chạy `flutter test` và analyzer trong `app/`; build Android debug.
 - Kiểm tra trực quan trên emulator/thiết bị cho cả 7 màn hình, theme sáng/tối, Reduce Motion, back/navigation và trạng thái dữ liệu.
-- Đo/quan sát frame pacing, tải CPU/pin và tránh hiệu ứng nền tiếp tục chạy khi app ở background; ghi rõ giới hạn thiết bị nếu không đo được.
+- Ghi lại model chính xác, phiên bản Android, RAM và refresh rate của máy Android vật lý trước khi chạy phép đo; baseline đã được chủ dự án duyệt là vivo V23e (V2116), Android 13, RAM 8 GB, 1080×2400/60 Hz. Nếu cấu hình đo khác baseline, ghi rõ và không gộp kết quả.
+- Frame pacing: dùng profile build và nguồn có frame timestamp/metrics đáng tin cậy; chạy ba lượt với cùng kịch bản trên màn hình trong phạm vi. Ở 60 Hz, mỗi lượt phải có tối đa `1%` frame dài hơn `16,7 ms` và không được có ba frame chậm liên tiếp. Lưu artifact/log từng lượt; widget tests, emulator hoặc block `gfxinfo` bất nhất không phải bằng chứng pass.
+- Pin/nhiệt: dùng release build trên cùng thiết bị; so sánh motion bật với Reduce Motion, mỗi chế độ 30 phút, trong điều kiện màn hình, độ sáng, mạng và kịch bản tương đương. Mức hao pin của motion bật không vượt Reduce Motion quá 2 điểm phần trăm; thermal status không vượt `LIGHT` trong phép đo. Ghi số đo và nguồn thu thập cho cả hai lượt; snapshot nhiệt đơn lẻ không đủ kết luận.
+- Kiểm tra riêng rằng hiệu ứng nền dừng khi app/màn hình không hiển thị. Emulator có thể hỗ trợ thử frame pacing nhưng không thay phép đo pin/nhiệt trên thiết bị vật lý; kết quả Android không đại diện cho iOS.
 
 ## Điều kiện nghiệm thu
 - Không chuyển trạng thái spec/plan sang `Đã duyệt` hoặc đánh dấu task hoàn tất nếu chưa có người chủ dự án duyệt.
 - Không thêm dependency/schema/API trong phạm vi này nếu chưa có phê duyệt cụ thể.
 - Appllama MCP không khả dụng thì phải ghi rõ giới hạn, không tuyên bố đã nghiên cứu ứng dụng tham khảo.
+
+## Amendment đã duyệt — palette xanh dương
+- Nền HUD tiếp tục đọc `ColorScheme` hiện hành và tự thích ứng light/dark theo palette xanh mới; giữ nguyên painter, animation và Reduce Motion behavior.
+- Không thêm asset/dependency hoặc thay contract unlock.
+
+## Amendment đã duyệt — vệt sao băng ambient
+- Vẽ tối đa 5 vệt mảnh bằng Flutter hiện có; dùng controller 48 giây hiện hành, bay lần lượt khoảng 1 giây/vệt với khoảng nghỉ 9–10 giây và không chồng lấp.
+- Dừng/không vẽ chuyển động khi Reduce Motion, app inactive/background hoặc `TickerMode` off; không thêm dependency, không tạo semantics/hit target và không che nội dung.
+- Giản lược nét thẳng HUD/background dư và nét góc trùng với viền card liên tục; giữ đúng màu theme, nội dung, behavior và contract unlock.
+- Sau implementation chạy widget tests và ba profile runs với evidence presentation timestamps hợp lệ; mỗi run phải đạt `≤1%` frame interval vượt `16,7 ms` và không có streak `≥3`. Baseline gần nhất là `2,77%`, `3,52%`, `3,73%`, nên không được tuyên bố pass nếu không đạt ngưỡng.
+- Sau đó thực hiện lại release A/B 30 phút motion-on/Reduce Motion với độ sáng/mạng/workload tương đương và thermal sampling liên tục; giữ `007 T7` pending nếu thiếu hoặc bất kỳ ngưỡng nào chưa đạt.

@@ -20,6 +20,10 @@ class _FakeHealthService extends HealthService {
   Future<int?> getTodaySteps() async => null;
 
   @override
+  Future<HealthPermissionStatus> getPermissionStatus() async =>
+      HealthPermissionStatus.denied;
+
+  @override
   Future<bool> requestPermission() async => false;
 }
 
@@ -62,6 +66,34 @@ void main() {
       isNot(AppTheme.dark.colorScheme.primary),
     );
   });
+
+  test(
+    'uses the approved blue palette with accessible primary and HUD colors',
+    () {
+      final light = AppTheme.light.colorScheme;
+      final dark = AppTheme.dark.colorScheme;
+
+      expect(light.primary, const Color(0xFF174EA6));
+      expect(light.surface, const Color(0xFFF4F7FC));
+      expect(light.surfaceContainerHighest, Colors.white);
+      expect(dark.primary, const Color(0xFF8FC7FF));
+      expect(dark.surface, const Color(0xFF071421));
+      expect(dark.surfaceContainerHighest, const Color(0xFF102238));
+      expect(light.tertiary, const Color(0xFF0E7490));
+      expect(dark.tertiary, const Color(0xFF59D6E8));
+
+      for (final colors in [light, dark]) {
+        expect(
+          _contrastRatio(colors.onPrimary, colors.primary),
+          greaterThanOrEqualTo(4.5),
+        );
+        expect(
+          _contrastRatio(colors.tertiary, colors.surfaceContainerHighest),
+          greaterThanOrEqualTo(4.5),
+        );
+      }
+    },
+  );
 
   test('maps Material semantic colors into both Forui themes', () {
     final themePairs = [
@@ -173,7 +205,8 @@ void main() {
       expect(find.text('Đang đồng bộ hồ sơ'), findsOneWidget);
 
       await tester.pump(const Duration(milliseconds: 500));
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.text('Địa chỉ email'), findsOneWidget);
       expect(tester.takeException(), isNull);
@@ -270,7 +303,8 @@ void main() {
           home: SettingsScreen(healthService: _FakeHealthService()),
         ),
       );
-      await tester.pumpAndSettle();
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 100));
 
       expect(find.text('Giờ nhắc'), findsOneWidget);
       expect(find.byType(SwitchListTile), findsOneWidget);
@@ -331,6 +365,10 @@ void main() {
 
       expect(find.text('Chỉ số hiện tại'), findsOneWidget);
       expect(find.text('Cốt truyện chương 1'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('system-artwork-character')),
+        findsOneWidget,
+      );
       expect(tester.takeException(), isNull);
     }
   });

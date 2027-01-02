@@ -9,9 +9,9 @@ Spec/plan đã được chủ dự án duyệt. Chỉ thực hiện phạm vi 00
 - Giữ nguyên thay đổi chưa commit; kiểm tra `git status` và chỉ sửa phạm vi được giao.
 
 ## Ranh giới
-- Chỉ sửa `app/` theo spec đã duyệt; theme amber, Forui/Phosphor sau T9 và semantics/hành vi `001`–`008` là hợp đồng.
+- Chỉ sửa `app/` theo spec/amendment đã duyệt; palette xanh semantic, Forui/Phosphor sau T9 và semantics/hành vi `001`–`008` là hợp đồng.
 - Chỉ được thêm Forui/`phosphor_icons` và nâng Flutter/Dart theo amendment; không đổi API/schema, XP/cấp/chỉ số, điều hướng hoặc nội dung nhiệm vụ/truyện.
-- Chỉ giữ hiệu ứng `007`/`008` trong đúng phạm vi được duyệt; không thêm animation/asset mới nếu chưa có phê duyệt riêng.
+- Chỉ giữ hiệu ứng `007`/`008` trong đúng phạm vi được duyệt; minh họa vector `CustomPainter` gốc chỉ được thêm cho `Status`, `Quests`, `Stories`, không tải asset mạng.
 - Amendment Forui/Phosphor đã được duyệt; trước khi cài package hoặc nâng SDK, hoàn tất xác minh phiên bản/tương thích T9. Không thêm package khác.
 
 ## Hoàn tất
